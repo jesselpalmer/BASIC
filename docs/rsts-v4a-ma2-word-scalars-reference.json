@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "probes": [
+    {
+      "name": "NAMES",
+      "keys": [
+        "10 PRINT A%;A;A1%;A1;Z9%\r",
+        "20 LET A%=5:A=2.5:LET A1%=7:A1=-3.5:Z9%=9\r",
+        "30 PRINT A;A%;A1;A1%;Z9%\r",
+        "40 PRINT A2%;Z%\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT A%;A;A1%;A1;Z9%\r\n20 LET A%=5:A=2.5:LET A1%=7:A1=-3.5:Z9%=9\r\n30 PRINT A;A%;A1;A1%;Z9%\r\n40 PRINT A2%;Z%\r\n50 END\r\n",
+      "runs": [
+        " 0  0  0  0  0 \r\n 2.5  5 -3.5  7  9 \r\n 0  0 \r\n",
+        " 0  0  0  0  0 \r\n 2.5  5 -3.5  7  9 \r\n 0  0 \r\n"
+      ]
+    },
+    {
+      "name": "CAST",
+      "keys": [
+        "10 LET A%=2.875:B%=-2.875\r",
+        "20 C%=32767.75:D%=-32768.75\r",
+        "30 E%=-.99:F%=.99\r",
+        "40 G=A%:H=B%:I=G/4+H/8\r",
+        "50 PRINT A%;B%;C%;D%;E%;F%\r",
+        "60 PRINT G;H;I\r",
+        "70 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 LET A%=2.875:B%=-2.875\r\n20 C%=32767.75:D%=-32768.75\r\n30 E%=-.99:F%=.99\r\n40 G=A%:H=B%:I=G/4+H/8\r\n50 PRINT A%;B%;C%;D%;E%;F%\r\n60 PRINT G;H;I\r\n70 END\r\n",
+      "runs": [
+        " 2 -2  32767 -32768  0  0 \r\n 2 -2  .25 \r\n",
+        " 2 -2  32767 -32768  0  0 \r\n 2 -2  .25 \r\n"
+      ]
+    },
+    {
+      "name": "WRAP",
+      "keys": [
+        "10 I%=32767:I%=I%+2\r",
+        "20 J%=-32768:J%=J%-1\r",
+        "30 K%=300:K%=K%*300\r",
+        "40 L%=-199:L%=L%/100\r",
+        "50 M%=-32768:N%=-M%:O%=M%/-1\r",
+        "60 PRINT I%;J%;K%;L%;M%;N%;O%\r",
+        "70 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I%=32767:I%=I%+2\r\n20 J%=-32768:J%=J%-1\r\n30 K%=300:K%=K%*300\r\n40 L%=-199:L%=L%/100\r\n50 M%=-32768:N%=-M%:O%=M%/-1\r\n60 PRINT I%;J%;K%;L%;M%;N%;O%\r\n70 END\r\n",
+      "runs": [
+        "-32767  32767  24464 -1 -32768 -32768 -32768 \r\n",
+        "-32767  32767  24464 -1 -32768 -32768 -32768 \r\n"
+      ]
+    },
+    {
+      "name": "MODE",
+      "keys": [
+        "10 A%=3/2*2:LET B%=3/2*2\r",
+        "20 C=3/2*2:D%=3%/2*2:E%=3/2%*2\r",
+        "30 I%=3:A=I%/2:B=3/I%*3/2:C1=(3/2)*I%:C2=(I%/2)*3\r",
+        "40 D=I%/2.:E=I%/2E0:F=1.0+I%/2\r",
+        "50 PRINT A%;B%;C;D%;E%\r",
+        "60 PRINT A;B;C1;C2;D;E;F\r",
+        "70 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A%=3/2*2:LET B%=3/2*2\r\n20 C=3/2*2:D%=3%/2*2:E%=3/2%*2\r\n30 I%=3:A=I%/2:B=3/I%*3/2:C1=(3/2)*I%:C2=(I%/2)*3\r\n40 D=I%/2.:E=I%/2E0:F=1.0+I%/2\r\n50 PRINT A%;B%;C;D%;E%\r\n60 PRINT A;B;C1;C2;D;E;F\r\n70 END\r\n",
+      "runs": [
+        " 3  3  3  2  3 \r\n 1  1.5  4.5  3  1.5  1.5  2 \r\n",
+        " 3  3  3  2  3 \r\n 1  1.5  4.5  3  1.5  1.5  2 \r\n"
+      ]
+    },
+    {
+      "name": "CMP",
+      "keys": [
+        "10 I%=1\r",
+        "20 IF I%=3/2 THEN 40\r",
+        "30 PRINT \"BAD1\"\r",
+        "40 IF 3/2=I% THEN 100\r",
+        "50 PRINT \"ORDER\"\r",
+        "60 IF I%>=.5 THEN 80\r",
+        "70 PRINT \"BAD2\"\r",
+        "80 PRINT \"MIXED\"\r",
+        "90 END\r",
+        "100 PRINT \"BAD3\"\r",
+        "110 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I%=1\r\n20 IF I%=3/2 THEN 40\r\n30 PRINT \"BAD1\"\r\n40 IF 3/2=I% THEN 100\r\n50 PRINT \"ORDER\"\r\n60 IF I%>=.5 THEN 80\r\n70 PRINT \"BAD2\"\r\n80 PRINT \"MIXED\"\r\n90 END\r\n100 PRINT \"BAD3\"\r\n110 END\r\n",
+      "runs": ["ORDER\r\nMIXED\r\n", "ORDER\r\nMIXED\r\n"]
+    },
+    {
+      "name": "GUARD",
+      "keys": [
+        "10 I%=1:J%=8:K%=9:L=4:M%=11:N%=12\r",
+        "20 LET J%=3/2*2 IF I%=3/2\r",
+        "30 K%=99 IF 3/2=I%\r",
+        "40 L=3/2 IF I%=1\r",
+        "50 M%=I%/2 IF 3/2=I%\r",
+        "55 N%=32768 IF I%=0\r",
+        "60 PRINT J%;K%;L;M%;N%\r",
+        "70 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I%=1:J%=8:K%=9:L=4:M%=11:N%=12\r\n20 LET J%=3/2*2 IF I%=3/2\r\n30 K%=99 IF 3/2=I%\r\n40 L=3/2 IF I%=1\r\n50 M%=I%/2 IF 3/2=I%\r\n55 N%=32768 IF I%=0\r\n60 PRINT J%;K%;L;M%;N%\r\n70 END\r\n",
+      "runs": [" 3  9  1.5  11  12 \r\n", " 3  9  1.5  11  12 \r\n"]
+    },
+    {
+      "name": "OVER",
+      "keys": [
+        "10 A%=7:B%=9:C%=13\r",
+        "20 A%=32768\r",
+        "30 PRINT A%;B%;C%\r",
+        "40 B%=-32769\r",
+        "50 PRINT A%;B%;C%\r",
+        "60 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A%=7:B%=9:C%=13\r\n20 A%=32768\r\n30 PRINT A%;B%;C%\r\n40 B%=-32769\r\n50 PRINT A%;B%;C%\r\n60 END\r\n",
+      "runs": [
+        "INTEGER ERROR at line 20 \r\n 0  9  13 \r\nINTEGER ERROR at line 40 \r\n 0  0  13 \r\n",
+        "INTEGER ERROR at line 20 \r\n 0  9  13 \r\nINTEGER ERROR at line 40 \r\n 0  0  13 \r\n"
+      ]
+    },
+    {
+      "name": "TRAP",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 A%=7:B%=9\r",
+        "30 A%=32768\r",
+        "40 PRINT \"MISSED\"\r",
+        "50 PRINT \"AFTER\";A%;B%\r",
+        "60 END\r",
+        "100 PRINT \"TRAP\";ERR;ERL;A%;B%\r",
+        "110 RESUME 50\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 A%=7:B%=9\r\n30 A%=32768\r\n40 PRINT \"MISSED\"\r\n50 PRINT \"AFTER\";A%;B%\r\n60 END\r\n100 PRINT \"TRAP\";ERR;ERL;A%;B%\r\n110 RESUME 50\r\n",
+      "runs": ["TRAP 51  30  0  9 \r\nAFTER 0  9 \r\n", "TRAP 51  30  0  9 \r\nAFTER 0  9 \r\n"]
+    },
+    {
+      "name": "DIVZER",
+      "keys": ["10 A%=19:B%=7\r", "20 B%=A%/0\r", "30 PRINT A%;B%\r", "40 END\r"],
+      "entryResponses": [],
+      "listing": "10 A%=19:B%=7\r\n20 B%=A%/0\r\n30 PRINT A%;B%\r\n40 END\r\n",
+      "runs": [
+        "DIVISION BY 0 at line 20 \r\n 19  19 \r\n",
+        "DIVISION BY 0 at line 20 \r\n 19  19 \r\n"
+      ]
+    },
+    {
+      "name": "BADNAM",
+      "keys": ["10 LET A1%=2\r", "20 LET AB%=3\r", "30 PRINT A1%\r", "40 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "ILLEGAL VERB at line 20 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 LET A1%=2\r\n?20 LET AB%=3\r\n30 PRINT A1%\r\n40 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 20 \r\n", "ILLEGAL STATEMENT at line 20 \r\n"]
+    }
+  ]
+}
