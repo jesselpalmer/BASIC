@@ -120,6 +120,11 @@ export function eduSystem30Absolute(value: EduSystem30FloatingValue): EduSystem3
   return value.significand < 0n ? {...value, significand: -value.significand} : value;
 }
 
+export function eduSystem30Sign(value: EduSystem30FloatingValue): EduSystem30FloatingValue {
+  if (value.significand === 0n) return zero;
+  return normalize(value.significand < 0n ? -1n : 1n, 0);
+}
+
 export function eduSystem30Integer(value: EduSystem30FloatingValue): EduSystem30FloatingValue {
   const places = significandBits - value.exponent;
   return places <= 0 ? value : normalize(value.significand >> BigInt(places), 0);

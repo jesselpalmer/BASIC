@@ -61,10 +61,13 @@ function validateNumber(expression: Expression): void {
       case 'CallExpression':
         if (
           node.arguments.length !== 1 ||
-          (!['ABS', 'INT', 'RND', 'SQR', 'EXP', 'LOG'].includes(node.name) &&
+          (!['ABS', 'INT', 'RND', 'SQR', 'EXP', 'LOG', 'SGN'].includes(node.name) &&
             !eduSystem30FunctionName.test(node.name))
         )
-          unsupported(node, 'one numeric argument to ABS, INT, RND, SQR, EXP, LOG or FN functions');
+          unsupported(
+            node,
+            'one numeric argument to ABS, INT, RND, SQR, EXP, LOG, SGN or FN functions',
+          );
         pending.push(node.arguments[0]);
         break;
       default:

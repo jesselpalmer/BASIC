@@ -20,6 +20,7 @@ import {
   eduSystem30Absolute,
   eduSystem30FromNumber,
   eduSystem30Integer,
+  eduSystem30Sign,
   evaluateEduSystem30Arithmetic,
   observeEduSystem30,
   parseEduSystem30SourceLiteral,
@@ -1039,6 +1040,7 @@ function evaluateTree(
             formals.set(parameter, argument);
           } else if (node.name === 'RND') values.push(eduSystem30FromNumber(context.random.next()));
           else if (node.name === 'ABS') values.push(eduSystem30Absolute(argument));
+          else if (node.name === 'SGN') values.push(eduSystem30Sign(argument));
           else if (node.name === 'SQR') {
             if (argument.significand < 0n)
               fail('NUMERIC_DOMAIN', 'SQR requires a nonnegative argument', node.nameLocation);

@@ -864,7 +864,7 @@ class Parser {
             !(
               next.type === 'KEYWORD' &&
               (nativeIntrinsic(next.value) !== null ||
-                (this.eduSystem30 && ['SQR', 'EXP', 'LOG', 'CHR$'].includes(next.value)))
+                (this.eduSystem30 && ['SQR', 'EXP', 'LOG', 'SGN', 'CHR$'].includes(next.value)))
             ) &&
             !this.at('PUNCTUATION', '(')
           )
@@ -1145,7 +1145,7 @@ class Parser {
       token.type === 'KEYWORD' &&
       (nativeIntrinsic(token.value) !== null ||
         ((this.altair || this.eduSystem30) && token.value === 'CHR$') ||
-        (this.eduSystem30 && ['SQR', 'EXP', 'LOG'].includes(token.value)))
+        (this.eduSystem30 && ['SQR', 'EXP', 'LOG', 'SGN'].includes(token.value)))
     ) {
       return this.call();
     }
