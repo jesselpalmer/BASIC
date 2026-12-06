@@ -40,12 +40,13 @@ python3 scripts/research/capture-ma2-loop-reentry.py \
   --output /tmp/rsts-ma2-loop-reentry-reference.json
 ```
 
-## PRINT FOR modifiers
+## FOR modifiers
 
-The selected profile accepts a single `FOR` suffix on an ordinary `PRINT`,
-including the `&` abbreviation. The modifier repeats only that PRINT; statements
-after a colon execute once after the loop completes. Entry through the line label
-initializes the header first. An empty range emits nothing. Descending ranges
+The selected profile accepts a single `FOR` suffix on an ordinary `PRINT`
+(including `&`) or assignment (with or without `LET`). The modifier repeats the
+attached statement. Statements after a colon execute once after the loop completes.
+Entry through the line label initializes the header first. An empty range skips
+the body. Descending ranges
 use the same captured step and completion rules as an ordinary FOR/NEXT loop.
 `GO TO` is accepted as the spaced spelling of GOTO in its existing statement and
 conditional-transfer contexts.
@@ -58,12 +59,17 @@ self-referential STEP, establish that the new start is visible while the limit
 and step are captured. These probes exposed and corrected the selected header
 assignment order; native and EDUSYSTEM-30 retain their existing policies.
 
-Preparation expands each supported modifier into three budgeted phases: the real
-FOR header, the physical PRINT body and an implicit NEXT located at the header's
-loop variable. Step and Stop work between all phases. A fresh RUN creates fresh
-header state. Other modifier bodies, multiple modifiers, PRINT USING modifiers
-and modifiers nested in inline conditional branches remain explicit unsupported
-syntax. This does not enable the rest of the BASIC-PLUS modifier grammar.
+Section 8.7.3 of the [October 1972 BASIC-PLUS manual][manual] defines the
+single-statement loop. The [SYNONM archive runs](synonm-rsts-review.md) agree
+for the same array assignment expressed with a FOR modifier and as three
+separate statements.
+
+Preparation expands each supported modifier into the real FOR header, the
+physical body and an implicit NEXT located at the header's loop variable.
+Each phase counts toward the instruction budget and supports Step and Stop.
+A fresh RUN creates fresh header state. Multiple modifiers, PRINT USING
+modifiers, and modifiers nested in inline conditional branches remain
+unsupported.
 
 ```sh
 PYTHONPATH=scripts/research python3 scripts/research/capture-ma2-print-for.py \
@@ -72,3 +78,5 @@ PYTHONPATH=scripts/research python3 scripts/research/capture-ma2-print-for.py \
   --v4a-disk /path/to/rebuilt/raw.dsk \
   --output /tmp/rsts-ma2-print-for-reference.json
 ```
+
+[manual]: https://bitsavers.trailing-edge.com/pdf/dec/pdp11/rsts-11/V004/DEC-11-ORBPA-A-D_BASIC-PLUS_LangMan_Oct72.pdf#page=110

@@ -23,9 +23,9 @@ are implementation modules, not additional public package entrypoints. See the
 
 ## Source and execution
 
-Selected BASIC-PLUS `PRINT ... FOR ...` retains its physical PRINT and header spans in
-one source AST node. Only source-bound MA2 preparation enables its lowering into
-shared FOR, PRINT and implicit NEXT instructions. Each phase consumes the normal
+Selected BASIC-PLUS FOR modifiers retain the physical statement body and header
+spans in one source AST node. Source-bound MA2 preparation lowers a PRINT or
+assignment with this modifier into shared FOR, body and implicit NEXT instructions. Each phase consumes the normal
 instruction budget and can be stepped or cancelled. The implicit NEXT uses the
 physical loop-variable span; label entry always starts at the header. Native
 preparation rejects modifier fields before effects. Colon successors remain after
@@ -37,7 +37,7 @@ the implicit NEXT, and ordinary enclosing loops use the same lexical pairing.
 | `dictionaries/reserved_words.ts`      | Active lexical keyword set, including session commands reserved against use as variables; not a statement registry.                        |
 | `parser/parser.ts`                    | Shared grammar and nesting; internal MA2 numeric-expression conformance returns no Program.                                                |
 | `parser/program_validation.ts`        | Whole-program checks and immutable snapshots without retaining caller-owned objects.                                                       |
-| `core/instructions.ts`                | Bounded sequence/conditional trees, selected PRINT FOR lowering, real instruction positions and prepared branch/continuation destinations. |
+| `core/instructions.ts`                | Bounded sequence/conditional trees, selected FOR loop expansion, real instruction positions and prepared branch/continuation destinations. |
 | `core/prepared_program.ts`            | A validated program, flat real instructions and label/loop indexes derived from that exact snapshot.                                       |
 | `core/dialect.ts`                     | Explicit language-context validation; absent legacy metadata means native, unsupported context never falls back.                           |
 | `core/dispatch.ts`                    | Bounded immutable ON target validation and one-based truncated selector resolution.                                                        |

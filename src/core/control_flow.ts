@@ -186,7 +186,7 @@ export class ControlFlow {
     }
     const start = this.#loopNumber(statement.start);
     // BASIC-PLUS assigns the start before evaluating the limit and step,
-    // including PRINT FOR modifiers lowered to this same loop header.
+    // including FOR modifiers lowered to this same loop header.
     if (this.loopPolicy === 'selected-ma2') this.evaluator.assign(statement.variable, start);
     const limit = this.#loopNumber(statement.end);
     const step = statement.step === null ? 1 : this.#loopNumber(statement.step);

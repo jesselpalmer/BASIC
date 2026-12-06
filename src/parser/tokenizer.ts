@@ -181,7 +181,12 @@ class Scanner {
 
   historicalWordAllowed(word: string): boolean {
     const entry = this.policy.word(word, 0)!;
-    if (this.policy.ma2 && word === 'FOR' && this.statementWord === 'PRINT') return true;
+    if (
+      this.policy.ma2 &&
+      word === 'FOR' &&
+      (this.statementWord === 'PRINT' || this.statementWord === 'LET')
+    )
+      return true;
     if (word === 'USING' && this.statementWord === 'PRINT') return true;
     if (entry.role === 'unsupported') return false;
     if (word === 'ELSE') return this.openConditionals > 0;
