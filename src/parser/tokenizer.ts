@@ -12,6 +12,7 @@ import {numericLiteral} from '../core/numeric_literal.ts';
 import {scannerPolicy, type LexicalPolicy} from './lexical_policy.ts';
 import {eduSystem30CharacterLiteral} from '../core/edusystem30_floating.ts';
 import {historicalNumericSpelling} from './historical_numeric.ts';
+import {listContinuation, listContinuationEnd} from './list_continuation.ts';
 
 const digit = (character: string | undefined) => /[0-9]/.test(character ?? '');
 const letter = (character: string | undefined) => /[A-Za-z]/.test(character ?? '');
@@ -39,6 +40,9 @@ class Scanner {
   statementWord: string | null = null;
   statementTokenStart = 0;
   openConditionals = 0;
+  printParentheses = 0;
+  listContinuationStart = 0;
+  listContinuationEnd = 0;
   source: string;
   numbered: boolean;
   line: number;
@@ -105,11 +109,15 @@ class Scanner {
         this.index++;
         continue;
       }
+      if (this.atListContinuation()) {
+        if (this.statementWord === 'DATA')
+          this.fail('UNSUPPORTED_LEXICAL_FORM', 'Continued historical DATA is unsupported');
+        this.continueListLine();
+        continue;
+      }
       if (character === '\n' || (character === '\r' && this.source[this.index + 1] === '\n')) {
         const start = this.position();
-        this.index += character === '\r' ? 2 : 1;
-        this.line++;
-        this.lineStart = this.index;
+        this.advancePhysicalLine(character === '\r' ? 2 : 1);
         this.emit('NEWLINE', start, null);
         this.label = null;
         this.beginning = true;
@@ -162,6 +170,10 @@ class Scanner {
         const start = this.position();
         this.index++;
         this.emit('PUNCTUATION', start, character);
+        if (this.statementWord === 'PRINT' && this.printParentheses >= 0) {
+          if (character === '(') this.printParentheses++;
+          if (character === ')') this.printParentheses--;
+        }
         if (character === ':' && this.policy.compact) this.resetHistoricalClause();
       } else {
         if (this.policy.compact && '\\%'.includes(character))
@@ -174,11 +186,39 @@ class Scanner {
     return this.tokens;
   }
 
+  atListContinuation(index = this.index): boolean {
+    if (
+      !this.policy.listContinuations ||
+      !this.numbered ||
+      !this.source.startsWith(listContinuation, index)
+    )
+      return false;
+    if (index >= this.listContinuationStart && index < this.listContinuationEnd) return true;
+
+    this.listContinuationStart = index;
+    this.listContinuationEnd = listContinuationEnd(this.source, index);
+    return index < this.listContinuationEnd;
+  }
+
+  continueListLine() {
+    if (this.label === null || this.index + 2 === this.source.length)
+      this.fail('INVALID_CONTINUATION', 'Expected a continued LIST row owned by a numbered line');
+    // LIST marks a physical break without starting a new BASIC line or clause.
+    this.advancePhysicalLine(2);
+  }
+
+  advancePhysicalLine(width: number) {
+    this.index += width;
+    this.line++;
+    this.lineStart = this.index;
+  }
+
   resetHistoricalClause() {
     this.statementStart = true;
     this.statementWord = null;
     this.statementTokenStart = this.tokens.length;
     this.openConditionals = 0;
+    this.printParentheses = 0;
   }
 
   historicalWordAllowed(word: string): boolean {
@@ -298,7 +338,7 @@ class Scanner {
       return (
         previous === first ||
         (!(firstItem?.type === 'IDENTIFIER' && firstItem.value === 'USING') &&
-          this.atTopLevelPrintSemicolon())
+          this.atTopLevelPrintItemBoundary(previous))
       );
     }
     if (
@@ -313,18 +353,17 @@ class Scanner {
     return this.atStringAssignmentValue(this.statementTokenStart + (explicitLet ? 1 : 0));
   }
 
-  atTopLevelPrintSemicolon(): boolean {
-    const previous = this.tokens.at(-1);
-    if (previous?.type !== 'PUNCTUATION' || previous.value !== ';') return false;
-
-    let depth = 0;
-    for (let index = this.statementTokenStart + 1; index < this.tokens.length - 1; index++) {
-      const token = this.tokens[index];
-      if (token.type !== 'PUNCTUATION') continue;
-      if (token.value === '(') depth++;
-      if (token.value === ')' && --depth < 0) return false;
+  atTopLevelPrintItemBoundary(previous: Token | undefined): boolean {
+    if (this.printParentheses !== 0) return false;
+    if (previous?.type === 'PUNCTUATION') {
+      return previous.value === ')' || previous.value === ';' || previous.value === ',';
     }
-    return depth === 0;
+    return (
+      previous?.type === 'STRING' ||
+      previous?.type === 'RAW_NUMBER' ||
+      previous?.type === 'IDENTIFIER' ||
+      (previous?.type === 'KEYWORD' && previous.value === 'RND')
+    );
   }
 
   atStringAssignmentValue(targetIndex: number): boolean {
@@ -350,7 +389,11 @@ class Scanner {
     const start = this.position();
     if (introducer) this.index++;
     const beginning = this.index;
-    while (this.index < this.source.length && !/[\r\n]/.test(this.source[this.index])) this.index++;
+    while (this.index < this.source.length) {
+      if (this.atListContinuation()) this.continueListLine();
+      else if (/[\r\n]/.test(this.source[this.index])) break;
+      else this.index++;
+    }
     this.emit('COMMENT', start, this.source.slice(beginning, this.index));
   }
 
@@ -491,6 +534,16 @@ class Scanner {
         this.index++;
   }
 
+  atImplicitAssignment(): boolean {
+    let next = this.index;
+    while (this.source[next] === ' ' || this.source[next] === '\t') next++;
+    while (this.atListContinuation(next)) {
+      next += 2;
+      while (this.source[next] === ' ' || this.source[next] === '\t') next++;
+    }
+    return this.source[next] === '=' || this.source[next] === '(';
+  }
+
   readName() {
     const start = this.position();
     const beginning = this.index;
@@ -532,9 +585,7 @@ class Scanner {
             start,
           );
         if (this.statementStart) {
-          let next = this.index;
-          while (this.source[next] === ' ' || this.source[next] === '\t') next++;
-          if (this.source[next] !== '=' && this.source[next] !== '(')
+          if (!this.atImplicitAssignment())
             this.fail(
               'UNSUPPORTED_LEXICAL_FORM',
               'Expected a historical assignment target or statement',

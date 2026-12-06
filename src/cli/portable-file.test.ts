@@ -58,6 +58,32 @@ describe('portable CLI files', () => {
     expect(output.at(-1)).toBe('12\n');
   });
 
+  it('loads, edits, saves and runs selected LIST source with an empty continued row', async () => {
+    const dialect = 'basic-plus-v4a12-ma2';
+    const before = '10 PRINT "A","B\n\r\r\n20 END\r\n';
+    const inputFile = join(directory, 'listing.basic.json');
+    const outputFile = join(directory, 'edited.basic.json');
+    writeFileSync(inputFile, encodeSourceDocument(before, {dialect}));
+    const entries = [`LOAD "${inputFile}"`, '30 REM EDITED', `SAVE "${outputFile}"`, 'RUN', 'EXIT'];
+    const write = jest.fn();
+    const writeError = jest.fn();
+    const host: CliHost = {
+      ...createHost({write, readLine: () => Promise.resolve(entries.shift() ?? null)}),
+      writeError,
+      discardEntry: jest.fn(),
+      setInterruptHandler: jest.fn(),
+      close: jest.fn(),
+    };
+    expect(await runCli([], {host})).toBe(0);
+    expect(writeError).not.toHaveBeenCalled();
+    expect(write).toHaveBeenCalledWith('A             B\n');
+    const edited = '10 PRINT "A","B\n\r\r\n20 END\n30 REM EDITED';
+    expect(readFileSync(outputFile, 'utf8')).toBe(encodeSourceDocument(edited, {dialect}));
+    write.mockClear();
+    expect((await runFile(outputFile, {write})).status).toBe('halted');
+    expect(write).toHaveBeenCalledWith('A             B\n');
+  });
+
   it('completes the reviewed 1CHECK game from a selected portable file', async () => {
     const source = readFileSync(
       join(import.meta.dir, '../../scripts/package/fixtures/classic/1check-mar75-text.bas'),

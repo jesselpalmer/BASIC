@@ -4,6 +4,13 @@ import {BasicRuntimeError, BasicSyntaxError} from '../src/core/diagnostic.ts';
 import {Transcript} from '../src/browser/transcript.ts';
 import {GameKeyboard} from '../src/browser/game_keyboard.ts';
 import {attachClassicPlaytest} from './classic.ts';
+import {
+  ListSourceHistory,
+  restoreListSource,
+  viewListSource,
+  type EditRange,
+  type ListSourceView,
+} from './list_source.ts';
 import {createCanvasRenderer, GRAPHICS_WIDTH, GRAPHICS_HEIGHT} from '../src/browser/graphics.ts';
 import {
   BrowserDocument,
@@ -215,6 +222,24 @@ const documentModel = new BrowserDocument(greeting, {
 const transcript = new Transcript();
 let pendingFrame: number | null = null;
 let submitInput: ((text: string) => boolean) | null = null;
+let listSourceView: ListSourceView | null = null;
+let listSourceHistory: ListSourceHistory | null = null;
+let editRange: EditRange | undefined;
+
+function syncListSourceView(): void {
+  listSourceView =
+    documentModel.dialect === 'basic-plus-v4a12-ma2' ? viewListSource(documentModel.source) : null;
+}
+
+function showDocumentSource(): void {
+  syncListSourceView();
+  editRange = undefined;
+  source.value = listSourceView?.text ?? documentModel.source;
+  listSourceHistory = listSourceView
+    ? new ListSourceHistory(source.value, documentModel.source)
+    : null;
+}
+
 let inputEchoSuffix = '\n';
 let runRequest = 0;
 let inspectionState: BrowserState | null = null;
@@ -263,7 +288,7 @@ function confirmReplacement(replacement: DocumentReplacement): boolean {
 function finishReplacement(result: DocumentReplacementResult, success: string): void {
   if (result.kind === 'stale') return;
   if (result.kind === 'replaced') {
-    source.value = documentModel.source;
+    showDocumentSource();
     source.focus();
     showFileStatus(success);
   } else if (result.kind === 'cancelled') {
@@ -467,11 +492,31 @@ async function loadExample(): Promise<void> {
   );
 }
 
-source.value = documentModel.source;
+showDocumentSource();
 renderDocumentStatus();
 stateChanged(session.state);
-source.addEventListener('input', () => {
-  documentModel.edit(source.value);
+source.addEventListener('beforeinput', () => {
+  if (listSourceView) editRange = {start: source.selectionStart, end: source.selectionEnd};
+});
+source.addEventListener('input', (event) => {
+  const text = source.value;
+  const inputType = event instanceof InputEvent ? event.inputType : '';
+  const restored = listSourceHistory?.restore(text, inputType);
+  if (
+    listSourceView &&
+    editRange &&
+    editRange.start === editRange.end &&
+    inputType.startsWith('delete')
+  ) {
+    const start = source.selectionStart;
+    editRange = {start, end: start + listSourceView.text.length - text.length};
+  }
+  const next =
+    restored ?? (listSourceView ? restoreListSource(listSourceView, text, editRange) : text);
+  documentModel.edit(next);
+  if (restored === undefined) listSourceHistory?.record(text, next);
+  editRange = undefined;
+  syncListSourceView();
   renderDocumentStatus();
   showFileStatus('');
 });

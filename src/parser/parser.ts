@@ -699,7 +699,7 @@ class Parser {
     const declarations: NodeOf<'ArrayDeclaration'>[] = [];
     for (;;) {
       const name = this.expect('IDENTIFIER', undefined, 'Expected an array name after DIM');
-      this.expect('PUNCTUATION', '(', 'Expected ( after the array name');
+      this.arrayOpener(name);
       const bounds: NodeOf<'NumberLiteral'>[] = [];
       for (;;) {
         const bound = this.peek();
@@ -739,9 +739,16 @@ class Parser {
     });
   }
 
+  arrayOpener(name: TokenOf<'IDENTIFIER'>): TokenOf<'PUNCTUATION'> {
+    const open = this.expect('PUNCTUATION', '(', 'Expected ( after the array name');
+    if (this.candidate && open.start.line !== name.end.line)
+      this.fail('UNEXPECTED_TOKEN', 'Expected ( on the array name row', open);
+    return open;
+  }
+
   reference(name: TokenOf<'IDENTIFIER'>): NodeOf<'Variable'> | NodeOf<'ArrayReference'> {
     if (!this.at('PUNCTUATION', '(')) return this.node('Variable', name, name, {name: name.value});
-    const open = this.take();
+    const open = this.arrayOpener(name);
     return this.nested(open, () => {
       const indices: Expression[] = [this.expression()];
       if (this.at('PUNCTUATION', ',')) {

@@ -118,3 +118,22 @@ it('rejects unsupported replacement context before changing any editor state', (
   expect(source.filename).toBe('prior.bas');
   expect(source.dirty).toBe(false);
 });
+
+it('keeps the numbered break after empty continued rows through edits and deletion', () => {
+  const stored = new StoredProgram();
+  const dialect = 'basic-plus-v4a12-ma2';
+  const first = '10 REM FIRST\n\r\n\r';
+  const last = '30 REM LAST\n\r';
+  const source = first + '\r\n20 END\r\n' + last + '\r\n';
+  stored.replace(parseProgram(source, {dialect}), 'listing.basic.json');
+  expect(stored.source).toBe(source);
+  stored.edit('20 REM MIDDLE');
+  expect(stored.source).toBe(first + '\r\n20 REM MIDDLE\n' + last + '\r\n');
+  expect(parseProgram(stored.source, {dialect}).lines.map((line) => line.source)).toEqual([
+    first,
+    '20 REM MIDDLE',
+    last,
+  ]);
+  stored.edit('20');
+  expect(stored.source).toBe(first + '\r\n' + last + '\r\n');
+});

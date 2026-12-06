@@ -1,6 +1,7 @@
 import type {Program} from '../core/types.ts';
 import {parseLine} from '../parser/parser.ts';
 import {tokenize} from '../parser/tokenizer.ts';
+import {listContinuation} from '../parser/list_continuation.ts';
 import {createSourceDocument} from '../core/source_document.ts';
 import type {SourceDocument} from '../core/source_document.ts';
 import {validateDialect} from '../core/dialect.ts';
@@ -16,13 +17,16 @@ export default class StoredProgram {
   #verbatim: string | null = null;
 
   get source(): string {
-    return (
-      this.#verbatim ??
-      [...this.#lines.entries()]
-        .sort(([a], [b]) => a - b)
-        .map(([, source]) => source)
-        .join('\n')
-    );
+    if (this.#verbatim !== null) return this.#verbatim;
+    return [...this.#lines.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([, source], index, lines) => {
+        // A final empty continued row still needs its separate numbered-line break.
+        if (this.#dialect === 'basic-plus-v4a12-ma2' && source.endsWith(listContinuation))
+          return source + '\r\n';
+        return index + 1 < lines.length ? source + '\n' : source;
+      })
+      .join('');
   }
 
   get dirty(): boolean {
