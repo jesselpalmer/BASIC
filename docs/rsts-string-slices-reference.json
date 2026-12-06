@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "systems": {
+    "v4a": {
+      "system": "RSTS V4A-12 V4A12MA2",
+      "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4"
+    },
+    "v4b": {
+      "system": "RSTS V04B-17 RSTSV4B",
+      "diskSha256": "653dca363a376ba6a99a434cbacac7cd6ef050993db70184430544062802343f"
+    }
+  },
+  "probes": [
+    {
+      "name": "CORE",
+      "source": [
+        "10 LET A$=\"ABCDE\"",
+        "20 PRINT \"[\";LEFT(A$,2%);\"]\"",
+        "30 PRINT \"[\";RIGHT(A$,2%);\"]\"",
+        "40 PRINT \"[\";MID(A$,2%,2%);\"]\"",
+        "50 PRINT \"[\";RIGHT(A$,1%);\"]\";\"[\";MID(A$,1%,1%);\"]\""
+      ],
+      "entryDiagnostics": {},
+      "listing": "10 LET A$=\"ABCDE\"\n20 PRINT \"[\";LEFT(A$,2%);\"]\"\n30 PRINT \"[\";RIGHT(A$,2%);\"]\"\n40 PRINT \"[\";MID(A$,2%,2%);\"]\"\n50 PRINT \"[\";RIGHT(A$,1%);\"]\";\"[\";MID(A$,1%,1%);\"]\"\n",
+      "output": "[AB]\n[BCDE]\n[BC]\n[ABCDE][A]\n"
+    },
+    {
+      "name": "LFDLR",
+      "source": ["10 LET A$=\"ABCDE\"", "20 PRINT \"[\";LEFT$(A$,2%);\"]\"", "30 PRINT \"AFTER\""],
+      "entryDiagnostics": {
+        "20": "ILLEGAL SYMBOL at line 20 "
+      },
+      "listing": "10 LET A$=\"ABCDE\"\n?20 PRINT \"[\";LEFT$(A$,2%);\"]\"\n30 PRINT \"AFTER\"\n",
+      "output": "ILLEGAL STATEMENT at line 20 \n"
+    },
+    {
+      "name": "RTDLR",
+      "source": ["10 LET A$=\"ABCDE\"", "20 PRINT \"[\";RIGHT$(A$,2%);\"]\"", "30 PRINT \"AFTER\""],
+      "entryDiagnostics": {
+        "20": "ILLEGAL SYMBOL at line 20 "
+      },
+      "listing": "10 LET A$=\"ABCDE\"\n?20 PRINT \"[\";RIGHT$(A$,2%);\"]\"\n30 PRINT \"AFTER\"\n",
+      "output": "ILLEGAL STATEMENT at line 20 \n"
+    },
+    {
+      "name": "MDDLR",
+      "source": [
+        "10 LET A$=\"ABCDE\"",
+        "20 PRINT \"[\";MID$(A$,2%,2%);\"]\"",
+        "30 PRINT \"AFTER\""
+      ],
+      "entryDiagnostics": {
+        "20": "ILLEGAL SYMBOL at line 20 "
+      },
+      "listing": "10 LET A$=\"ABCDE\"\n?20 PRINT \"[\";MID$(A$,2%,2%);\"]\"\n30 PRINT \"AFTER\"\n",
+      "output": "ILLEGAL STATEMENT at line 20 \n"
+    },
+    {
+      "name": "LEEDGE",
+      "source": [
+        "10 LET A$=\"ABCDE\"",
+        "20 PRINT \"[\";LEFT(A$,0%);\"]\"",
+        "30 PRINT \"[\";LEFT(A$,-1%);\"]\"",
+        "40 PRINT \"[\";LEFT(A$,6%);\"]\"",
+        "50 PRINT \"[\";LEFT(A$,2.9);\"]\"",
+        "90 PRINT \"AFTER\""
+      ],
+      "entryDiagnostics": {},
+      "listing": "10 LET A$=\"ABCDE\"\n20 PRINT \"[\";LEFT(A$,0%);\"]\"\n30 PRINT \"[\";LEFT(A$,-1%);\"]\"\n40 PRINT \"[\";LEFT(A$,6%);\"]\"\n50 PRINT \"[\";LEFT(A$,2.9);\"]\"\n90 PRINT \"AFTER\"\n",
+      "output": "[]\n[]\n[ABCDE]\n[AB]\nAFTER\n"
+    },
+    {
+      "name": "RIEDGE",
+      "source": [
+        "10 LET A$=\"ABCDE\"",
+        "20 PRINT \"[\";RIGHT(A$,0%);\"]\"",
+        "30 PRINT \"[\";RIGHT(A$,-1%);\"]\"",
+        "40 PRINT \"[\";RIGHT(A$,5%);\"]\"",
+        "50 PRINT \"[\";RIGHT(A$,6%);\"]\"",
+        "60 PRINT \"[\";RIGHT(A$,2.9);\"]\"",
+        "90 PRINT \"AFTER\""
+      ],
+      "entryDiagnostics": {},
+      "listing": "10 LET A$=\"ABCDE\"\n20 PRINT \"[\";RIGHT(A$,0%);\"]\"\n30 PRINT \"[\";RIGHT(A$,-1%);\"]\"\n40 PRINT \"[\";RIGHT(A$,5%);\"]\"\n50 PRINT \"[\";RIGHT(A$,6%);\"]\"\n60 PRINT \"[\";RIGHT(A$,2.9);\"]\"\n90 PRINT \"AFTER\"\n",
+      "output": "[ABCDE]\n[ABCDE]\n[E]\n[]\n[BCDE]\nAFTER\n"
+    },
+    {
+      "name": "MIEDGE",
+      "source": [
+        "10 LET A$=\"ABCDE\"",
+        "20 PRINT \"[\";MID(A$,0%,2%);\"]\"",
+        "30 PRINT \"[\";MID(A$,-1%,2%);\"]\"",
+        "40 PRINT \"[\";MID(A$,6%,2%);\"]\"",
+        "50 PRINT \"[\";MID(A$,2%,0%);\"]\"",
+        "60 PRINT \"[\";MID(A$,2%,-1%);\"]\"",
+        "70 PRINT \"[\";MID(A$,4%,5%);\"]\"",
+        "80 PRINT \"[\";MID(A$,2.9,2.9);\"]\"",
+        "90 PRINT \"AFTER\""
+      ],
+      "entryDiagnostics": {},
+      "listing": "10 LET A$=\"ABCDE\"\n20 PRINT \"[\";MID(A$,0%,2%);\"]\"\n30 PRINT \"[\";MID(A$,-1%,2%);\"]\"\n40 PRINT \"[\";MID(A$,6%,2%);\"]\"\n50 PRINT \"[\";MID(A$,2%,0%);\"]\"\n60 PRINT \"[\";MID(A$,2%,-1%);\"]\"\n70 PRINT \"[\";MID(A$,4%,5%);\"]\"\n80 PRINT \"[\";MID(A$,2.9,2.9);\"]\"\n90 PRINT \"AFTER\"\n",
+      "output": "[AB]\n[AB]\n[]\n[]\n[]\n[DE]\n[BC]\nAFTER\n"
+    },
+    {
+      "name": "EMPTY",
+      "source": [
+        "10 LET A$=\"\"",
+        "20 PRINT \"[\";LEFT(A$,2%);\"]\"",
+        "30 PRINT \"[\";RIGHT(A$,2%);\"]\"",
+        "40 PRINT \"[\";MID(A$,2%,2%);\"]\""
+      ],
+      "entryDiagnostics": {},
+      "listing": "10 LET A$=\"\"\n20 PRINT \"[\";LEFT(A$,2%);\"]\"\n30 PRINT \"[\";RIGHT(A$,2%);\"]\"\n40 PRINT \"[\";MID(A$,2%,2%);\"]\"\n",
+      "output": "[]\n[]\n[]\n"
+    },
+    {
+      "name": "BLANKS",
+      "source": [
+        "10 LET A$=\"AB \"",
+        "20 PRINT \"[\";LEFT(A$,3%);\"]\"",
+        "30 PRINT \"[\";RIGHT(A$,2%);\"]\"",
+        "40 PRINT \"[\";MID(A$,2%,2%);\"]\""
+      ],
+      "entryDiagnostics": {},
+      "listing": "10 LET A$=\"AB \"\n20 PRINT \"[\";LEFT(A$,3%);\"]\"\n30 PRINT \"[\";RIGHT(A$,2%);\"]\"\n40 PRINT \"[\";MID(A$,2%,2%);\"]\"\n",
+      "output": "[AB ]\n[B ]\n[B ]\n"
+    }
+  ]
+}
