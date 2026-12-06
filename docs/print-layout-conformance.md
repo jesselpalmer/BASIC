@@ -31,25 +31,37 @@ host adapters own terminal CR/LF encoding.
 
 ## Closed implementation subset
 
-Use decoded operations for printable ASCII strings, already-selected signed-word
-integers, comma, semicolon and bounded TAB positions. This is not an AST or another source parser.
-Integers must be in -32768..32767; floats, nonfinite values, controls, high-bit
-characters, Unicode and terminal movement sequences remain unsupported. Integer
-zero has no negative-zero encoding. TAB positions are accepted only as integral
-0..71 values; fractional and out-of-range arguments require a later profile
-event policy. Numeric output therefore needs no unresolved floating
-representation or decimal precision rule.
+Use decoded operations for printable ASCII strings, BEL, already-selected
+integers, comma, semicolon and bounded TAB positions. Integers must be in
+-46500..46500. Floating-point output, nonfinite values, other controls, high-bit
+characters and terminal movement sequences remain unsupported. Integer zero has
+no negative-zero encoding. TAB positions are accepted only as integral 0..71
+values. Fractional and out-of-range arguments require a later profile event
+policy.
 
 The operation list permits consecutive separators so the manual's skipped-zone
 behavior can be checked. The selected source candidate accepts consecutive commas
 between ordinary PRINT items, preserving each physical location and passing the
 extra commas to this layout. Leading separators and a final run of multiple commas
-remain unsupported. This does not authorize the grammar in a public program. A
-text/integer operation must fit entirely within the remaining
-72-character line. Automatic text/number wrapping and splitting at the margin
-remain unsupported until their exact terminal rules are settled. Comma-induced
-line changes are supported. A final ordinary item or an empty list emits one
-newline; a final separator suppresses that extra newline.
+remain unsupported. A final ordinary item or an empty list emits one newline.
+A final separator suppresses that extra newline.
+
+## Selected ordinary PRINT margin
+
+The [archived WAR session](war-rsts-reference.json) from V4A-12 MA2 and V04B-17
+shows ordinary `PRINT` dividing text at column 72, including text following a
+trailing semicolon on a previous statement. The card-score output also puts a
+formatted integer's trailing blank on the next line when its last digit fills
+column 72. BEL occupies no column in the archived score lines.
+
+Selected ordinary `PRINT` uses one logical newline before the next printable
+character when the cursor is already at 72. A row that ends exactly at 72 adds
+only the statement's normal terminating newline. With a trailing semicolon the
+cursor stays at 72 until a later printable character or line change. BEL is
+emitted at its original position and leaves the cursor unchanged. After a
+wrap, TAB and comma use the new row's cursor. The layout's default margin
+policy still requires each item to fit the remaining space. Selected `PRINT
+USING` uses that policy.
 
 Allow at most 4096 operations and 65536 output characters per call, checking
 sizes before padding/output allocation. Return a frozen completed text/cursor
@@ -76,10 +88,11 @@ skipped-zone examples. Check semicolon packing, trailing separators across calls
 bare PRINT, empty text, signs/zero/endpoints, exact zone boundaries, fifth-zone
 transition, cursor validation and atomic margin/resource failures. Assert native
 compact numeric output, existing names and native comma rejection remain intact.
-Run the full quality/package gate plus Linux/macOS browser/archive validation.
+Test selected margin splits, exact fits, BEL, cursor carry and wrap-induced
+output limits. Run the full quality/package gate plus Linux/macOS
+browser/archive validation.
 
 The selected candidate also executes [bounded integer PRINT USING images](selected-ma2-print-using.md)
-through this layout. Arbitrary terminal widths, floating output, terminal
-controls, profile activation, public parser/evaluator integration, other
-historical PRINT USING forms and complete corpus outcomes remain separate work.
-This candidate slice closes no release gate; #109 remains NOT READY.
+through this layout. Arbitrary terminal widths, floating output, other terminal
+controls, other historical PRINT USING forms and complete corpus outcomes
+remain open under the #109 release gate.

@@ -167,6 +167,66 @@ describe('internal BASIC-PLUS PRINT layout', () => {
     });
   });
 
+  it('splits ordinary output at 72 printable positions without adding an empty row', () => {
+    const row = 'A'.repeat(72);
+    expect(layout([text(row + row)], 0, 'wrap')).toEqual({
+      kind: 'value',
+      text: `${row}\n${row}\n`,
+      column: 0,
+    });
+    expect(layout([text('A\x07B'), semicolon], 71, 'wrap')).toEqual({
+      kind: 'value',
+      text: 'A\x07\nB',
+      column: 1,
+    });
+    expect(layout([integer(1)], 70, 'wrap')).toEqual({
+      kind: 'value',
+      text: ' 1\n \n',
+      column: 0,
+    });
+    expect(layout([text('A'), comma], 72, 'wrap')).toEqual({
+      kind: 'value',
+      text: '\nA' + ' '.repeat(13),
+      column: 14,
+    });
+  });
+
+  it('counts margin newlines toward the output cap', () => {
+    const input = 'X'.repeat(897 * 72 + 55);
+    const exact = layout([text(input), semicolon], 0, 'wrap');
+    expect(exact.kind).toBe('value');
+    if (exact.kind !== 'value') throw Error('Expected bounded completed text');
+    expect(exact.text.length).toBe(BASIC_PLUS_PRINT_OUTPUT_LIMIT);
+    expect(exact.column).toBe(55);
+    expect(layout([text(input + '\x07'), semicolon], 0, 'wrap')).toEqual({
+      kind: 'unsupported',
+      reason: 'output-limit',
+    });
+    expect(layout([text(input)], 0, 'wrap')).toEqual({
+      kind: 'unsupported',
+      reason: 'output-limit',
+    });
+  });
+
+  it('rejects an implicit margin newline when the preceding row fills the output cap', () => {
+    const firstRow = 'X'.repeat(55);
+    const fullRow = 'X'.repeat(72);
+    const input = firstRow + fullRow.repeat(897);
+    const startColumn = 72 - firstRow.length;
+    const expected = firstRow + `\n${fullRow}`.repeat(897);
+
+    expect(expected.length).toBe(BASIC_PLUS_PRINT_OUTPUT_LIMIT);
+    expect(layout([text(input), semicolon], startColumn, 'wrap')).toEqual({
+      kind: 'value',
+      text: expected,
+      column: 72,
+    });
+    expect(layout([text(input + 'Y'), semicolon], startColumn, 'wrap')).toEqual({
+      kind: 'unsupported',
+      reason: 'output-limit',
+    });
+  });
+
   it('prints the archive-probed GUNNER range and rings without moving the cursor', () => {
     expect(layout([integer(-46500), integer(32768), integer(43000), integer(46500)])).toEqual({
       kind: 'value',

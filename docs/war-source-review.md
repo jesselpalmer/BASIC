@@ -24,16 +24,15 @@ Both builds match 26 card pairs, YES/NO retries, a tie, the final score and
 deck exhaustion. Cards are READ from the string DATA and shuffled by the
 original FOR-loop algorithm; terminal bells remain in the transcript.
 
-A public MA2 adaptation is still blocked. The exact reviewed source rejects
-`RANDOM` at 270 before effects; `RANDOMIZE` is the existing selected spelling.
-With only that spelling adapted, the first execution failure is at 110,
-`UNSUPPORTED_MA2_VALUE: MA2 unsupported: line-width`, after the introductory
-PRINT at 100 leaves the cursor near the terminal's right edge. Stock RSTS
-continues the long adjacent text across a terminal line. The public renderer's
-72-column bound currently rejects it. Subsequent card/result output also
-relies on retained columns. A source-backed wrapping policy and complete
-library/CLI/browser acceptance are required before adding a public game.
-`RND(X)` already belongs to the selected subset and needs no new function.
+The exact reviewed source rejects `RANDOM` at 270 before effects. `RANDOMIZE`
+and `RND(X)` already belong to the selected subset. The archived introductory
+and score lines establish the [ordinary PRINT wrapping rule](print-layout-conformance.md#selected-ordinary-print-margin)
+at the 72-column margin. With the spelling adapted in memory and zero host
+entropy, a public library replay matched all 3,012 transcript characters.
+The replay host appends `? ` for each of the 28 blank `INPUT` prompts, then
+supplies the recorded answer. The run consumed every answer and halted at
+line 700. A public WAR example still needs installed CLI/editor and browser
+replay acceptance.
 
 No new runnable listing or original-dialect whole-game certification follows
 from this review. WAR remains open in the 108-file release gate.

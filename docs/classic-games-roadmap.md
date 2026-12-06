@@ -36,10 +36,11 @@ runnable adaptations. These measures overlap.
 ## Next compatibility targets
 
 - [WAR's reviewed source](war-source-review.md) matches a complete candidate
-  RSTS session through all 26 card pairs. A public MA2 adaptation still needs
-  source-backed terminal wrapping and the explicit RANDOMIZE spelling before
-  library, CLI/editor and browser acceptance. The printed system is DECsystem-10;
-  its original version remains unverified.
+  RSTS session through all 26 card pairs. The selected MA2 library reproduces
+  the transcript with ordinary PRINT wrapping and the explicit `RANDOMIZE`
+  spelling. Public example integration and installed CLI/editor and browser
+  acceptance remain open. The printed system is DECsystem-10, and its original
+  version remains unverified.
 - Extend selected MA2 statement modifiers and other forms required by remaining
   listings. SYNONM's playable adaptation expands its assignment FOR and STOP;
   the reviewed source retains those forms separately.
