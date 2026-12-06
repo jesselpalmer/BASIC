@@ -57,6 +57,10 @@ Integer `%` arrays, implicit dimensions, square brackets, MAT,
 redimensioning and historical fractional-subscript rules are not enabled by this
 slice. No source correction or historical compatibility pass is implied.
 
+The [RSTS V04B-17 integer-array probes](rsts-v4b-integer-arrays.md) record
+archival observations for `%` array cells, including implicit bounds, typed
+assignment and `READ` behavior.
+
 ## Verification
 
 Assert exact 1CHECK-style 48-piece initialization, an illegal move leaving it
