@@ -79,5 +79,5 @@ scope in section 8.5 differs across historical versions and stays explicit.
 The pinned AWARI listing uses colon-separated assignment pairs (e.g. line 600).
 The acceptance probe adds explicit LET whitespace; compact keyword lexing remains
 unsupported and the probe is not an unchanged-source compatibility result.
-An isolated source expression/sequence probe is not whole-game certification;
-AWARI's missing data and other historical requirements remain unresolved.
+The [AWARI source review](awari-source-review.md) records the printed zero
+count and other requirements still open for whole-game certification.

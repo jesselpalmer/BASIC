@@ -21,8 +21,9 @@ This native extension deliberately keeps native typed assignment: numeric data
 requires a numeric target and quoted string data requires a `$` target. It does
 not claim BASIC-PLUS ASCII conversion, unquoted strings, integer suffixes,
 postfix READ loops, targeted RESTORE, continuation lines, or historical profiles.
-Those stay explicit #115/#116/#122 work. Missing AWARI data stays a source defect;
-exhaustion never manufactures a value.
+Those stay explicit #115/#116/#122 work. The [AWARI source review](awari-source-review.md#opening-data-and-loop-entry)
+records the printed zero count and the outstanding original loop-entry question.
+Exhaustion never manufactures a value.
 
 ## Grammar and preparation
 

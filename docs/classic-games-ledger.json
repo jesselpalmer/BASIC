@@ -287,11 +287,14 @@
         "title": "AWARI",
         "referencePage": 19,
         "dialectHint": "BASIC-PLUS",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 21
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
-      "dialectStatus": "unverified",
+      "sourceStatus": "reviewed-difference",
+      "dialectStatus": "printed-system-identified",
+      "printedSystem": "DIGITAL PDP-11 BASIC",
+      "reviewRecord": "awari-source-review.md#awari-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "data": [5, 10, 15],

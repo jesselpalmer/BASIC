@@ -730,10 +730,11 @@ still need comparison with the DECUS and March 1975 versions.
 [Preface, pages 7–9](https://bitsavers.trailing-edge.com/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=7) · [Ahl's account](https://www.mocagh.org/miscgame/cc-catalog8.pdf)
 
 The same book identifies Geoff Wyvill's Bradford-affiliated AWARI as DIGITAL
-PDP-11 BASIC. That credit identifies a dialect for AWARI. The LIFE-2
-description identifies Brian Wyvill as the author of the game and its write-up
-and leaves his system unspecified.
-[AWARI, page 20](https://bitsavers.trailing-edge.com/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=20) · [LIFE-2, page 147](https://bitsavers.trailing-edge.com/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=147)
+PDP-11 BASIC. The AWARI credit names the system and leaves the interpreter
+revision unspecified. The LIFE-2 description identifies Brian Wyvill as the
+author of the game and its write-up and leaves his system unspecified.
+[AWARI source review](awari-source-review.md) ·
+[LIFE-2, page 147](https://bitsavers.trailing-edge.com/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=147)
 
 #### DECUS BASIC-PLUS edition
 
