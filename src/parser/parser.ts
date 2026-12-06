@@ -19,7 +19,7 @@ import type {
 } from '../core/types.ts';
 import {BasicSyntaxError} from '../core/diagnostic.ts';
 import {expressionType} from '../core/comparison.ts';
-import {nativeIntrinsic} from '../core/intrinsics.ts';
+import {nativeIntrinsic, selectedMa2StringSlice} from '../core/intrinsics.ts';
 import {prepareBasicPlusMa2Literal} from '../core/basic_plus_ma2_literal.ts';
 import {isEduSystem30Dialect, validateDialect} from '../core/dialect.ts';
 import {maxPrintUsingValues} from '../core/print_using.ts';
@@ -845,8 +845,8 @@ class Parser {
             : this.expression();
         if (
           adjacent &&
-          expressionType(items[items.length - 1]) !== 'string' &&
-          expressionType(last) !== 'string'
+          expressionType(items[items.length - 1], this.candidate) !== 'string' &&
+          expressionType(last, this.candidate) !== 'string'
         ) {
           this.fail('UNEXPECTED_TOKEN', `Unexpected token ${JSON.stringify(first.raw)}`, first);
         }
@@ -878,7 +878,9 @@ class Parser {
               next.type === 'KEYWORD' &&
               (nativeIntrinsic(next.value) !== null ||
                 (this.candidate &&
-                  (next.value === 'SGN' || selectedMa2FunctionName.test(next.value))) ||
+                  (next.value === 'SGN' ||
+                    selectedMa2FunctionName.test(next.value) ||
+                    selectedMa2StringSlice(next.value) !== undefined)) ||
                 (this.eduSystem30 && ['SQR', 'EXP', 'LOG', 'SGN', 'CHR$'].includes(next.value)))
             ) &&
             !this.at('PUNCTUATION', '(')
@@ -1173,7 +1175,11 @@ class Parser {
       return this.reference(token);
     }
     if (this.ma2 && token.type === 'KEYWORD') {
-      if (this.candidate && selectedMa2FunctionName.test(token.value)) return this.call();
+      if (
+        this.candidate &&
+        (selectedMa2FunctionName.test(token.value) || selectedMa2StringSlice(token.value))
+      )
+        return this.call();
       if (this.candidate && token.value === 'RND') {
         this.take();
         if (this.at('PUNCTUATION', '(')) return this.call(token);
@@ -1222,8 +1228,16 @@ class Parser {
         }
       }
       const close = this.expect('PUNCTUATION', ')', 'Expected closing )');
-      if (this.ma2 && args.length !== 1)
-        this.fail('INVALID_ARGUMENT_COUNT', `${name.value} requires one argument`, name);
+      if (this.ma2) {
+        const slice = this.candidate ? selectedMa2StringSlice(name.value) : undefined;
+        const arity = slice?.arity ?? 1;
+        if (args.length !== arity)
+          this.fail(
+            'INVALID_ARGUMENT_COUNT',
+            `${name.value} requires ${arity === 1 ? 'one argument' : `${arity} arguments`}`,
+            name,
+          );
+      }
       return this.node('CallExpression', name, close, {
         name: name.value,
         nameLocation: this.location(name),

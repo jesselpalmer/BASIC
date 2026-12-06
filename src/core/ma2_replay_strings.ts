@@ -1,6 +1,11 @@
-import {basicPlusStringLength} from './basic_plus_strings.ts';
+import {
+  BASIC_PLUS_STRING_LIMIT,
+  basicPlusStringLength,
+  sliceSelectedMa2String,
+} from './basic_plus_strings.ts';
 import {compareBasicPlusStringRelation} from './comparison.ts';
 import {BasicSyntaxError} from './diagnostic.ts';
+import {selectedMa2StringSlice} from './intrinsics.ts';
 import type {readSelectedMa2Input} from './ma2_statement_input.ts';
 import type {Comparison, Expression, Location, NodeOf} from './types.ts';
 
@@ -18,11 +23,19 @@ interface StringArrayAccess {
   write(reference: NodeOf<'ArrayReference'>, value: string): void;
 }
 
+interface StringSliceIndices {
+  validate(expression: Expression): void;
+  evaluate(expression: Expression): number;
+}
+
 /** Execution-owned bounded strings for the selected source subset. */
 export class SelectedMa2StringState {
   readonly #values = new Map<string, string>();
 
-  constructor(private readonly arrays?: StringArrayAccess) {}
+  constructor(
+    private readonly arrays?: StringArrayAccess,
+    private readonly sliceIndices?: StringSliceIndices,
+  ) {}
 
   reset(): void {
     this.#values.clear();
@@ -65,6 +78,21 @@ export class SelectedMa2StringState {
   }
 
   validateOperand(expression: Expression): void {
+    if (expression.type === 'CallExpression' && this.sliceIndices) {
+      const slice = selectedMa2StringSlice(expression.name);
+      if (slice) {
+        if (expression.arguments.length !== slice.arity)
+          unsupported(`${slice.name} requires ${slice.arity} arguments`, expression.nameLocation);
+        const [source, ...indices] = expression.arguments;
+        this.validateAtom(source);
+        for (const index of indices) this.sliceIndices.validate(index);
+        return;
+      }
+    }
+    this.validateAtom(expression);
+  }
+
+  private validateAtom(expression: Expression): void {
     if (expression.type === 'StringLiteral') {
       this.#validate(expression.value, expression.location);
       return;
@@ -83,6 +111,21 @@ export class SelectedMa2StringState {
 
   resolve(expression: Expression): string {
     this.validateOperand(expression);
+    if (expression.type === 'CallExpression') {
+      const [source, first, count] = expression.arguments;
+      const text = this.resolveAtom(source);
+      const index = this.sliceIndices!.evaluate(first);
+      const start = expression.name === 'LEFT' ? 1 : index;
+      const defaultLength = expression.name === 'LEFT' ? index : BASIC_PLUS_STRING_LIMIT;
+      const length = count ? this.sliceIndices!.evaluate(count) : defaultLength;
+      const result = sliceSelectedMa2String(text, start, length);
+      if (result.kind !== 'value') unsupported(result.reason, source.location);
+      return result.value;
+    }
+    return this.resolveAtom(expression);
+  }
+
+  private resolveAtom(expression: Expression): string {
     if (expression.type === 'StringLiteral') return expression.value;
     if (expression.type === 'ArrayReference') return this.arrays!.read(expression);
     if (expression.type !== 'Variable') throw Error('Validated string operand changed');

@@ -1,5 +1,5 @@
 import {BasicRuntimeError} from './diagnostic.ts';
-import {nativeIntrinsic} from './intrinsics.ts';
+import {nativeIntrinsic, selectedMa2StringSlice} from './intrinsics.ts';
 import {basicPlusStringRelation} from './basic_plus_strings.ts';
 import {compareMa2Values, type Ma2Value} from './ma2_value.ts';
 import type {BasicValue, Comparison, ComparisonOperator, Expression} from './types.ts';
@@ -88,7 +88,7 @@ export function compareBasicPlusStringRelation(
 
 // Infer result types without evaluating values, reading variables, or calling
 // hosts. Invalid mixed + expressions remain for normal evaluator diagnostics.
-export function expressionType(expression: Expression): ValueType | null {
+export function expressionType(expression: Expression, selectedMa2 = false): ValueType | null {
   const pending = [{node: expression, ready: false}];
   const values: (ValueType | null)[] = [];
   while (pending.length) {
@@ -125,7 +125,9 @@ export function expressionType(expression: Expression): ValueType | null {
         break;
       case 'CallExpression':
         values.push(
-          node.name === 'CHR$' ? 'string' : (nativeIntrinsic(node.name)?.resultType ?? 'number'),
+          node.name === 'CHR$' || (selectedMa2 && selectedMa2StringSlice(node.name))
+            ? 'string'
+            : (nativeIntrinsic(node.name)?.resultType ?? 'number'),
         );
     }
   }

@@ -13,6 +13,7 @@ import {SelectedMa2StringState} from './ma2_replay_strings.ts';
 import {selectedMa2CandidateImages} from './ma2_using_image.ts';
 import {abortError} from './cancellation.ts';
 import {expressionType} from './comparison.ts';
+import {truncateMa2ToWord} from './ma2_word_conversion.ts';
 import type {Comparison, Expression, Host, Location, NodeOf, ParsedLine} from './types.ts';
 import type {Instruction} from './instructions.ts';
 
@@ -62,18 +63,36 @@ function prepareSelectedMa2Program(
     nextRandom: entropyHost ? nextRandom : undefined,
     functions: candidate.functions,
   });
-  const strings = new SelectedMa2StringState({
-    validate: (reference) => state.validateStringReference(reference),
-    read: (reference) => {
-      const result = state.readStringNode(reference);
-      if (result.kind !== 'value') return fail(result, reference.location);
-      return result.value;
+  const strings = new SelectedMa2StringState(
+    {
+      validate: (reference) => state.validateStringReference(reference),
+      read: (reference) => {
+        const result = state.readStringNode(reference);
+        if (result.kind !== 'value') return fail(result, reference.location);
+        return result.value;
+      },
+      write: (reference, value) => {
+        const result = state.writeStringNode(reference, value);
+        if (result.kind !== 'value') fail(result, reference.location);
+      },
     },
-    write: (reference, value) => {
-      const result = state.writeStringNode(reference, value);
-      if (result.kind !== 'value') fail(result, reference.location);
+    {
+      validate: (expression) => state.validateNode(expression),
+      evaluate: (expression) => {
+        const result = state.evaluateNode(expression);
+        if (result.kind !== 'value') return fail(result, expression.location);
+        const converted = truncateMa2ToWord(result.value.words);
+        if (converted.kind !== 'value')
+          throw new BasicRuntimeError(
+            'MA2_INTEGER_CONVERSION',
+            'MA2 slice index cannot be converted to a signed word',
+            expression.location.start,
+            expression.location.label,
+          );
+        return converted.value;
+      },
     },
-  });
+  );
   const data = new SelectedMa2Data(candidate.lines, state, strings);
   const chunks: string[] = [];
   let outputLength = 0;
@@ -114,7 +133,8 @@ function prepareSelectedMa2Program(
   ]);
   const usesStringComparison = (condition: Comparison) =>
     opening &&
-    (expressionType(condition.left) === 'string' || expressionType(condition.right) === 'string');
+    (expressionType(condition.left, true) === 'string' ||
+      expressionType(condition.right, true) === 'string');
   const validateComparison = (condition: Comparison) => {
     if (usesStringComparison(condition)) strings.validateReplay(condition);
     else state.validateComparison(condition);
@@ -184,7 +204,7 @@ function prepareSelectedMa2Program(
           );
       }
     } else if (statement.type === 'SleepStatement') {
-      if (expressionType(statement.seconds) === 'string')
+      if (expressionType(statement.seconds, true) === 'string')
         throw new BasicSyntaxError(
           'TYPE_MISMATCH',
           'SLEEP duration must be numeric',
@@ -211,7 +231,7 @@ function prepareSelectedMa2Program(
           expression.name === 'TAB'
         ) {
           const argument = expression.arguments[0];
-          if (expressionType(argument) === 'string')
+          if (expressionType(argument, true) === 'string')
             throw new BasicSyntaxError(
               'UNSUPPORTED_MA2_TAB',
               'TAB requires a numeric position',
@@ -240,7 +260,7 @@ function prepareSelectedMa2Program(
           }
           continue;
         }
-        if (expressionType(expression) === 'string') strings.validateOperand(expression);
+        if (expressionType(expression, true) === 'string') strings.validateOperand(expression);
         else state.validateNode(expression);
       }
       if (statement.type === 'PrintUsingStatement') {
@@ -282,12 +302,7 @@ function prepareSelectedMa2Program(
     return observed.value;
   };
   const resolve = (expression: Expression) => {
-    if (expression.type === 'StringLiteral') return expression.value;
-    if (
-      (expression.type === 'Variable' || expression.type === 'ArrayReference') &&
-      expression.name.endsWith('$')
-    )
-      return strings.resolve(expression);
+    if (expressionType(expression, true) === 'string') return strings.resolve(expression);
     const result = state.evaluateNode(expression);
     if (result.kind !== 'value') return fail(result, expression.location);
     return result.value;

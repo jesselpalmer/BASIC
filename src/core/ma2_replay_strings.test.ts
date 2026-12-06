@@ -87,4 +87,33 @@ describe('selected MA2 replay string state', () => {
     expect(state.resolve(replay(570).condition.left)).toBe('');
     expect(state.snapshot()).toEqual([]);
   });
+
+  test('rejects a malformed slice call before validating or evaluating indices', () => {
+    const program = publicAPI.parseProgram('10 PRINT MID("ABC",2,1)', {
+      dialect: 'basic-plus-v4a12-ma2',
+    });
+    const statement = program.lines[0].statement;
+    const operand = statement.type === 'PrintStatement' ? statement.items[0] : undefined;
+    if (operand?.type !== 'CallExpression') throw Error('Expected a slice call');
+
+    const calls: string[] = [];
+    const state = new SelectedMa2StringState(undefined, {
+      validate: () => calls.push('validate'),
+      evaluate: () => {
+        calls.push('evaluate');
+        return 2;
+      },
+    });
+    const incomplete = {...operand, arguments: operand.arguments.slice(0, 2)};
+
+    try {
+      state.resolve(incomplete);
+      throw new Error('Expected the string state to reject the malformed call');
+    } catch (error) {
+      expect(error).toMatchObject({
+        diagnostic: {code: 'UNSUPPORTED_MA2_STRING', label: 10, line: 1, column: 10},
+      });
+    }
+    expect(calls).toEqual([]);
+  });
 });

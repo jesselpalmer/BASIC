@@ -39,6 +39,16 @@ const rnd = Object.freeze({name: 'RND', arity: 0, resultType: 'number'} as const
 const inkey = Object.freeze({name: 'INKEY$', arity: 0, resultType: 'string'} as const);
 const keydown = Object.freeze({name: 'KEYDOWN', arity: 1, resultType: 'number'} as const);
 
+export const selectedMa2StringSlices = Object.freeze([
+  Object.freeze({name: 'LEFT', arity: 2} as const),
+  Object.freeze({name: 'RIGHT', arity: 2} as const),
+  Object.freeze({name: 'MID', arity: 3} as const),
+]);
+
+export function selectedMa2StringSlice(name: string) {
+  return selectedMa2StringSlices.find((slice) => slice.name === name);
+}
+
 const unaryForm = Object.freeze({syntax: 'parenthesized', arity: 1} as const);
 const bareForm = Object.freeze({syntax: 'bare', arity: 0} as const);
 const unaryForms = Object.freeze([unaryForm]);
