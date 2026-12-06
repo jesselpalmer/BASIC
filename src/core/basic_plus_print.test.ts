@@ -208,6 +208,25 @@ describe('internal BASIC-PLUS PRINT layout', () => {
     });
   });
 
+  it('rejects an implicit margin newline when the preceding row fills the output cap', () => {
+    const firstRow = 'X'.repeat(55);
+    const fullRow = 'X'.repeat(72);
+    const input = firstRow + fullRow.repeat(897);
+    const startColumn = 72 - firstRow.length;
+    const expected = firstRow + `\n${fullRow}`.repeat(897);
+
+    expect(expected.length).toBe(BASIC_PLUS_PRINT_OUTPUT_LIMIT);
+    expect(layout([text(input), semicolon], startColumn, 'wrap')).toEqual({
+      kind: 'value',
+      text: expected,
+      column: 72,
+    });
+    expect(layout([text(input + 'Y'), semicolon], startColumn, 'wrap')).toEqual({
+      kind: 'unsupported',
+      reason: 'output-limit',
+    });
+  });
+
   it('prints the archive-probed GUNNER range and rings without moving the cursor', () => {
     expect(layout([integer(-46500), integer(32768), integer(43000), integer(46500)])).toEqual({
       kind: 'value',
