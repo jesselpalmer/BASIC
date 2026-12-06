@@ -398,6 +398,12 @@ function requireMa2NumericSyntax(
             'Constant MA2 syntax cannot read scalar state',
             node.location,
           );
+        if (node.name.endsWith('$') || node.name.endsWith('%'))
+          return reject(
+            'UNSUPPORTED_EXPRESSION',
+            'Selected MA2 numeric syntax requires a numeric scalar',
+            node.location,
+          );
         break;
       case 'GroupExpression':
         pending.push(node.expression);
