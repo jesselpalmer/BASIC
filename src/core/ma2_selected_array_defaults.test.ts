@@ -3,6 +3,7 @@ import Basic from './runtime.ts';
 import {BasicRuntimeError, BasicSyntaxError} from './diagnostic.ts';
 import {createBasicPlusMa2ArraySession} from './evaluator.ts';
 import {createSelectedMa2Session, runSelectedMa2StateProgram} from './ma2_state_program.ts';
+import {parseProgram} from '../parser/parser.ts';
 
 test('selected one-dimensional numeric arrays default to upper bound ten with fresh zero cells', () => {
   // BASIC-PLUS October 1972 §§2.5.2 and 5.1.2 document implicit bound 10.
@@ -102,6 +103,38 @@ test('duplicate selected DIM is rejected at preparation before any execution', (
     if (!(error instanceof BasicSyntaxError)) throw error;
     expect(error.diagnostic).toMatchObject({code: 'DUPLICATE_DIM', label: 30});
   }
+});
+
+test('selected MA2 rejects an unsupported explicit array name at its declaration before effects', () => {
+  const options = {dialect: 'basic-plus-v4a12-ma2'} as const;
+  const invalid = '10 PRINT "NEW"\n20 END\n30 DIM A%(2)';
+  const output: string[] = [];
+  const basic = new Basic({write: (text) => output.push(text)}, options);
+  basic.reset('10 PRINT "READY"\n20 END');
+
+  for (const prepare of [() => parseProgram(invalid, options), () => basic.reset(invalid)]) {
+    try {
+      prepare();
+      throw new Error('Expected an unsupported DIM declaration');
+    } catch (error) {
+      expect(error).toBeInstanceOf(BasicSyntaxError);
+      if (!(error instanceof BasicSyntaxError)) throw error;
+      expect(error.diagnostic).toMatchObject({
+        code: 'UNSUPPORTED_MA2_ARRAY_DECLARATION',
+        label: 30,
+        line: 3,
+        column: 8,
+      });
+    }
+  }
+
+  expect(basic.state).toMatchObject({
+    status: 'error',
+    diagnostic: {code: 'UNSUPPORTED_MA2_ARRAY_DECLARATION', label: 30, column: 8},
+  });
+  expect(output).toEqual([]);
+  expect(basic.run().status).toBe('halted');
+  expect(output).toEqual(['READY\n']);
 });
 
 test('mixed implicit ranks reject before selected output; native and conformance stay explicit', () => {
