@@ -58,9 +58,12 @@ dollar-suffixed spelling produces `ILLEGAL SYMBOL` at numbered-line entry.
 The colon-prefixed assignment to `Z9$` inside the function at 3000 uses
 the same trailing string-comparison `IF` in both copies. The manual
 documents the statement modifier in §8.7.1. Existing selected-profile
-evidence covers standalone assignment modifiers. Execution inside this
-multi-statement function remains open. [Printed listing][listing] ·
-[Manual §8.7.1][manual-if] · [Selected assignment IF evidence](selected-ma2-assignment-if.md)
+evidence covers standalone assignment modifiers. An authored V4A-12 MA2
+probe executes a related guarded assignment inside a continued integer-result
+function with a string parameter. The full printed function still requires
+execution. [Printed listing][listing] · [Manual §8.7.1][manual-if] ·
+[Selected assignment IF evidence](selected-ma2-assignment-if.md) ·
+[V4A-12 function probes](rsts-v4a-ma2-def-fn.md)
 
 ## Execution evidence still required
 
