@@ -150,22 +150,45 @@ function statementsFromRoots(
 /** Positions belong to the prepared snapshot, never to invented BASIC labels. */
 export function programInstructions(
   lines: readonly ParsedLine[],
-  options: {readonly ma2ForModifiers?: true} = {},
+  options: {readonly ma2StatementModifiers?: true} = {},
 ): readonly Instruction[] {
   const instructions: Instruction[] = [];
   for (const line of lines) {
     const originalRoots = lineRoots(line);
-    if (line.statement.type === 'StatementSequence' && Object.hasOwn(line.statement, 'forModifier'))
+    if (
+      line.statement.type === 'StatementSequence' &&
+      (Object.hasOwn(line.statement, 'forModifier') || Object.hasOwn(line.statement, 'ifModifier'))
+    )
       throw new BasicSyntaxError(
         'UNSUPPORTED_STATEMENT',
-        'A sequence cannot have a FOR modifier',
+        'A sequence cannot have a statement modifier',
         line.statement.location.start,
         line.label,
       );
     for (const statement of statementsFromRoots(line, originalRoots)) {
+      if (Object.hasOwn(statement, 'ifModifier')) {
+        if (
+          !options.ma2StatementModifiers ||
+          statement.type !== 'LetStatement' ||
+          !originalRoots.includes(statement)
+        )
+          throw new BasicSyntaxError(
+            'UNSUPPORTED_STATEMENT',
+            'IF modifiers require a top-level assignment in the selected BASIC-PLUS profile',
+            statement.location.start,
+            line.label,
+          );
+        if (statement.ifModifier?.type !== 'Comparison' || Object.hasOwn(statement, 'forModifier'))
+          throw new BasicSyntaxError(
+            'INVALID_MODIFIER',
+            'Expected one comparison after the assignment IF modifier',
+            statement.location.start,
+            line.label,
+          );
+      }
       if (!Object.hasOwn(statement, 'forModifier')) continue;
       if (
-        !options.ma2ForModifiers ||
+        !options.ma2StatementModifiers ||
         (statement.type !== 'PrintStatement' && statement.type !== 'LetStatement') ||
         !originalRoots.includes(statement)
       )

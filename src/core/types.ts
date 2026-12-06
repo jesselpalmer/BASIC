@@ -260,6 +260,7 @@ export interface NodeFields {
     readonly target: AssignmentTarget;
     readonly expression: Expression;
     readonly forModifier?: ForModifier;
+    readonly ifModifier?: Comparison;
   };
   InputStatement: {
     readonly prompt: NodeOf<'StringLiteral'> | null;

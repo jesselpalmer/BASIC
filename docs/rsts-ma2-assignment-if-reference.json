@@ -1,0 +1,33 @@
+{
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "system": "RSTS V04B-17 RSTSV4B",
+  "diskSha256": "653dca363a376ba6a99a434cbacac7cd6ef050993db70184430544062802343f",
+  "probes": [
+    {
+      "name": "NUM",
+      "source": ["10 A=4", "20 LET A=6 IF A=4", "30 A=9 IF A=4", "40 PRINT A", "50 END"],
+      "output": " 6 \n"
+    },
+    {
+      "name": "TEXT",
+      "source": [
+        "10 A$=\"OPEN\"",
+        "20 A$=\"CLOSED\" IF A$<>\"DONE\"",
+        "30 A$=\"WRONG\" IF A$=\"OPEN\"",
+        "40 PRINT A$",
+        "50 END"
+      ],
+      "output": "CLOSED\n"
+    },
+    {
+      "name": "COLON",
+      "source": ["10 GOTO 30", "20 END", "30A=3IF1=0:B=5", "40 PRINT A;B", "50 END"],
+      "output": " 0  5 \n"
+    },
+    {
+      "name": "LAZY",
+      "source": ["10 DIM A(2)", "20 A(1)=7", "30 A(-1)=A(9) IF 1=0", "40 PRINT A(1)", "50 END"],
+      "output": " 7 \n"
+    }
+  ]
+}
