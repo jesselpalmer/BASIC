@@ -19,7 +19,7 @@ export type Ma2OutputResult =
         | Extract<BasicPlusPrintResult, {kind: 'unsupported'}>['reason'];
     }>;
 
-/** Execution-owned cursor and atomic output for the selected first-game PRINT subset. */
+/** Execution-owned cursor and atomic output for the selected MA2 PRINT subset. */
 export class Ma2StatementOutput {
   #column = 0;
   constructor(private readonly write: (text: string) => void) {}
@@ -82,7 +82,8 @@ export class Ma2StatementOutput {
       (statement.type === 'PrintUsingStatement' || statement.candidateSeparators === undefined)
     )
       operations.push({kind: 'semicolon'});
-    const result = basicPlusPrintLayout(operations, this.#column);
+    const margin = statement.type === 'PrintStatement' ? 'wrap' : 'reject';
+    const result = basicPlusPrintLayout(operations, this.#column, margin);
     if (result.kind !== 'value') return result;
     this.write(result.text);
     this.#column = result.column;

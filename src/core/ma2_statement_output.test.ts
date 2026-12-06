@@ -128,6 +128,38 @@ describe('selected MA2 statement output', () => {
     );
   });
 
+  test('continues public selected PRINT across the margin and through a fresh run', () => {
+    const writes: string[] = [];
+    const basic = new Basic(
+      {write: (text) => writes.push(text)},
+      {dialect: 'basic-plus-v4a12-ma2'},
+    );
+    const source = '10 PRINT TAB(70);"A";\n20 PRINT "BC";\n30 PRINT TAB(3);1\n40 END';
+    const expected = [' '.repeat(70) + 'A', 'B\nC', '   1 \n'];
+    expect(basic.run(source).status).toBe('halted');
+    expect(writes).toEqual(expected);
+    expect(basic.run().status).toBe('halted');
+    expect(writes).toEqual([...expected, ...expected]);
+
+    writes.length = 0;
+    const long = 'A'.repeat(73);
+    expect(new Basic({write: (text) => writes.push(text)}).run(`10 PRINT "${long}"`).status).toBe(
+      'halted',
+    );
+    expect(writes).toEqual([long + '\n']);
+  });
+
+  test('keeps selected PRINT USING margin rejection atomic', () => {
+    const writes: string[] = [];
+    const basic = new Basic(
+      {write: (text) => writes.push(text)},
+      {dialect: 'basic-plus-v4a12-ma2'},
+    );
+    const source = '10 B$="##"\n20 PRINT TAB(71);\n30 PRINT USING B$,1\n40 END';
+    expect(() => basic.run(source)).toThrow('line-width');
+    expect(writes).toEqual([' '.repeat(71)]);
+  });
+
   test('keeps PRINT USING terminal semicolon separate from ordinary comma metadata', () => {
     const parsed = parseBasicPlusMa2Candidate('10 PRINT USING B$,1;')[0].statement;
     if (parsed.type !== 'PrintUsingStatement') throw Error('Expected PRINT USING');
