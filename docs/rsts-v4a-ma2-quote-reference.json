@@ -68,6 +68,36 @@
       "name": "LETOM",
       "source": ["10 LET A$=\"INNER:PRINT", "20 PRINT A$", "30 END"],
       "output": "INNER:PRINT\n"
+    },
+    {
+      "name": "COLON",
+      "source": ["10 A=1:PRINT \"X:Y", "20 END"],
+      "output": "X:Y\n"
+    },
+    {
+      "name": "LATER",
+      "source": ["10 PRINT 7;\"X:Y", "20 END"],
+      "output": " 7 X:Y\n"
+    },
+    {
+      "name": "CLLET",
+      "source": ["10 A=1:LET B$=\"B:END", "20 PRINT B$;A", "30 END"],
+      "output": "B:END 1 \n"
+    },
+    {
+      "name": "IMPL",
+      "source": ["10 B$=\"Y:END", "20 PRINT B$", "30 END"],
+      "output": "Y:END\n"
+    },
+    {
+      "name": "APOST",
+      "source": ["10 PRINT 'A:END", "20 END"],
+      "output": "A:END\n"
+    },
+    {
+      "name": "ARRAY",
+      "source": ["10 DIM A$(2)", "20 A$(1)=\"HI", "30 PRINT A$(1)", "40 END"],
+      "output": "HI\n"
     }
   ]
 }
