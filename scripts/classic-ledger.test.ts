@@ -17,17 +17,22 @@ function object(value: unknown): ObjectValue {
 
 function ledgerFixture(check: (root: string) => void): void {
   const root = mkdtempSync(join(tmpdir(), 'basic-ledger-'));
-  for (const path of [
+  const files = new Set([
     'docs/classic-games-ledger.json',
     'docs/classic-games-inventory.md',
     'docs/classic-source-review.md',
     'scripts/package/fixtures/arrays/board.bas',
     'scripts/package/fixtures/classic/1check-corrected.bas',
     'scripts/package/fixtures/classic/1check-raw.bas',
-  ]) {
-    cpSync(join(sourceRoot, path), join(root, path), {recursive: true});
-  }
+  ]);
   try {
+    for (const {reviewRecord} of readLedger(sourceRoot).entries) {
+      if (typeof reviewRecord !== 'string') continue;
+      const path = reviewRecord.split('#', 1)[0];
+      files.add(path.includes('/') ? path : `docs/${path}`);
+    }
+    for (const path of files) cpSync(join(sourceRoot, path), join(root, path), {recursive: true});
+    validateClassicLedger(root);
     check(root);
   } finally {
     rmSync(root, {recursive: true, force: true});
@@ -71,8 +76,8 @@ describe('classic-game ledger validation', () => {
   it('validates the pinned ledger and returns deterministic status counts', () => {
     expect(validateClassicLedger(sourceRoot)).toEqual({
       entries: 108,
-      sourceStatuses: {'reviewed-difference': 61, unresolved: 47},
-      dialectStatuses: {unverified: 81, 'printed-system-identified': 27},
+      sourceStatuses: {'reviewed-difference': 63, unresolved: 45},
+      dialectStatuses: {unverified: 80, 'printed-system-identified': 28},
       behaviorStatuses: {'partial-native-path': 2, 'not-run': 106},
       fixtureFiles: 3,
     });
@@ -195,24 +200,27 @@ describe('classic-game ledger validation', () => {
         ]),
       (_root, ledger) =>
         void (evidence(firstEntry(ledger), 'nativeFeatureEvidence').remainingBlockers = []),
-      (root) => {
-        const path = join(root, 'scripts/package/fixtures/arrays/board.bas');
-        rmSync(path);
-        symlinkSync('../../../docs/classic-source-review.md', path);
-      },
       (root) =>
         void writeFileSync(
           join(root, 'scripts/package/fixtures/arrays/board.bas'),
           readFileSync(join(root, 'scripts/package/fixtures/arrays/board.bas'), 'utf8') +
             '10 END\n',
         ),
-      (root) =>
-        void writeFileSync(
-          join(root, 'scripts/package/fixtures/classic/1check-corrected.bas'),
-          readFileSync(join(root, 'scripts/package/fixtures/classic/1check-raw.bas')),
-        ),
     ];
     for (const mutate of mutations) expectMutation(mutate);
+    expectMutation((root) => {
+      const directory = join(root, 'scripts/package/fixtures/arrays');
+      const path = join(directory, 'board.bas');
+      cpSync(path, join(directory, 'board-target.bas'));
+      rmSync(path);
+      symlinkSync('board-target.bas', path);
+    }, 'traverses a symbolic link');
+    expectMutation((root, ledger) => {
+      const directory = join(root, 'scripts/package/fixtures/classic');
+      cpSync(join(directory, '1check-raw.bas'), join(directory, '1check-corrected.bas'));
+      const entry = firstEntry(ledger);
+      evidence(entry, 'behaviorEvidence').correctedSha256 = entry.sha256;
+    }, 'correction must change exactly one byte');
   });
 
   it('rejects malformed diagnostics, features and printed evidence', () => {
