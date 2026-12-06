@@ -222,6 +222,24 @@ compact spelling are outside the native grammar. See
 The selected BASIC-PLUS profile also supports these ON forms, including compact
 spellings. [Selected MA2 computed dispatch](selected-ma2-dispatch.md)
 
+### Selected BASIC-PLUS numeric functions
+
+`DEF FNA(X)=expression` defines a numeric function named `FNA` through `FNZ`
+with one single-letter numeric parameter. Put the definition on its own
+numbered line. A call such as `FNA(A+.5)` evaluates its argument once and
+uses that value for `X` while evaluating the body with MA2 arithmetic. Other
+variables read their current program values. The parameter binding ends when
+the call returns. Each instruction can evaluate up to 4,096 function-body
+expression nodes across its calls. Exceeding that limit reports `FUNCTION_LIMIT`
+at the call site.
+
+Preparation binds each definition across the complete source, including lines
+that execution jumps over. It rejects duplicate definitions, undefined calls,
+and calls to `RND` or another user-defined function inside a definition body
+before execution. The reference probes ran on archived RSTS V04B-17.
+Revision-matched V4A-12 observations remain open.
+[Archive observations](rsts-v4b-def-fn.md)
+
 ### GOSUB and RETURN
 
 `GOSUB label` calls a literal numbered line; bare `RETURN` resumes at the real

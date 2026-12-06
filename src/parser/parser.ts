@@ -41,6 +41,7 @@ import {
   validateEduSystem30Line,
 } from './edusystem30_support.ts';
 import {preflightBasicPlusMa2Candidate} from './ma2_candidate_support.ts';
+import {selectedMa2FunctionName} from './lexical_policy.ts';
 
 export {validateProgram} from './program_validation.ts';
 import {tokenize} from './tokenizer.ts';
@@ -166,7 +167,7 @@ class Parser {
           offset,
           numbered: candidate,
           expression: !candidate,
-          lexicalPolicy: 'basic-plus-1972-10',
+          lexicalPolicy: candidate ? 'selected-ma2' : 'basic-plus-1972-10',
         })
       : tokenize(source, {
           line,
@@ -343,17 +344,7 @@ class Parser {
       }
       if (this.eduSystem30 && command.value === 'DEF') {
         this.take();
-        const name = this.expect('IDENTIFIER', undefined, 'Expected a function name after DEF');
-        this.expect('PUNCTUATION', '(', 'Expected ( after the function name');
-        const parameter = this.loopVariable();
-        this.expect('PUNCTUATION', ')', 'Expected ) after the function parameter');
-        this.expect('OPERATOR', '=', 'Expected = before the function body');
-        const expression = this.expression();
-        return this.node('DefStatement', command, expression, {
-          name: name.value,
-          parameter,
-          expression,
-        });
+        return this.functionDefinition(command);
       }
       // Contextual statement forms preserve these existing scalar/array names.
       if (command.value === 'DATA') {
@@ -415,6 +406,9 @@ class Parser {
     }
     this.take();
     switch (command.value) {
+      case 'DEF':
+        if (!this.candidate) break;
+        return this.functionDefinition(command);
       case 'DIM':
         // Native DIM is contextual IDENTIFIER syntax above; the selected
         // historical scanner recognizes it as a statement keyword.
@@ -883,7 +877,8 @@ class Parser {
             !(
               next.type === 'KEYWORD' &&
               (nativeIntrinsic(next.value) !== null ||
-                (this.candidate && next.value === 'SGN') ||
+                (this.candidate &&
+                  (next.value === 'SGN' || selectedMa2FunctionName.test(next.value))) ||
                 (this.eduSystem30 && ['SQR', 'EXP', 'LOG', 'SGN', 'CHR$'].includes(next.value)))
             ) &&
             !this.at('PUNCTUATION', '(')
@@ -1034,6 +1029,35 @@ class Parser {
     return this.node('Variable', name, name, {name: name.value});
   }
 
+  functionDefinition(command: Token): NodeOf<'DefStatement'> {
+    const name = this.expect(
+      this.candidate ? 'KEYWORD' : 'IDENTIFIER',
+      undefined,
+      'Expected a function name after DEF',
+    );
+    if (this.candidate && !selectedMa2FunctionName.test(name.value))
+      this.fail('UNSUPPORTED_MA2_FUNCTION', 'Selected MA2 DEF requires FNA through FNZ', name);
+    this.expect('PUNCTUATION', '(', 'Expected ( after the function name');
+    const parameter = this.loopVariable();
+    if (this.candidate && !/^[A-Z]$/.test(parameter.name))
+      throw new BasicSyntaxError(
+        'UNSUPPORTED_MA2_FUNCTION',
+        'Selected MA2 DEF requires a one-letter numeric parameter',
+        parameter.location.start,
+        parameter.location.label,
+      );
+    this.expect('PUNCTUATION', ')', 'Expected ) after the function parameter');
+    this.expect('OPERATOR', '=', 'Expected = before the function body');
+    const expression = this.expression();
+    if (this.candidate && (this.lineStatementCount !== 1 || !this.atEnd()))
+      this.fail('UNSUPPORTED_MA2_FUNCTION', 'Selected MA2 DEF requires its own line', command);
+    return this.node('DefStatement', command, expression, {
+      name: name.value,
+      parameter,
+      expression,
+    });
+  }
+
   comparison(): Comparison {
     const left = this.expression();
     const operator = this.peek();
@@ -1149,6 +1173,7 @@ class Parser {
       return this.reference(token);
     }
     if (this.ma2 && token.type === 'KEYWORD') {
+      if (this.candidate && selectedMa2FunctionName.test(token.value)) return this.call();
       if (this.candidate && token.value === 'RND') {
         this.take();
         if (this.at('PUNCTUATION', '(')) return this.call(token);
