@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "probes": [
+    {
+      "name": "ATOMS",
+      "keys": [
+        "10 LET A$=\"LEFT \"\r",
+        "20 B$(1)=\" RIGHT\"\r",
+        "30 LET C$=A$+B$(1)\r",
+        "40 PRINT \"[\";C$;\"]\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 LET A$=\"LEFT \"\r\n20 B$(1)=\" RIGHT\"\r\n30 LET C$=A$+B$(1)\r\n40 PRINT \"[\";C$;\"]\"\r\n50 END\r\n",
+      "runs": ["[LEFT  RIGHT]\r\n", "[LEFT  RIGHT]\r\n"]
+    },
+    {
+      "name": "INLINE",
+      "keys": [
+        "10 PRINT \"[\";\"A\"+\"B\"+\"C\";\"]\"\r",
+        "20 PRINT \"[\";(\"A\"+\"B\")+\"C\";\"]\"\r",
+        "30 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT \"[\";\"A\"+\"B\"+\"C\";\"]\"\r\n20 PRINT \"[\";(\"A\"+\"B\")+\"C\";\"]\"\r\n30 END\r\n",
+      "runs": ["[ABC]\r\n[ABC]\r\n", "[ABC]\r\n[ABC]\r\n"]
+    },
+    {
+      "name": "EMPTY",
+      "keys": ["10 PRINT \"[\";Z$+\"X\"+\"\";\"]\"\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"[\";Z$+\"X\"+\"\";\"]\"\r\n20 END\r\n",
+      "runs": ["[X]\r\n", "[X]\r\n"]
+    },
+    {
+      "name": "SLBASE",
+      "keys": [
+        "10 LET A$=\"ABC\"\r",
+        "20 LET B$=LEFT(A$+\"DEF\",4)\r",
+        "30 PRINT \"[\";B$;\"]\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 LET A$=\"ABC\"\r\n20 LET B$=LEFT(A$+\"DEF\",4)\r\n30 PRINT \"[\";B$;\"]\"\r\n40 END\r\n",
+      "runs": ["[ABCD]\r\n", "[ABCD]\r\n"]
+    },
+    {
+      "name": "SLATOM",
+      "keys": [
+        "10 LET A$=\"ABC\"\r",
+        "20 LET B$=LEFT(A$,2)+RIGHT(\"XYZ\",2)\r",
+        "30 PRINT \"[\";B$;\"]\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 LET A$=\"ABC\"\r\n20 LET B$=LEFT(A$,2)+RIGHT(\"XYZ\",2)\r\n30 PRINT \"[\";B$;\"]\"\r\n40 END\r\n",
+      "runs": ["[ABYZ]\r\n", "[ABYZ]\r\n"]
+    },
+    {
+      "name": "GUARD",
+      "keys": [
+        "10 LET A$=\"L\"\r",
+        "20 PRINT \"Y\" IF A$+\"R\"=\"LR\"\r",
+        "30 PRINT \"N\" UNLESS \"L\"+\"R\"=A$+\"R\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 LET A$=\"L\"\r\n20 PRINT \"Y\" IF A$+\"R\"=\"LR\"\r\n30 PRINT \"N\" UNLESS \"L\"+\"R\"=A$+\"R\"\r\n40 END\r\n",
+      "runs": ["Y\r\n", "Y\r\n"]
+    },
+    {
+      "name": "MIXED",
+      "keys": ["10 LET A$=\"A\"+2\r", "20 PRINT A$\r", "30 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 1,
+          "text": "ILLEGAL MODE MIXING at line 10 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "?10 LET A$=\"A\"+2\r\n20 PRINT A$\r\n30 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 10 \r\n", "ILLEGAL STATEMENT at line 10 \r\n"]
+    },
+    {
+      "name": "GUMIN",
+      "keys": ["10 PRINT \"[\";\"A\"+\"B\"-\"C\";\"]\"\r", "20 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 1,
+          "text": "ILLEGAL MODE MIXING at line 10 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "?10 PRINT \"[\";\"A\"+\"B\"-\"C\";\"]\"\r\n20 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 10 \r\n", "ILLEGAL STATEMENT at line 10 \r\n"]
+    }
+  ]
+}

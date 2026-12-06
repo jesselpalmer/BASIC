@@ -120,14 +120,14 @@ exact strings. `ControlFlow.nextLoop` writes the incremented out-of-range value
 when a loop completes, and native jumps discard exited loop frames. A historical
 label must not route those operations through unchanged native semantics.
 
-The selected runner admits source-backed short string scalars such as
-`C1$`: literal or scalar-copy assignment, empty unassigned reads, `=`/`<>`
-blank-padded relations and ordinary PRINT. The value is bounded to the selected
-byte domain before committing. PRINT USING accepts statically proven integer
-images within the [bounded image contract](selected-ma2-print-using.md). String
-arrays, concatenation, ordering and other string expressions remain outside
-this execution slice and reject during whole-source preflight, including after
-END. The public profile selects precisely this bounded contract.
+The selected runner accepts short byte-string scalars and arrays, including
+empty unassigned reads, `+` concatenation, blank-padded `=` and `<>` comparisons,
+and ordinary `PRINT`. Preparation checks the string forms across the whole
+source. The selected byte and length limits apply before assignments commit.
+`PRINT USING` accepts statically proven integer images within its bounded image
+contract. [String arrays](ma2-string-arrays.md) ·
+[Concatenation](rsts-v4a-ma2-string-concat.md) ·
+[PRINT USING images](selected-ma2-print-using.md)
 
 Create a closed support matrix owned by the selected profile. Each row identifies
 an AST form, its expression/value kinds, preparation checks, execution policy,

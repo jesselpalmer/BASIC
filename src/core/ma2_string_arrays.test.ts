@@ -95,7 +95,7 @@ test('preflight rejects dead invalid ranks, indices and unsupported string forms
   for (const source of [
     '10 PRINT "READY"\n20 END\n30 DIM A$(1)\n40 A$(0,0)="X"',
     '10 PRINT "READY"\n20 END\n30 A$("X")="X"',
-    '10 PRINT "READY"\n20 END\n30 A$(0)="X"+"Y"',
+    '10 PRINT "READY"\n20 END\n30 A$(0)="X"+42',
     '10 PRINT "READY"\n20 END\n30 A$(0)=1',
   ])
     expect(() => basic.run(source)).toThrow();

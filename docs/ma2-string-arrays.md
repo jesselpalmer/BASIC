@@ -24,8 +24,8 @@ and malformed source still fail during preparation before execution effects.
 
 The tests cover source validation, assignment failure without a cell write,
 RHS evaluation before target indices, frozen observations and fresh runs.
-Concatenation and relational string operators beyond `=` and `<>` remain
-outside this selected subset.
+Array elements can participate in `+` concatenation. The selected string
+comparisons are `=` and `<>`. [Concatenation evidence](rsts-v4a-ma2-string-concat.md)
 
 ```sh
 python3 scripts/research/capture-ma2-string-arrays.py \

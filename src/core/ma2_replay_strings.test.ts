@@ -67,7 +67,7 @@ describe('selected MA2 replay string state', () => {
 
   test('rejects unsupported assignments, mismatched input and comparisons before writes', () => {
     const state = new SelectedMa2StringState();
-    const assign = publicAPI.parseProgram('10 A$=A$+"YES"').lines[0].statement;
+    const assign = publicAPI.parseProgram('10 A$=A$+42').lines[0].statement;
     if (assign.type !== 'LetStatement') throw Error('Expected LET');
     expect(() => state.assignSource(assign)).toThrow('short string scalar or literal');
     const arrayWrite = publicAPI.parseProgram('5 DIM A$(1)\n10 A$(1)="YES"').lines[1].statement;

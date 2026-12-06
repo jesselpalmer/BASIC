@@ -257,13 +257,25 @@ positions below 1 act as 1. A start past the end or a nonpositive count yields
 an empty string. Counts past the available length stop at the end. Empty strings
 and trailing blanks follow the same rules.
 
-The first argument can be a selected byte-string literal, scalar or array
-element. Numeric arguments use the existing MA2 expression syntax and truncate
+The first argument can be a selected byte-string literal, scalar, array
+element, or concatenation of those values. Numeric arguments use the existing
+MA2 expression syntax and truncate
 toward zero. A truncated value outside −32768 through 32767 reports
 `MA2_INTEGER_CONVERSION` at that argument. The selected source syntax uses the
 bare function names with unsuffixed numeric arguments. Slice results can be
 printed, assigned to strings, or compared with `=` and `<>`.
 [Archive observations](rsts-string-slices.md)
+
+### Selected BASIC-PLUS string concatenation
+
+`+` joins two byte strings in operand order. String assignments, `PRINT` items
+and string comparisons accept concatenation of literals, scalars, array elements
+and slice results. Concatenation preserves spaces, empty strings, and byte values
+from 0 through 255. For ordinary `PRINT`, the terminal text domain is printable
+ASCII and BEL. If the result exceeds 32,767 bytes, execution reports
+`MA2_STRING_LIMIT` before committing the assignment or `PRINT`.
+[Archive observations](rsts-v4a-ma2-string-concat.md) ·
+[Terminal text domain](print-layout-conformance.md#closed-implementation-subset)
 
 ### GOSUB and RETURN
 

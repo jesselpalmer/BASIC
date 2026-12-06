@@ -24,7 +24,7 @@ test('selected short string scalars copy, compare with blank padding, and print'
 });
 
 test('dead unsupported string expression rejects before output', () => {
-  expect(() => createSelectedMa2Session('10 PRINT "READY"\n20 END\n30 C$=D$+"X"')).toThrow(
+  expect(() => createSelectedMa2Session('10 PRINT "READY"\n20 END\n30 C$=D$+42')).toThrow(
     'short string scalar or literal',
   );
 });
