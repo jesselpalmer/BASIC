@@ -2870,8 +2870,9 @@
         "evidence": "upstream README; attribution not certified"
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
+      "reviewRecord": "orbit-source-review.md#orbit-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "randomization": [5]
