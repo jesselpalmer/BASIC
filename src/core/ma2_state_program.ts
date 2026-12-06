@@ -101,6 +101,7 @@ function prepareSelectedMa2Program(
     'ForStatement',
     'NextStatement',
     'RemStatement',
+    'StopStatement',
     'EndStatement',
     ...(opening ? ['ChangeStatement', 'PrintStatement', 'PrintUsingStatement'] : []),
     ...(opening && !noInput ? ['InputStatement', 'InputTargetsStatement'] : []),
@@ -386,6 +387,7 @@ function prepareSelectedMa2Program(
         break;
       }
       case 'EndStatement':
+      case 'StopStatement':
         halt();
         break;
       case 'SleepStatement':

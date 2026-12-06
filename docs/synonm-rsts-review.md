@@ -12,10 +12,16 @@ The word sets, random draws, HELP table and responses retain the printed source.
 
 The [public adaptation](../scripts/package/fixtures/classic/synonm-ma2.bas)
 expands the assignment modifier at 232 into an ordinary FOR/assignment/NEXT
-at 231–233. Its final STOP becomes END at 420. The archived comparison treats
-STOP's monitor diagnostic separately from program output. The selected profile
-now supports the original [assignment FOR form](selected-ma2-loops.md#for-modifiers).
-The public adaptation still uses its existing expansion and END.
+at 231–233 and uses END at 420. The selected profile also supports the
+reviewed listing's [assignment FOR form](selected-ma2-loops.md#for-modifiers)
+and its program STOP.
+
+The [October 1972 BASIC-PLUS manual, §3.9][stop-manual] describes a halt
+at STOP with a monitor message and optional continuation. The archived
+SYNONM comparison excludes that monitor message from program output. In the
+selected profile, numbered STOP halts at the actual statement location
+with no error or host output. Fresh RUN starts from the beginning. The
+historical monitor and its CONT command remain outside the selected profile.
 
 ## Complete archived drill
 
@@ -48,3 +54,4 @@ python3 scripts/research/capture-synonm-rsts.py \
 
 [book]: https://archive.decromancer.ca/bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=212
 [playground]: https://basic-playground-rho.vercel.app/
+[stop-manual]: https://www.bitsavers.org/pdf/dec/pdp11/rsts-11/V004/DEC-11-ORBPA-A-D_BASIC-PLUS_LangMan_Oct72.pdf
