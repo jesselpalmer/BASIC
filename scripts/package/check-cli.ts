@@ -20,7 +20,11 @@ import {checkAceyduCli} from './check-aceydu.ts';
 import {checkDiceCli} from './check-dice.ts';
 import {checkNicomaCli} from './check-nicoma.ts';
 import {checkAltairCli} from './check-life2.ts';
-import {checkPersistenceSessions} from './check-persistence.ts';
+import {
+  checkClassicCliSession,
+  checkPersistenceSessions,
+  classicCliChecks,
+} from './check-persistence.ts';
 
 interface CliContext {
   consumer: string;
@@ -793,6 +797,7 @@ export async function checkLocalCli(consumer: string, installed: string): Promis
   checkEditorSession(context);
   checkEditorRecovery(context);
   await checkEditorInterrupts(context);
+  for (const [, check] of classicCliChecks) await checkClassicCliSession(executable, check);
   await checkPersistenceSessions(executable);
   await checkAltairCli(executable, consumer);
   await checkNicomaCli(executable, consumer);
