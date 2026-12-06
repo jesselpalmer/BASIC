@@ -37,6 +37,16 @@ playtest remains as a comparison; it does not accept editor changes. Neither
 path identifies the game's original interpreter. See the
 [first-game checklist](first-game-milestone.md) for remaining proof.
 
+The hosted site uses Statcounter for visitor analytics. Its project has session
+recording disabled, masks visitor IP addresses, and opts out of analytics cookies;
+the page also sets Statcounter's
+[`sc_client_storage = 'disabled'`](https://statcounter.com/about/cookies/) option.
+No analytics events include editor source, program input, or output. The tracker
+loads asynchronously only on `basic-playground-rho.vercel.app`, so local builds,
+preview deployments, and other hosts do not send analytics. If the production
+domain changes, update the hostname guard in `playground/index.html` along with
+the Statcounter project's website URL.
+
 Edit the source and choose **Run program**, or press Ctrl+Enter (Command+Enter on
 macOS). Each run clears the console and executes a fresh snapshot. You can keep
 editing while it runs; those changes take effect on the next run. Switching

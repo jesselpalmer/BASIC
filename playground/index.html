@@ -282,5 +282,18 @@
         </p>
       </footer>
     </main>
+    <script>
+      // Keep local builds, forks, and preview deployments out of production analytics.
+      if (window.location.hostname === 'basic-playground-rho.vercel.app') {
+        window.sc_project = 13380006;
+        window.sc_invisible = 1;
+        window.sc_security = '27639741';
+        window.sc_client_storage = 'disabled';
+        const counter = document.createElement('script');
+        counter.async = true;
+        counter.src = 'https://www.statcounter.com/counter/counter.js';
+        document.head.append(counter);
+      }
+    </script>
   </body>
 </html>
