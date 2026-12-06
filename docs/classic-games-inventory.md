@@ -156,8 +156,9 @@ result; the unresolved rows and release blockers below remain authoritative.
   and minimally corrected versions separately. Optional LET/arrays/adjacent PRINT
   are verified constructs, but the complete listing's dialect and remaining
   characters/paths still need certification. See the roadmap's primary references.
-- **awari.bas:** upstream NOTES states that initial DATA is missing in the
-  original. Do not invent data or suppress READ exhaustion.
+- **awari.bas:** the [source review](awari-source-review.md) verifies DIGITAL
+  PDP-11 BASIC attribution and the zero history count in both listings. The
+  original interpreter and complete execution remain open.
 - **canam.bas:** NOTES warns about O$/Q$ transcription; later Dartmouth functions,
   MAT, numeric/string behavior and line continuations need edition-specific evidence.
 - **boat.bas / bull.bas / buzzwd.bas:** NOTES identifies reconstructed or

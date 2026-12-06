@@ -16,6 +16,7 @@ control flow, the ELSE/call-return trace and output oracles. Expected native
 output is I WIN BY4POINTS, after=1, nonnegative, edge, interior, sub, done on
 separate lines. No historic numeric spacing is inferred.
 
-This is not an unchanged-source or whole-game compatibility pass. It supplies no
-AWARI missing DATA, corrects no game defect and certifies no historical profile.
-See `docs/inline-conditionals.md`, #115/#116/#118/#129 and release gate #109.
+This fixture checks native conditional constructs. The corpus ledger tracks
+AWARI's original history initialization, interpreter revision, and whole-game
+acceptance. See `docs/inline-conditionals.md`, #115/#116/#118/#129 and release
+gate #109.

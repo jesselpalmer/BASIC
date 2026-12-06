@@ -12,5 +12,6 @@ Expected output is `corners=1:43:4:\AFISH` then `reset=1:49`.
 This is an extracted feature probe, not an unchanged whole-game pass. QUBIC has
 other source defects and unsupported forms; ANIMAL requires integer suffixes,
 continuations, files, modifiers and intrinsics. Native typed data is not the
-historical ASCII pool's coercion policy. AWARI's missing data stays unresolved;
-exhaustion must remain an error. See `docs/data-statements.md` and #115/#116/#122.
+historical ASCII pool's coercion policy. AWARI's original history initialization
+remains open. Actual data exhaustion remains an error. See
+`docs/data-statements.md` and #115/#116/#122.

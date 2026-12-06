@@ -8,6 +8,6 @@ loops, the nested subroutines at 100/200, labels and output are new scaffolding.
 
 First call takes four pieces from B(1); the second takes zero. Shared TOTAL is
 four, B(1) is zero, and the native caller loop ends with I=3. The nested calls
-produce N=4. These are independent expected state/value oracles. The fixture is
-not an unchanged-source or whole-game pass, and does not resolve AWARI's missing
-DATA, compact lexing, inline conditions or historical loop/profile requirements.
+produce N=4. These are independent expected state and value checks. The corpus
+ledger tracks AWARI's original history initialization, compact lexing, inline
+conditions, and historical loop behavior.

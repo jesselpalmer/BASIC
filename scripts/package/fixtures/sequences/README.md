@@ -10,5 +10,6 @@ four pieces from B(1), leaving P=4 and B(1)=0.
 The remaining setup, loops, jumps and output are independent acceptance scaffolding.
 They verify instruction positions, an empty loop's same-line continuation,
 false-IF line scope, line-entry jumps, formatting boundaries and END. Expected
-nested-loop sum is 9; the countdown ends at 7. AWARI's missing DATA, dialect,
-inline conditions and full gameplay requirements remain open in the corpus ledger.
+nested-loop sum is 9; the countdown ends at 7. The corpus ledger tracks AWARI's
+original history initialization, interpreter revision, inline conditions, and
+full gameplay.
