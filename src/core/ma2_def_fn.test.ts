@@ -199,7 +199,7 @@ test('numeric expressions follow word mode through groups and floating operation
 });
 
 test.each(['ORDER', 'ARGCTX', 'MODEFX', 'DEFCTX'])(
-  'numeric values in the selected interpreter match archived V4A %s',
+  'stored numeric values and terminal output match archived V4A %s',
   (name) => {
     const {listing, runs} = typedProbe(name);
     let assignments = 0;
@@ -211,14 +211,20 @@ test.each(['ORDER', 'ARGCTX', 'MODEFX', 'DEFCTX'])(
           .map((item) => `${String.fromCharCode(65 + assignments++)}=${item}`)
           .join(':')}`,
     );
-    // The selected PRINT formatter covers integers. Read the values back from
-    // assignments to compare the fractional MA2 results with the archived RUN.
+    // Compare stored results independently of terminal rounding.
     const expected = runs[0].trim().split(/\s+/).map(Number);
-    const basic = new Basic({}, options);
+    const writes: string[] = [];
+    const basic = new Basic({write: (text) => writes.push(text)}, options);
     expect(basic.run(source).status).toBe('halted');
     expect(basic.variables).toEqual(
       expected.map((value, index) => ({name: String.fromCharCode(65 + index), value})),
     );
+
+    expect(basic.run(listing).status).toBe('halted');
+    expect(writes.join('')).toBe(runs[0].replaceAll('\r\n', '\n'));
+    writes.length = 0;
+    expect(basic.run().status).toBe('halted');
+    expect(writes.join('')).toBe(runs[1].replaceAll('\r\n', '\n'));
   },
 );
 

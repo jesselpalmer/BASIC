@@ -44,6 +44,18 @@ test.each(reference.probes.filter(({entryResponses}) => entryResponses.length > 
   },
 );
 
+test('a typed inline comparison can select a fractional PRINT expression', () => {
+  const source = [
+    '10 IF FNA%(1)=3/2 THEN PRINT SQR(2);.0123451 ELSE PRINT "WRONG"',
+    '20 END',
+    '30 DEF FNA%(I%)=I%',
+  ].join('\n');
+  const output: string[] = [];
+  const basic = new Basic({write: (text) => output.push(text)}, {dialect});
+  expect(basic.run(source).status).toBe('halted');
+  expect(output.join('')).toBe(' 1.41421  .123451E-1 \n');
+});
+
 test('an open string in a continued ELSE keeps its physical span and raw spelling', () => {
   const {listing} = reference.probes.find(({name}) => name === 'OPLFEL')!;
   const raw = '"OPEN';
