@@ -1,6 +1,6 @@
 # Matrix probes on archived RSTS V04B-17
 
-Nine authored BASIC-PLUS programs ran on the archived RSTS V04B-17 RK05
+Seventeen authored BASIC-PLUS programs ran on the archived RSTS V04B-17 RK05
 installation. Its build log selects standard two-word math, links MA2 and MX,
 and enables MAT. The checked capture records each submitted program and its
 terminal output. [Installation log][install] · [Probe reference](rsts-v4b-matrix-reference.json)
@@ -21,11 +21,51 @@ attributions for the six affected listings are separate checkpoints.
 | Explicit vector bounds           | After `ZER(2)` on `DIM A(4)`, reading position 3 raises `SUBSCRIPT OUT OF RANGE`. A separate run re-expands to four with `CON(4)`, fills all four positions, and preserves position zero. `CON(5)` raises the range error at the MAT statement. |
 | Non-square transpose and output  | Transposing a 2-by-3 source into a declared 3-by-2 destination produces rows (1, 4), (2, 5) and (3, 6). The destination's `B(0,1)` retains its sentinel. Plain `MAT PRINT` emits the six elements in row order, one per line.                   |
 
-The capture describes the tested indices and values. Further probes are needed
-for the maximum implicit bounds, zero positions after two-dimensional resize,
-error continuation and partial effects, and typed MAT READ and INPUT. BATTLE's
-six-across printed result still needs an interpreter that reproduces that layout.
-[Matrix inventory](classic-mat-inventory.md)
+## Explicit matrix bounds
+
+On `DIM M(3,4)`, `MAT M=ZER(2,2)` zeroes the four active positive-index
+cells. In a separate run with `CON(2,2)`, reads of `M(3,1)` and `M(1,3)` both
+raise error 55 (`SUBSCRIPT OUT OF RANGE`).
+
+The zero-edge sentinels show how the column bound changes row spacing. With
+the column bound reduced from four to two, `M(1,0)` reads 13 from the old
+`M(0,3)` position and `M(2,0)` reads 21 from the old `M(1,1)` position. After
+`CON(3,4)`, all twelve positive-index cells contain ones. The original
+`M(0,4)` and `M(1,0)` sentinels now read zero because those positions were
+inside the earlier 2-by-2 fill.
+
+On the same declaration, `CON(4,3)` and `CON(2,5)` each fill their requested
+corner. Including index zero, those shapes use 20 and 18 slots respectively
+within the declared 20 slots.
+
+## Capacity errors
+
+On `DIM M(2,3)`, both `ZER(3,3)` and `ZER(2,4)` raise error 55 at the MAT
+statement. In each run, an `ON ERROR GOTO` handler reads the matrix and
+`RESUME` continues on a later line.
+
+- After `ZER(3,3)` fails, both original positive-index rows read as zero,
+  including the corner seeded with 23. The three sampled edge values retain
+  their original values 13, 10, and 20.
+- After `ZER(2,4)` fails, row one reads as four zeros and `M(2,1)` reads
+  zero. The two sampled column-zero cells now read 1, consistent with the
+  requested row spacing. The sampled row-zero value stays 13.
+
+## Implicit bounds and explicit rank
+
+A fill without `DIM` or explicit bounds reaches `A(10)` and `M(10,10)`.
+Reads of `A(11)`, `M(11,1)` and `M(1,11)` each raise error 55. With explicit
+bounds on otherwise implicit arrays, `CON(11,1)` succeeds and fills
+`M(11,1)`, while the vector form `CON(11)` raises the range error.
+
+On `DIM M(2,3)`, `CON(2)` makes `MAT PRINT M` emit two values and a
+subsequent `M(1,1)` read raises error 55. `CON(2,3)` then restores the matrix
+shape. On `DIM A(8)`, `CON(2,2)` makes `MAT PRINT A` emit four values.
+The subsequent single-subscript reads of `A(0)`, `A(1)` and `A(2)` yield
+20, 23 and 0, with the value 23 previously assigned to `A(3)`.
+
+Typed MAT READ and INPUT remain open. BATTLE's six-across printed result still
+needs an interpreter that reproduces that layout. [Matrix inventory](classic-mat-inventory.md)
 
 ## Reproduce
 
