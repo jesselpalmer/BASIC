@@ -10,11 +10,11 @@ upstream bytes. The [reviewed listing](../scripts/package/fixtures/classic/synon
 restores the period after MEANING at 110 and the comma after SYNONYM at 140.
 The word sets, random draws, HELP table and responses retain the printed source.
 
-The [public adaptation](../scripts/package/fixtures/classic/synonm-ma2.bas)
+The [earlier adaptation](../scripts/package/fixtures/classic/synonm-ma2.bas)
 expands the assignment modifier at 232 into an ordinary FOR/assignment/NEXT
-at 231–233 and uses END at 420. The selected profile also supports the
-reviewed listing's [assignment FOR form](selected-ma2-loops.md#for-modifiers)
-and its program STOP.
+at 231–233 and uses END at 420. The public example uses the reviewed listing
+with its original [assignment FOR form](selected-ma2-loops.md#for-modifiers)
+and program STOP.
 
 The [October 1972 BASIC-PLUS manual, §3.9][stop-manual] describes a halt
 at STOP with a monitor message and optional continuation. The archived
@@ -36,15 +36,17 @@ before answering correctly. It then answers all ten randomly selected word
 sets, without repeating a set. The complete output includes the selected
 praise and the final SYNONYM DRILL COMPLETED message. Fresh RUN clears the
 used-word table, DATA cursor and string arrays and repeats the archived drill.
-This establishes a selected adaptation, rather than certification of the raw
-listing on its original interpreter.
+This establishes the behavior of the reviewed listing in the selected profile.
+Certification of the raw listing on its original interpreter remains open.
 
 ## Play SYNONM
 
-Choose **SYNONM · BASIC-PLUS adaptation** in the [playground][playground].
+Choose **SYNONM · BASIC-PLUS reviewed source** in the [playground][playground].
 Type an uppercase synonym or HELP. Complete ten questions to finish the drill.
-The library, installed CLI/editor and browser verify the archived session;
-the editor also saves/reloads the exact selected document and runs it twice.
+The library, installed CLI/editor and browser verify the archived session on
+fresh runs. The editor saves, reloads and saves the portable document again to
+verify its exact source and dialect. The browser also verifies the saved
+document on reload and exports the same source and dialect.
 
 ```sh
 python3 scripts/research/capture-synonm-rsts.py \

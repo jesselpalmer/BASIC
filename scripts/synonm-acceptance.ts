@@ -7,7 +7,8 @@ import type * as PublicApi from '../src/index.ts';
 export const synonmOptions = {dialect: 'basic-plus-v4a12-ma2'} as const;
 const fixture = (name: string) =>
   readFileSync(new URL(`./package/fixtures/classic/${name}`, import.meta.url));
-export const synonmSource = fixture('synonm-ma2.bas').toString('utf8');
+const reviewedSource = fixture('synonm-mar75-text.bas');
+export const synonmSource = reviewedSource.toString('utf8');
 export const synonmTerminalTranscript = reference.output;
 export const synonmTurns = reference.turns;
 const terminalPrompts = /\? /g;
@@ -25,7 +26,7 @@ export async function runSynonmAcceptance(
 ): Promise<void> {
   for (const [source, hash] of [
     [fixture('synonm.bas'), reference.pinnedFixtureSha256],
-    [fixture('synonm-mar75-text.bas'), reference.reviewedFixtureSha256],
+    [reviewedSource, reference.reviewedFixtureSha256],
     [fixture('synonm-ma2.bas'), reference.portableFixtureSha256],
   ] as const) {
     assert.equal(createHash('sha256').update(source).digest('hex'), hash);
@@ -56,7 +57,13 @@ export async function runSynonmAcceptance(
     answers.push(...synonmTurns);
     const result = await basic.runAsync(source, {instructionLimit: 15_000});
     assert.equal(result.status, 'halted');
-    assert.equal(result.currentLocation?.label, 420);
+    assert.deepEqual(result.currentLocation, {
+      label: 420,
+      start: {offset: 1212, line: 40, column: 44},
+      end: {offset: 1216, line: 40, column: 48},
+    });
+    assert.equal(result.nextLocation, null);
+    assert.equal(result.diagnostic, null);
     assert.deepEqual(answers, []);
     assert.equal(output, synonmTerminalTranscript);
     output = '';

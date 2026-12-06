@@ -36,9 +36,6 @@ runnable adaptations. These measures overlap.
 
 ## Next compatibility targets
 
-- Validate the reviewed SYNONM source in the installed CLI/editor and browser.
-  The selected MA2 library now runs its original assignment FOR modifier and
-  STOP. The bundled example still uses the earlier adaptation.
 - Extend selected MA2 statement modifiers and other forms required by the
   remaining listings.
 
@@ -228,10 +225,11 @@ The [reviewed CHECKR source](checkr-rsts-review.md) matches a complete archived
 Choose **CHECKR · BASIC-PLUS reviewed source**. Enter `YES` to show the board,
 then enter FROM and TO coordinates as comma-separated pairs. The exact reviewed
 source uses selected DATA/READ/RESTORE, nested GOSUB/RETURN and numeric input rows.
-The [SYNONM adaptation](synonm-rsts-review.md) matches a complete ten-word drill,
+The [reviewed SYNONM source](synonm-rsts-review.md) retains its original assignment
+FOR modifier and final STOP. Its complete archived ten-word drill covers
 incorrect-answer retries and two HELP hints. Choose **SYNONM · BASIC-PLUS
-adaptation** and type uppercase synonyms or HELP. Both games run through the
-library, installed CLI/editor and browser and start fresh on another RUN.
+reviewed source** and type uppercase synonyms or HELP. Both games run through
+the library, installed CLI/editor and browser and start fresh on another RUN.
 
 The [WAR adaptation](war-source-review.md) matches a full archived deck across
 the library, installed CLI/editor and browser. Choose **WAR · BASIC-PLUS

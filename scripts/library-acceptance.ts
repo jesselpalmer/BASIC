@@ -125,7 +125,7 @@ export const libraryAcceptanceCases = [
   'adapted AMAZIN matches archived seeded mazes and dimension retry',
   'adapted CUBE matches the archived win, wager retry and both losses',
   'adapted CRAPS matches archived wagers, shooter changes and endings',
-  'adapted SYNONM matches archived ten-question drill, help and completion',
+  'reviewed SYNONM matches archived ten-question drill, help and completion',
   'reviewed CHECKR matches archived captures, kinging and complete win',
   'adapted WAR matches the archived complete deck, retries and fresh RUN',
   'adapted BULEYE matches archived named-player rounds and replay',
@@ -509,7 +509,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
   await check('adapted CRAPS matches archived wagers, shooter changes and endings', () =>
     runCrapsAcceptance(api),
   );
-  await check('adapted SYNONM matches archived ten-question drill, help and completion', () =>
+  await check('reviewed SYNONM matches archived ten-question drill, help and completion', () =>
     runSynonmAcceptance(api),
   );
   await check('reviewed CHECKR matches archived captures, kinging and complete win', () =>
