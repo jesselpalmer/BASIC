@@ -15,8 +15,10 @@ Bare truth values, `UNLESS`, stacked modifiers, `PRINT IF` and modifiers inside
 an inline conditional remain outside this slice.
 
 Section 8.7.1 of the October 1972 BASIC-PLUS manual describes suffix `IF` and
-its statement scope. The pinned ANIMAL listing uses a string-comparison
-assignment modifier at label 3000. [BASIC-PLUS manual, §8.7.1][manual] ·
+its statement scope. The printed and pinned ANIMAL listings use a
+string-comparison assignment modifier inside the function at label 3000.
+[BASIC-PLUS manual, §8.7.1][manual] ·
+[Printed ANIMAL source review](animal-source-review.md#printed-syntax-and-differences) ·
 [Pinned ANIMAL source][animal]
 
 The archived RSTS V04B-17 probes cover true and false numeric and string
