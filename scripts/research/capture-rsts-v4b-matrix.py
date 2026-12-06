@@ -1,6 +1,7 @@
 """Capture authored MAT probes on the pinned RSTS V04B-17 RK05 image."""
 
 import argparse
+from io import StringIO
 import json
 from os import environ
 from pathlib import Path
@@ -85,7 +86,18 @@ def main():
             str(args.simulator.resolve()), ['boot.ini'], cwd=scratch, env=clean_env,
             encoding='ascii', timeout=25,
         ) as console:
+            startup = StringIO()
+            console.logfile_read = startup
             archived['boot'](console)
+            console.logfile_read = None
+            commit = archived['SIMULATOR'][:8]
+            banner = rf'(?m)^PDP-11 simulator[^\r\n]*[ \t]simh git commit id: {commit}[ \t]*\r?$'
+            system = rf'(?m)^{re.escape(archived["BUILD"])}[ \t]*\r?$'
+            boot_output = startup.getvalue()
+            if not re.search(banner, boot_output):
+                raise RuntimeError(f'Expected a clean SIMH build reporting commit {commit}')
+            if not re.search(system, boot_output):
+                raise RuntimeError(f'Expected the exact RSTS boot identity: {archived["BUILD"]}')
             console.expect_exact('\r\n')
             for index, probe in enumerate(reference['probes'], 1):
                 name = f'MAT{index:02}'
