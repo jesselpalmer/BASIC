@@ -26,6 +26,8 @@ const simpleKinds: Record<SimpleStatement['type'], true> = {
   GosubStatement: true,
   ChainStatement: true,
   OnStatement: true,
+  OnErrorStatement: true,
+  ResumeStatement: true,
   ReturnStatement: true,
   DataStatement: true,
   ReadStatement: true,

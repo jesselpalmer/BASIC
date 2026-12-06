@@ -1,4 +1,5 @@
 import {BasicRuntimeError} from './diagnostic.ts';
+import {SelectedMa2ErrorEvent} from './ma2_error_event.ts';
 import {arrayShapes} from './array_declarations.ts';
 import {maxChangeLength} from './change.ts';
 import {
@@ -324,11 +325,10 @@ export class ArrayStore {
         if (index > array.bounds[i]) fail('ALTAIR_BS', 'Array subscript out of bounds', location);
       }
       if (!Number.isSafeInteger(index) || index < 0 || index > array.bounds[i]) {
-        fail(
-          this.#mode === 'ma2-conformance' ? 'MA2_SUBSCRIPT_BOUNDS' : 'ARRAY_BOUNDS',
-          `Index must be an integer from 0 through ${array.bounds[i]}`,
-          location,
-        );
+        const message = `Index must be an integer from 0 through ${array.bounds[i]}`;
+        if (this.#mode === 'ma2-conformance')
+          throw new SelectedMa2ErrorEvent(55, message, location);
+        fail('ARRAY_BOUNDS', message, location);
       }
       offset = offset * (array.bounds[i] + 1) + index;
     }

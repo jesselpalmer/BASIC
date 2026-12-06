@@ -21,8 +21,9 @@ first target, 2 selects the second, and an out-of-range selector stops without
 executing the following statement. A computed call returns to a colon
 successor. The archive accepts an unresolved unselected target in the
 `UNSEL` probe. The selected profile requires every literal destination to
-exist. GOTO expression OF lists and ON ERROR handling remain outside this
-slice. [BASIC-PLUS manual][manual] · [Archive captures][reference]
+exist. GOTO expression OF lists remain outside this slice.
+[BASIC-PLUS manual][manual] · [Archive captures][reference] ·
+[Selected error handling](rsts-v4a-ma2-errors.md)
 
 ## Verify the archive captures
 

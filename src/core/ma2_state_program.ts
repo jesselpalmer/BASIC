@@ -1,6 +1,7 @@
 import {ControlFlow, type LoopValues} from './control_flow.ts';
 import {BasicRuntimeError, BasicSyntaxError} from './diagnostic.ts';
 import {dispatchTarget} from './dispatch.ts';
+import {ma2NumericRuntimeError, SelectedMa2ErrorEvent} from './ma2_error_event.ts';
 import {createBasicPlusMa2ArraySession, readHostRandom} from './evaluator.ts';
 import {prepareSelectedMa2Candidate} from './prepared_program.ts';
 import {injectMa2Value, observeMa2Value, type Ma2Value} from './ma2_value.ts';
@@ -57,12 +58,16 @@ function prepareSelectedMa2Program(
     // Every 15-bit binary fraction is exactly representable in MA2.
     return (injectMa2Value((randomSeed & 0x7fff) / 32768) as {value: Ma2Value}).value;
   };
+  const errorRegisters = {ERR: 0, ERL: 0};
+  let handlerTarget: NodeOf<'NumberLiteral'> | null = null;
+  let resumeLabel: number | null = null;
   const state = createBasicPlusMa2ArraySession(candidate.arrayDeclarations, {
     defaultNumericScalars: true,
     stringArrays: true,
     wordScalars: true,
     nextRandom: entropyHost ? nextRandom : undefined,
     functions: candidate.functions,
+    errorRegisters,
   });
   const strings = new SelectedMa2StringState(
     {
@@ -123,6 +128,8 @@ function prepareSelectedMa2Program(
     'GotoStatement',
     'GosubStatement',
     'OnStatement',
+    'OnErrorStatement',
+    'ResumeStatement',
     'ReturnStatement',
     'ForStatement',
     'NextStatement',
@@ -290,12 +297,9 @@ function prepareSelectedMa2Program(
     location: Location,
   ): never => {
     const at = result.location ?? location;
-    throw new BasicRuntimeError(
-      result.kind === 'numeric-event' ? 'MA2_NUMERIC_EVENT' : 'UNSUPPORTED_MA2_VALUE',
-      `MA2 ${result.kind}: ${result.code ?? result.reason ?? 'unknown'}`,
-      at.start,
-      at.label,
-    );
+    const message = `MA2 ${result.kind}: ${result.code ?? result.reason ?? 'unknown'}`;
+    if (result.kind === 'numeric-event') throw ma2NumericRuntimeError(result.code, message, at);
+    throw new BasicRuntimeError('UNSUPPORTED_MA2_VALUE', message, at.start, at.label);
   };
   const matchesCondition = (condition: Comparison): boolean => {
     if (usesStringComparison(condition)) return strings.compareReplay(condition);
@@ -354,13 +358,34 @@ function prepareSelectedMa2Program(
       arrays: state.snapshotArrays(),
     });
 
+  function trap(error: unknown, currentFlow: ControlFlow): boolean {
+    if (!(error instanceof SelectedMa2ErrorEvent) || handlerTarget === null || resumeLabel !== null)
+      return false;
+    const label = error.diagnostic.label;
+    if (label === null) return false;
+    // The fault's numbered line can be a DEF line reached through an expression call.
+    errorRegisters.ERR = error.errorNumber;
+    errorRegisters.ERL = label;
+    resumeLabel = label;
+    currentFlow.jump(handlerTarget.value, handlerTarget.location);
+    return true;
+  }
+
   function executeInstruction(
     instruction: Instruction,
     currentFlow: ControlFlow,
     halt: () => void,
   ) {
-    const statement = instruction.statement;
     state.resetFunctionBudget();
+    try {
+      executeStatement(instruction, currentFlow, halt);
+    } catch (error) {
+      if (!trap(error, currentFlow)) throw error;
+    }
+  }
+
+  function executeStatement(instruction: Instruction, currentFlow: ControlFlow, halt: () => void) {
+    const statement = instruction.statement;
     // Whole-source admission rejects every unsupported statement before effects.
     // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     switch (statement.type) {
@@ -402,6 +427,22 @@ function prepareSelectedMa2Program(
         const target = dispatchTarget(statement, value(statement.selector));
         if (statement.transfer === 'goto') currentFlow.jump(target.value, target.location);
         else currentFlow.call(target, statement.location);
+        break;
+      }
+      case 'OnErrorStatement':
+        handlerTarget = statement.target.value === 0 ? null : statement.target;
+        break;
+      case 'ResumeStatement': {
+        const label = statement.target?.value || resumeLabel;
+        if (label === null)
+          throw new BasicRuntimeError(
+            'RESUME_WITHOUT_ERROR',
+            'RESUME requires an active error or an explicit line label',
+            statement.location.start,
+            statement.location.label,
+          );
+        currentFlow.jump(label, statement.target?.location ?? statement.location);
+        resumeLabel = null;
         break;
       }
       case 'ReturnStatement':
@@ -594,9 +635,15 @@ function prepareSelectedMa2Program(
     if (committed.kind !== 'value') fail(committed, target.location);
   }
 
-  function sleepDuration(statement: NodeOf<'SleepStatement'>): number {
+  function sleepDuration(statement: NodeOf<'SleepStatement'>): number | null {
     state.resetFunctionBudget();
-    const seconds = value(statement.seconds);
+    let seconds: number;
+    try {
+      seconds = value(statement.seconds);
+    } catch (error) {
+      if (trap(error, flow)) return null;
+      throw error;
+    }
     if (!Number.isInteger(seconds) || seconds < 0 || seconds > 32767)
       throw new BasicRuntimeError(
         'INVALID_SLEEP_DURATION',

@@ -19,7 +19,11 @@ import type {
 } from '../core/types.ts';
 import {BasicSyntaxError} from '../core/diagnostic.ts';
 import {expressionType} from '../core/comparison.ts';
-import {nativeIntrinsic, selectedMa2StringSlice} from '../core/intrinsics.ts';
+import {
+  isSelectedMa2ErrorRegister,
+  nativeIntrinsic,
+  selectedMa2StringSlice,
+} from '../core/intrinsics.ts';
 import {prepareBasicPlusMa2Literal} from '../core/basic_plus_ma2_literal.ts';
 import {isEduSystem30Dialect, validateDialect} from '../core/dialect.ts';
 import {maxPrintUsingValues} from '../core/print_using.ts';
@@ -452,9 +456,21 @@ class Parser {
         const target = this.jumpTarget();
         return this.node('GosubStatement', command, target, {target});
       }
-      case 'ON':
+      case 'ON': {
         if (!this.candidate) break;
-        return this.dispatch(command);
+        if (!this.at('KEYWORD', 'ERROR')) return this.dispatch(command);
+        this.requireTopLevelErrorControl(command);
+        this.take();
+        this.expect('KEYWORD', 'GOTO', 'Expected GOTO after ON ERROR');
+        const target = this.jumpTarget(0);
+        return this.node('OnErrorStatement', command, target, {target});
+      }
+      case 'RESUME': {
+        if (!this.candidate) break;
+        this.requireTopLevelErrorControl(command);
+        const target = this.atStatementEnd() ? null : this.jumpTarget(0);
+        return this.node('ResumeStatement', command, target ?? command, {target});
+      }
       case 'RETURN':
         return this.node('ReturnStatement', command, command, {});
       case 'IF': {
@@ -1037,17 +1053,22 @@ class Parser {
     });
   }
 
-  jumpTarget(): NodeOf<'NumberLiteral'> {
+  requireTopLevelErrorControl(command: Token) {
+    if (this.branchDepth > 0)
+      this.fail('UNSUPPORTED_BRANCH', 'ON ERROR and RESUME require a top-level statement', command);
+  }
+
+  jumpTarget(minimum = 1): NodeOf<'NumberLiteral'> {
     const token = this.peek();
     if (
       (token.type !== 'NUMBER' && !(this.candidate && token.type === 'RAW_NUMBER')) ||
       !/^\d+$/.test(token.raw) ||
-      Number(token.raw) < 1 ||
+      Number(token.raw) < minimum ||
       Number(token.raw) > (this.candidate ? 32767 : 65535)
     ) {
       this.fail(
         'INVALID_TARGET',
-        `Expected a literal line label from 1 through ${this.candidate ? 32767 : 65535}`,
+        `Expected a literal line label from ${minimum} through ${this.candidate ? 32767 : 65535}`,
         token,
       );
     }
@@ -1261,11 +1282,11 @@ class Parser {
         (selectedMa2FunctionName.test(token.value) || selectedMa2StringSlice(token.value))
       )
         return this.call();
-      if (this.candidate && token.value === 'RND') {
+      if (this.candidate && (token.value === 'RND' || isSelectedMa2ErrorRegister(token.value))) {
         this.take();
-        if (this.at('PUNCTUATION', '(')) return this.call(token);
+        if (token.value === 'RND' && this.at('PUNCTUATION', '(')) return this.call(token);
         return this.node('CallExpression', token, token, {
-          name: 'RND',
+          name: token.value,
           nameLocation: this.location(token),
           arguments: [],
         });

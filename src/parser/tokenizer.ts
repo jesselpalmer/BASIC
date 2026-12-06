@@ -237,6 +237,10 @@ class Scanner {
       return true;
     if (word === 'USING' && this.statementWord === 'PRINT') return true;
     if (entry.role === 'unsupported') return false;
+    if (word === 'ERROR') {
+      const previous = this.tokens.at(-1);
+      return previous?.type === 'KEYWORD' && previous.value === 'ON';
+    }
     if (word === 'ELSE') return this.openConditionals > 0;
     if (this.statementStart) return entry.role === 'statement';
     if (entry.role === 'function') return true;

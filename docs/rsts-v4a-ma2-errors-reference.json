@@ -152,6 +152,139 @@
       "entryResponses": [],
       "listing": "10 ON ERROR GOTO 100\r\n20 GOSUB 60:PRINT \"OUT\"\r\n30 END\r\n60 DIM A(2)\r\n70 PRINT A(3)\r\n80 PRINT \"IN\":RETURN\r\n100 PRINT \"TRAP\";ERR;ERL\r\n110 RESUME 80\r\n",
       "runs": ["TRAP 55  70 \r\nIN\r\nOUT\r\n", "TRAP 55  70 \r\nIN\r\nOUT\r\n"]
+    },
+    {
+      "name": "REGIS",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM X(1)\r",
+        "31 PRINT X(3)\r",
+        "40 END\r",
+        "100 PRINT ERR;ERL;ERR/2;ERL/2\r",
+        "110 RESUME 40\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM X(1)\r\n31 PRINT X(3)\r\n40 END\r\n100 PRINT ERR;ERL;ERR/2;ERL/2\r\n110 RESUME 40\r\n",
+      "runs": [" 55  31  27  15 \r\n", " 55  31  27  15 \r\n"]
+    },
+    {
+      "name": "NORES",
+      "keys": ["10 PRINT \"START\"\r", "20 RESUME\r", "30 PRINT \"AFTER\"\r", "40 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"START\"\r\n20 RESUME\r\n30 PRINT \"AFTER\"\r\n40 END\r\n",
+      "runs": [
+        "START\r\nRESUME AND NO ERROR at line 20 \r\n",
+        "START\r\nRESUME AND NO ERROR at line 20 \r\n"
+      ]
+    },
+    {
+      "name": "ZERO",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 A=-4\r",
+        "30 Y=SQR(A):PRINT Y\r",
+        "40 END\r",
+        "100 A=4\r",
+        "110 RESUME 0\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 A=-4\r\n30 Y=SQR(A):PRINT Y\r\n40 END\r\n100 A=4\r\n110 RESUME 0\r\n",
+      "runs": [" 2 \r\n", " 2 \r\n"]
+    },
+    {
+      "name": "REGDEF",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM X(1)\r",
+        "31 PRINT X(3)\r",
+        "40 END\r",
+        "100 PRINT FNA(0)\r",
+        "110 RESUME 40\r",
+        "120 DEF FNA(I)=ERR+ERL\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM X(1)\r\n31 PRINT X(3)\r\n40 END\r\n100 PRINT FNA(0)\r\n110 RESUME 40\r\n120 DEF FNA(I)=ERR+ERL\r\n",
+      "runs": [" 86 \r\n", " 86 \r\n"]
+    },
+    {
+      "name": "NEWTRP",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM X(1)\r",
+        "30 PRINT X(3)\r",
+        "40 END\r",
+        "100 ON ERROR GOTO 150\r",
+        "110 PRINT X(4)\r",
+        "120 RESUME 40\r",
+        "150 PRINT \"NEXT TRAP\"\r",
+        "160 RESUME 40\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM X(1)\r\n30 PRINT X(3)\r\n40 END\r\n100 ON ERROR GOTO 150\r\n110 PRINT X(4)\r\n120 RESUME 40\r\n150 PRINT \"NEXT TRAP\"\r\n160 RESUME 40\r\n",
+      "runs": ["SUBSCRIPT OUT OF RANGE at line 110 \r\n", "SUBSCRIPT OUT OF RANGE at line 110 \r\n"]
+    },
+    {
+      "name": "FNARG",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 V=-4\r",
+        "30 PRINT \"HEAD\":Y=FNA(V):PRINT Y\r",
+        "40 END\r",
+        "80 DEF FNA(I)=SQR(I)\r",
+        "90 PRINT \"PAST DEF\":END\r",
+        "100 PRINT ERR;ERL:N=N+1\r",
+        "110 IF N>1 THEN 40\r",
+        "120 V=4\r",
+        "130 RESUME\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 V=-4\r\n30 PRINT \"HEAD\":Y=FNA(V):PRINT Y\r\n40 END\r\n80 DEF FNA(I)=SQR(I)\r\n90 PRINT \"PAST DEF\":END\r\n100 PRINT ERR;ERL:N=N+1\r\n110 IF N>1 THEN 40\r\n120 V=4\r\n130 RESUME\r\n",
+      "runs": ["HEAD\r\n 54  80 \r\nPAST DEF\r\n", "HEAD\r\n 54  80 \r\nPAST DEF\r\n"]
+    },
+    {
+      "name": "WAITER",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 SLEEP SQR(-4)\r",
+        "30 END\r",
+        "100 PRINT ERR;ERL\r",
+        "110 RESUME 30\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 SLEEP SQR(-4)\r\n30 END\r\n100 PRINT ERR;ERL\r\n110 RESUME 30\r\n",
+      "runs": [" 54  20 \r\n", " 54  20 \r\n"]
+    },
+    {
+      "name": "READSQ",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM A(2)\r",
+        "30 DATA 7,9\r",
+        "40 READ A(SQR(-4))\r",
+        "50 READ B:PRINT B\r",
+        "60 END\r",
+        "100 PRINT ERR;ERL\r",
+        "110 RESUME 50\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 DATA 7,9\r\n40 READ A(SQR(-4))\r\n50 READ B:PRINT B\r\n60 END\r\n100 PRINT ERR;ERL\r\n110 RESUME 50\r\n",
+      "runs": [" 54  40 \r\n 9 \r\n", " 54  40 \r\n 9 \r\n"]
+    },
+    {
+      "name": "READBS",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM A(2)\r",
+        "30 DATA 7,9\r",
+        "40 READ A(4)\r",
+        "50 READ B:PRINT B\r",
+        "60 END\r",
+        "100 PRINT ERR;ERL\r",
+        "110 RESUME 50\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 DATA 7,9\r\n40 READ A(4)\r\n50 READ B:PRINT B\r\n60 END\r\n100 PRINT ERR;ERL\r\n110 RESUME 50\r\n",
+      "runs": [" 55  40 \r\n 9 \r\n", " 55  40 \r\n 9 \r\n"]
     }
   ]
 }

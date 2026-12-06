@@ -73,6 +73,13 @@ export function validateSourceLines(
         statement.location.start,
         statement.location.label,
       );
+    if (statement.type === 'OnErrorStatement' || statement.type === 'ResumeStatement')
+      throw new BasicSyntaxError(
+        'UNSUPPORTED_STATEMENT',
+        'ON ERROR and RESUME require the selected BASIC-PLUS profile',
+        statement.location.start,
+        statement.location.label,
+      );
     if (statement.type === 'SleepStatement')
       throw new BasicSyntaxError(
         'UNSUPPORTED_STATEMENT',

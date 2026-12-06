@@ -624,22 +624,25 @@ export default class Basic {
       if (isDelayStatement(statement)) {
         // waitFor evaluates and calls the host before its first await, so the
         // same synchronous callback guard covers both phases of this statement.
-        let pending: Promise<void>;
+        let pending: Promise<void> | undefined;
         this.#executing = true;
         try {
-          pending =
-            statement.type === 'WaitStatement'
-              ? waitFor(this.#host, this.#evaluator, statement, controller.signal)
-              : waitForMilliseconds(
-                  this.#host,
-                  this.#selectedDriver!.sleepDuration(statement),
-                  statement.location,
-                  controller.signal,
-                );
+          if (statement.type === 'WaitStatement')
+            pending = waitFor(this.#host, this.#evaluator, statement, controller.signal);
+          else {
+            const duration = this.#selectedDriver!.sleepDuration(statement);
+            if (duration !== null)
+              pending = waitForMilliseconds(
+                this.#host,
+                duration,
+                statement.location,
+                controller.signal,
+              );
+          }
         } finally {
           this.#executing = false;
         }
-        await pending;
+        if (pending) await pending;
       } else if (this.#internalSelected) {
         // Whole-source selected admission excludes other suspending forms.
         const selectedStatement = statement as

@@ -222,6 +222,20 @@ compact spelling are outside the native grammar. See
 The selected BASIC-PLUS profile also supports these ON forms, including compact
 spellings. [Selected MA2 computed dispatch](selected-ma2-dispatch.md)
 
+### Selected BASIC-PLUS error handlers
+
+Top-level `ON ERROR GOTO label` installs a handler for negative square roots
+(error 54) and out-of-range array subscripts (error 55). `ON ERROR GOTO 0`
+disables it. `ERR` and `ERL` are read-only signed-word expressions for the last
+trapped error number and its numbered line. They start at zero on each run.
+
+`RESUME` and `RESUME 0` require an active error and restart its numbered line
+from the first statement. `RESUME label` jumps to the given label even with no
+active error. Both forms end the active handler and keep the registers readable.
+A fault inside an active handler follows the normal runtime diagnostic path.
+All nonzero targets must exist before execution.
+[Archive observations and selected runtime policy](rsts-v4a-ma2-errors.md)
+
 ### Selected BASIC-PLUS numeric functions
 
 `DEF FNA(X)=expression` defines a numeric function named `FNA` through `FNZ`
@@ -289,8 +303,9 @@ selected subset. [V4A-12 signed-word scalar observations](rsts-v4a-ma2-word-scal
 
 `SQR(X)` takes one numeric expression. It returns zero for zero and rounds a
 positive input's square root to the nearest stored 24-bit MA2 value. A negative
-argument stops execution with `MA2_NUMERIC_EVENT` (54) at the function name.
-`PRINT SQR(2)` displays `1.41421` in the selected numeric format.
+argument raises error 54. A run with no available handler stops with
+`MA2_NUMERIC_EVENT` at the function name. `PRINT SQR(2)` displays `1.41421` in
+the selected numeric format.
 [Square-root behavior and archive observations](rsts-v4a-ma2-sqr.md#selected-interpreter-behavior)
 
 ### Selected BASIC-PLUS string slices

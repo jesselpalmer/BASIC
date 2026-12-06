@@ -49,10 +49,10 @@ the interpreter's results against exact mathematical bounds.
 
 A negative argument produces numeric event 54 with the square root of the
 magnitude as its internal continuation value. The selected program runner
-reports `MA2_NUMERIC_EVENT` at the function name and stops before committing the
-failing assignment. The archive continued with the replacement value by default
-and transferred control to an installed handler. `ON ERROR` and `RESUME` are
-outside the selected interpreter's supported statement set.
+transfers to an armed handler before committing the failing assignment. With
+no available handler, it stops and reports `MA2_NUMERIC_EVENT` at the function
+name. The archive continued with the replacement value by default.
+[Selected error handling and archive observations](rsts-v4a-ma2-errors.md)
 
 ## Replay
 

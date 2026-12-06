@@ -1,11 +1,11 @@
 # Error handling on archived RSTS V4A-12 MA2
 
-Nine authored BASIC-PLUS programs ran on the reconstructed `RSTS V4A-12
+Eighteen authored BASIC-PLUS programs ran on the reconstructed `RSTS V4A-12
 V4A12MA2` image. The [reference](rsts-v4a-ma2-errors-reference.json) preserves
 the source entry, LIST, and two consecutive RUN transcripts per program. They
 cover the control flow behind the error-handler dependency in [issue #128][issue]
 and the behavior from [the V4A square-root probes](rsts-v4a-ma2-sqr.md#negative-arguments).
-All nine listings matched the numbered lines submitted at the terminal.
+All eighteen listings matched the numbered lines submitted at the terminal.
 
 | Probe    | Observed behavior                                                                                                                                                                                                                   |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -18,14 +18,45 @@ All nine listings matched the numbered lines submitted at the terminal.
 | `HANDLR` | Error 55 at line 30 enters line 100. A second out-of-range subscript on line 110 prints the default diagnostic and ends the run. The handler enters once.                                                                           |
 | `NOERR`  | `RESUME 40` executed before any error during the run proceeds to line 40 and skips line 30.                                                                                                                                         |
 | `SUBRET` | An error at line 70 within a `GOSUB` enters the handler. `RESUME 80` executes the subroutine's `RETURN`, then the colon successor of the original `GOSUB`.                                                                          |
+| `REGIS`  | After error 55 on line 31, the registers print 55 and 31. `ERR/2` prints 27 and `ERL/2` prints 15, confirming signed-word division.                                                                                                 |
+| `NORES`  | Plain `RESUME` with no pending error prints the no-error diagnostic and ends the run.                                                                                                                                               |
+| `ZERO`   | `RESUME 0` restarts the faulting numbered line and prints the corrected square root.                                                                                                                                                |
+| `REGDEF` | A numbered `DEF FNA` reads both error registers and returns their sum.                                                                                                                                                              |
+| `NEWTRP` | Replacing the target while handling error 55 leaves the handler active. A second error 55 ends the run without entering the replacement handler.                                                                                    |
+| `FNARG`  | An error inside an expression function reports the numbered definition line. Plain `RESUME` reaches the definition line and falls through to its numbered successor.                                                                |
+| `WAITER` | An error while evaluating a `SLEEP` duration transfers directly to the handler.                                                                                                                                                     |
+| `READSQ` | A square-root fault while computing a `READ` target's subscript raises error 54. The next `READ` receives the second DATA item.                                                                                                     |
+| `READBS` | An out-of-range `READ` target subscript raises error 55. The next `READ` receives the second DATA item.                                                                                                                             |
 
 `BASE` ran first on the fresh monitor. Its second RUN shows that starting a
 program again can retain an earlier error number even when `ERL` at entry is
-zero. The other eight recorded pairs each produced equal RUN bodies. These
-probes cover an arithmetic event and a fatal subscript error. ANIMAL's file
-and channel failures, cleanup, and retry sequence still need dedicated
-captures. The selected interpreter currently stops on its own source-located
-execution diagnostics and does not implement `ON ERROR` or `RESUME`.
+zero. The other recorded pairs each produced equal RUN bodies.
+
+## Selected interpreter behavior
+
+Top-level `ON ERROR GOTO label` installs a run-owned handler. `ON ERROR GOTO 0`
+disables it. An armed handler transfers on negative `SQR` (54) and
+out-of-range array subscripts (55). Bare signed-word `ERR` and `ERL` record the
+latest trapped error number and faulting label, including the definition
+label for a fault in a function body. Both start at zero on every selected run.
+The archived monitor can retain `ERR` between RUN commands.
+
+Plain `RESUME` and `RESUME 0` restart the numbered line in `ERL`, including
+earlier colon statements on that line. They raise `RESUME_WITHOUT_ERROR` when
+there is no active error. `RESUME label` transfers to an explicit line whether
+or not a handler is active. Every nonzero handler and resume target must exist
+before execution. A successful `RESUME` clears the active error and leaves
+both registers readable. Installing a different handler preserves an active
+error. The interpreter keeps the GOSUB return stack and counts the faulting
+statement, each handler statement, and `RESUME` as individual steps.
+
+The selected runner stops with its source-located diagnostic on an unarmed
+error or another fault during handling. The archived monitor's default
+continuation value for negative `SQR` is outside this slice. Assignment and
+PRINT keep their existing commit points. `READ` consumes the current DATA item
+before computing the target subscript. The selected handler mapping covers the
+two recorded runtime events. ANIMAL's file and channel failures, cleanup, and
+retry sequence still require dedicated captures.
 [ANIMAL source review](animal-source-review.md#execution-evidence-still-required)
 
 ## Replay
