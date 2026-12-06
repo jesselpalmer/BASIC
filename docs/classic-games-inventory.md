@@ -161,8 +161,11 @@ result; the unresolved rows and release blockers below remain authoritative.
   original interpreter and complete execution remain open.
 - **canam.bas:** NOTES warns about O$/Q$ transcription; later Dartmouth functions,
   MAT, numeric/string behavior and line continuations need edition-specific evidence.
-- **boat.bas / bull.bas / buzzwd.bas:** NOTES identifies reconstructed or
-  unreliable source portions; compare scans and record corrections individually.
+- **bull.bas:** the [source review](bull-source-review.md) records the printed
+  Timeshared-8 conversion, transcription differences, and the overstruck end
+  of the formula at label 1390.
+- **boat.bas / buzzwd.bas:** the upstream notes identify reconstructed or
+  unreliable portions that still need individual comparisons.
 - **animal.bas:** the [source review](animal-source-review.md) verifies DIGITAL
   RSTS-11 attribution, the printed opening string and source differences.
   File/channel behavior and original-interpreter acceptance remain open.

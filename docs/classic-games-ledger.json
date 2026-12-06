@@ -982,11 +982,14 @@
         "title": "BULL",
         "referencePage": 59,
         "dialectHint": "generic DEC",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 60
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
-      "dialectStatus": "unverified",
+      "sourceStatus": "reviewed-difference",
+      "dialectStatus": "printed-system-identified",
+      "printedSystem": "DIGITAL Timeshared-8",
+      "reviewRecord": "bull-source-review.md#bull-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "arrays": [10, 450],
