@@ -15,13 +15,20 @@ and output.
 | `100 &"INNER":RETURN`      | `INNER`, `AFTER`                            |
 | `100 &"INNER:RETURN`       | `INNER:RETURN`, `FALLTHROUGH`, `AFTER`      |
 | `10 LET A$="INNER:PRINT`   | `INNER:PRINT` from the following `PRINT A$` |
+| `10 A=1:PRINT "X:Y`        | `X:Y`                                       |
+| `10 PRINT 7;"X:Y`          | ` 7 X:Y`                                    |
+| `10 A=1:LET B$="B:END`     | `B:END 1 ` from the following `PRINT B$;A`  |
+| `10 B$="Y:END`             | `Y:END` from the following `PRINT B$`       |
+| `10 PRINT 'A:END`          | `A:END`                                     |
+| `20 A$(1)="HI`             | `HI` from the following `PRINT A$(1)`       |
 
-In the omitted-quote probes, the numbered line ends the open string. A colon before the
-missing quote is part of the string. The `FALLTHROUGH` sentinel shows that
-the apparent inline `RETURN` was printed, and a later numbered `RETURN`
-resumed the caller. The assignment probe shows that the simple string LET
-form also accepted an open string through the end of the numbered line.
-The captures cover these numbered forms on the selected V4A-12 build.
+In the omitted-quote probes, the physical line ends the open string. A colon
+inside the open literal is part of the string. The `FALLTHROUGH` sentinel shows
+that the apparent inline `RETURN` was printed, and a later numbered `RETURN`
+resumed the caller. A real colon before `PRINT` or `LET` still separates
+statements. The follow-up probes cover a later PRINT item after a semicolon,
+a single-quoted PRINT literal, an implicit scalar string assignment, and a
+string-array element assignment on the same selected V4A-12 build.
 
 ## Reconstruction and replay
 

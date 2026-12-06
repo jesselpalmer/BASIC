@@ -286,6 +286,16 @@ limits, validation, historical conversion differences and feature provenance.
 
 ### PRINT
 
+The selected `basic-plus-v4a12-ma2` profile accepts a closing quote at LF,
+CRLF, or end of source on numbered lines. This applies to single- or
+double-quoted literals directly after `PRINT` or `&`, or following an item
+semicolon, and to double-quoted literals assigned directly to a string scalar
+or array element with or without `LET`. These statements may follow a colon.
+The literal includes the entire remainder of the physical line, including
+colons and apparent statement keywords. Source and spans preserve the entered
+spelling. An explicit closing quote still allows a following colon to separate
+statements. See [V4A-12 quote probes](rsts-v4a-ma2-quotes.md).
+
 `PRINT USING` uses the [bounded native format contract](print-using.md):
 a string template, comma-separated values and optional final semicolon. Each
 `#` field requires a safe integer and aligns right; a negative sign consumes

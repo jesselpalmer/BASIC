@@ -37,6 +37,7 @@ class Scanner {
   readonly policy: ReturnType<typeof scannerPolicy>;
   statementStart = true;
   statementWord: string | null = null;
+  statementTokenStart = 0;
   openConditionals = 0;
   source: string;
   numbered: boolean;
@@ -176,6 +177,7 @@ class Scanner {
   resetHistoricalClause() {
     this.statementStart = true;
     this.statementWord = null;
+    this.statementTokenStart = this.tokens.length;
     this.openConditionals = 0;
   }
 
@@ -247,6 +249,7 @@ class Scanner {
     }
     this.label = value;
     this.emit('LABEL', start, value);
+    this.statementTokenStart = this.tokens.length;
   }
 
   readString() {
@@ -267,7 +270,74 @@ class Scanner {
       }
       value += character;
     }
+    if (this.canCloseStringAtLineEnd(delimiter)) {
+      this.emit('STRING', start, value);
+      return;
+    }
     this.fail('UNTERMINATED_STRING', 'Unterminated string', start);
+  }
+
+  canCloseStringAtLineEnd(delimiter: string): boolean {
+    if (!this.policy.closeStringsAtLineEnd || this.label === null) return false;
+    const boundary = this.source[this.index];
+    if (boundary !== undefined && boundary !== '\n' && !this.source.startsWith('\r\n', this.index))
+      return false;
+
+    // Only the selected V4A-12 PRINT items and string assignment RHS use
+    // physical line endings here. Real colons reset the statement prefix.
+    const first = this.tokens[this.statementTokenStart];
+    const previous = this.tokens.at(-1);
+    if (this.statementWord === 'PRINT' && first?.type === 'KEYWORD' && first.value === 'PRINT') {
+      const firstItem = this.tokens[this.statementTokenStart + 1];
+      return (
+        previous === first ||
+        (!(firstItem?.type === 'IDENTIFIER' && firstItem.value === 'USING') &&
+          this.atTopLevelPrintSemicolon())
+      );
+    }
+    if (
+      delimiter !== '"' ||
+      this.statementWord !== 'LET' ||
+      previous?.type !== 'OPERATOR' ||
+      previous.value !== '='
+    )
+      return false;
+
+    const explicitLet = first?.type === 'KEYWORD' && first.value === 'LET';
+    return this.atStringAssignmentValue(this.statementTokenStart + (explicitLet ? 1 : 0));
+  }
+
+  atTopLevelPrintSemicolon(): boolean {
+    const previous = this.tokens.at(-1);
+    if (previous?.type !== 'PUNCTUATION' || previous.value !== ';') return false;
+
+    let depth = 0;
+    for (let index = this.statementTokenStart + 1; index < this.tokens.length - 1; index++) {
+      const token = this.tokens[index];
+      if (token.type !== 'PUNCTUATION') continue;
+      if (token.value === '(') depth++;
+      if (token.value === ')' && --depth < 0) return false;
+    }
+    return depth === 0;
+  }
+
+  atStringAssignmentValue(targetIndex: number): boolean {
+    const target = this.tokens[targetIndex];
+    if (target?.type !== 'IDENTIFIER' || !target.value.endsWith('$')) return false;
+    const equalsIndex = this.tokens.length - 1;
+    if (targetIndex + 1 === equalsIndex) return true;
+    const open = this.tokens[targetIndex + 1];
+    if (open?.type !== 'PUNCTUATION' || open.value !== '(') return false;
+
+    // The complete subscript must end just before the assignment operator.
+    let depth = 1;
+    for (let index = targetIndex + 2; index < equalsIndex; index++) {
+      const token = this.tokens[index];
+      if (token.type !== 'PUNCTUATION') continue;
+      if (token.value === '(') depth++;
+      if (token.value === ')' && --depth === 0) return index + 1 === equalsIndex;
+    }
+    return false;
   }
 
   readComment(introducer = false) {

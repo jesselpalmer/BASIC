@@ -10,6 +10,7 @@ interface ScannerPolicy {
   readonly maximumLabel: number;
   readonly ma2: boolean;
   readonly eduSystem30?: true;
+  readonly closeStringsAtLineEnd?: true;
   readonly word: typeof historicalWord;
 }
 
@@ -25,7 +26,11 @@ const basicPlus = Object.freeze({
   ma2: true,
   word: historicalWord,
 });
-const selectedMa2 = Object.freeze({...basicPlus, word: selectedMa2Word});
+const selectedMa2 = Object.freeze({
+  ...basicPlus,
+  closeStringsAtLineEnd: true as const,
+  word: selectedMa2Word,
+});
 const altair = Object.freeze({compact: true, maximumLabel: 65535, ma2: false, word: altairWord});
 const eduSystem30 = Object.freeze({...native, eduSystem30: true as const});
 
