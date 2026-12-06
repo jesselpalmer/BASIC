@@ -152,6 +152,7 @@ class Parser {
   conditionalDepth = 0;
   branchDepth = 0;
   lineStatementCount = 0;
+  integerFunctionOperands = false;
   constructor(
     source: string,
     {line = 1, offset = 0, dialect}: SourceOptions = {},
@@ -1069,19 +1070,16 @@ class Parser {
       'Expected a function name after DEF',
     );
     if (this.candidate && !selectedMa2FunctionName.test(name.value))
-      this.fail('UNSUPPORTED_MA2_FUNCTION', 'Selected MA2 DEF requires FNA through FNZ', name);
-    this.expect('PUNCTUATION', '(', 'Expected ( after the function name');
-    const parameter = this.loopVariable();
-    if (this.candidate && !/^[A-Z]$/.test(parameter.name))
-      throw new BasicSyntaxError(
+      this.fail(
         'UNSUPPORTED_MA2_FUNCTION',
-        'Selected MA2 DEF requires a one-letter numeric parameter',
-        parameter.location.start,
-        parameter.location.label,
+        'Selected MA2 DEF requires FNA through FNZ, optionally suffixed with %',
+        name,
       );
+    this.expect('PUNCTUATION', '(', 'Expected ( after the function name');
+    const parameter = this.functionParameter();
     this.expect('PUNCTUATION', ')', 'Expected ) after the function parameter');
     this.expect('OPERATOR', '=', 'Expected = before the function body');
-    const expression = this.expression();
+    const expression = this.functionOperands(this.candidate, () => this.expression());
     if (this.candidate && (this.lineStatementCount !== 1 || !this.atEnd()))
       this.fail('UNSUPPORTED_MA2_FUNCTION', 'Selected MA2 DEF requires its own line', command);
     return this.node('DefStatement', command, expression, {
@@ -1089,6 +1087,28 @@ class Parser {
       parameter,
       expression,
     });
+  }
+
+  functionParameter(): NodeOf<'Variable'> {
+    if (!this.candidate) return this.loopVariable();
+    const parameter = this.expect('IDENTIFIER', undefined, 'Expected a numeric function parameter');
+    if (!/^[A-Z]%?$/.test(parameter.value))
+      this.fail(
+        'UNSUPPORTED_MA2_FUNCTION',
+        'Selected MA2 DEF requires a one-letter numeric parameter, optionally suffixed with %',
+        parameter,
+      );
+    return this.node('Variable', parameter, parameter, {name: parameter.value});
+  }
+
+  functionOperands<T>(allowInteger: boolean, parse: () => T): T {
+    if (!allowInteger || this.integerFunctionOperands) return parse();
+    this.integerFunctionOperands = true;
+    try {
+      return parse();
+    } finally {
+      this.integerFunctionOperands = false;
+    }
   }
 
   comparison(): Comparison {
@@ -1179,7 +1199,7 @@ class Parser {
     const token = this.peek();
     if (token.type === 'RAW_NUMBER') {
       this.take();
-      const result = prepareBasicPlusMa2Literal(token);
+      const result = prepareBasicPlusMa2Literal(token, this.integerFunctionOperands);
       if (result.kind === 'unsupported')
         this.fail(
           'UNSUPPORTED_NUMERIC_LITERAL',
@@ -1250,14 +1270,20 @@ class Parser {
   ): Expression {
     const open = this.expect('PUNCTUATION', '(', `Expected ( after ${name.value}`);
     return this.nested(open, () => {
-      const args: Expression[] = [];
-      if (!this.at('PUNCTUATION', ')')) {
-        for (;;) {
-          args.push(this.expression());
-          if (!this.at('PUNCTUATION', ',')) break;
-          this.take();
-        }
-      }
+      const args = this.functionOperands(
+        this.candidate && selectedMa2FunctionName.test(name.value),
+        () => {
+          const expressions: Expression[] = [];
+          if (!this.at('PUNCTUATION', ')')) {
+            for (;;) {
+              expressions.push(this.expression());
+              if (!this.at('PUNCTUATION', ',')) break;
+              this.take();
+            }
+          }
+          return expressions;
+        },
+      );
       const close = this.expect('PUNCTUATION', ')', 'Expected closing )');
       if (this.ma2) {
         const slice = this.candidate ? selectedMa2StringSlice(name.value) : undefined;

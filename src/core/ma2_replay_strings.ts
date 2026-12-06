@@ -50,6 +50,7 @@ export class SelectedMa2StringState {
   constructor(
     private readonly arrays?: StringArrayAccess,
     private readonly sliceIndices?: StringSliceIndices,
+    private readonly markWordLiterals?: (expressions: readonly Expression[]) => void,
   ) {}
 
   reset(): void {
@@ -74,7 +75,7 @@ export class SelectedMa2StringState {
   /** Validate the whole source before writes, then copy the current string value. */
   assignSource(statement: NodeOf<'LetStatement'>): void {
     this.validateAssignment(statement);
-    const value = this.resolve(statement.expression);
+    const value = this.joinTerms(statement.expression);
     this.#validate(value, statement.expression.location);
     if (statement.target.type === 'ArrayReference') this.arrays!.write(statement.target, value);
     else this.#values.set(statement.target.name, value);
@@ -93,7 +94,13 @@ export class SelectedMa2StringState {
   }
 
   validateOperand(expression: Expression): void {
-    for (const step of stringSteps(expression)) if (!('combine' in step)) this.validateTerm(step);
+    this.validateExpressions([expression]);
+  }
+
+  private validateExpressions(expressions: readonly Expression[]): void {
+    this.markWordLiterals?.(expressions);
+    for (const expression of expressions)
+      for (const step of stringSteps(expression)) if (!('combine' in step)) this.validateTerm(step);
   }
 
   private validateTerm(expression: Expression): void {
@@ -185,14 +192,13 @@ export class SelectedMa2StringState {
   validateReplay(condition: Comparison): void {
     if (condition.operator !== '=' && condition.operator !== '<>')
       unsupported('Selected string comparison requires = or <>', condition.location);
-    this.validateOperand(condition.left);
-    this.validateOperand(condition.right);
+    this.validateExpressions([condition.left, condition.right]);
   }
 
   compareReplay(condition: Comparison): boolean {
     this.validateReplay(condition);
-    const left = this.resolve(condition.left);
-    const right = this.resolve(condition.right);
+    const left = this.joinTerms(condition.left);
+    const right = this.joinTerms(condition.right);
     // Equality and inequality accept the complete selected byte domain.
     const result = compareBasicPlusStringRelation(left, condition.operator, right);
     if (result.kind !== 'value') unsupported(result.reason, condition.location);

@@ -7,6 +7,8 @@ import type {Instruction} from './instructions.ts';
 import {compareValues, compareMa2Relation, type Ma2RelationResult} from './comparison.ts';
 import {firstMa2Literal} from './foreign_literal.ts';
 import {truncateMa2ToWord} from './ma2_word_conversion.ts';
+import {basicPlusWordArithmetic, basicPlusWordNegate} from './basic_plus_words.ts';
+import {markMa2WordLiterals, type Ma2WordLiterals} from './ma2_function_numbers.ts';
 import {nativeIntrinsic} from './intrinsics.ts';
 import {EduSystem30Random} from './edusystem30_rng.ts';
 import {
@@ -109,7 +111,7 @@ function binary(node: NodeOf<'BinaryExpression'>, left: BasicValue, right: Basic
 
 type Frame =
   | {node: Expression; ready: boolean}
-  | {ma2FunctionExit: true}
+  | {ma2FunctionExit: NodeOf<'DefStatement'>}
   | {functionName: string; parameter: string; prior: EduSystem30FloatingValue | undefined};
 
 const altairToken = Symbol('altair-evaluator');
@@ -332,6 +334,7 @@ interface Ma2Context {
   readonly kind: 'ma2-conformance';
   readonly nextRandom?: () => Ma2Value;
   readonly functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>;
+  readonly wordLiterals?: Ma2WordLiterals;
   readonly functionBudget?: {remaining: number};
   readonly scalars: ReadonlyMap<string, Ma2Value> | null;
   readonly arrays: ArrayStore | null;
@@ -365,6 +368,7 @@ function requireMa2NumericSyntax(
   arrays: ArrayStore | null = null,
   allowRandom = false,
   functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>,
+  formal?: string,
 ): void {
   const reject = (code: string, message: string, location: Location): never => {
     throw new BasicSyntaxError(code, message, location.start, location.label);
@@ -405,7 +409,7 @@ function requireMa2NumericSyntax(
             'Constant MA2 syntax cannot read scalar state',
             node.location,
           );
-        if (node.name.endsWith('$') || node.name.endsWith('%'))
+        if (node.name.endsWith('$') || (node.name.endsWith('%') && node.name !== formal))
           return reject(
             'UNSUPPORTED_EXPRESSION',
             'Selected MA2 numeric syntax requires a numeric scalar',
@@ -500,6 +504,7 @@ class Ma2ScalarSession {
   readonly #scalars = new Map<string, Ma2Value>();
   #arrays: ArrayStore | null;
   #functionBudget?: {remaining: number};
+  readonly #wordLiterals?: Ma2WordLiterals;
 
   constructor(
     declarations: readonly ArrayDeclaration[] | null = null,
@@ -510,6 +515,11 @@ class Ma2ScalarSession {
   ) {
     this.#arrays =
       declarations === null ? null : createBasicPlusMa2ArrayStore(declarations, stringArrays);
+    if (functions?.size) {
+      this.#wordLiterals = new WeakSet();
+      for (const definition of functions.values())
+        markMa2WordLiterals([definition.expression], this.#wordLiterals);
+    }
   }
 
   private context(): Ma2Context {
@@ -520,6 +530,7 @@ class Ma2ScalarSession {
       defaultNumericScalars: this.defaultNumericScalars,
       nextRandom: this.nextRandom,
       functions: this.functions,
+      wordLiterals: this.#wordLiterals,
       functionBudget: this.#functionBudget,
     };
   }
@@ -535,13 +546,23 @@ class Ma2ScalarSession {
     return evaluateTree(expression, this.context());
   }
 
-  validateNode(expression: Expression): void {
+  validateNode(expression: Expression, formal?: string): void {
+    this.requireNumericSyntax(expression, formal);
+    this.markWordLiterals([expression]);
+  }
+
+  markWordLiterals(expressions: readonly Expression[]): void {
+    if (this.#wordLiterals) markMa2WordLiterals(expressions, this.#wordLiterals);
+  }
+
+  private requireNumericSyntax(expression: Expression, formal?: string): void {
     requireMa2NumericSyntax(
       expression,
       true,
       this.#arrays,
       this.nextRandom !== undefined,
       this.functions,
+      formal,
     );
   }
 
@@ -554,7 +575,8 @@ class Ma2ScalarSession {
         reference.location.label,
       );
     this.#arrays.checkReference(reference);
-    for (const index of reference.indices) this.validateNode(index);
+    for (const index of reference.indices) this.requireNumericSyntax(index);
+    this.markWordLiterals(reference.indices);
   }
 
   readStringNode(reference: NodeOf<'ArrayReference'>) {
@@ -584,8 +606,9 @@ class Ma2ScalarSession {
   }
 
   validateComparison(condition: Comparison): void {
-    this.validateNode(condition.left);
-    this.validateNode(condition.right);
+    this.requireNumericSyntax(condition.left);
+    this.requireNumericSyntax(condition.right);
+    this.markWordLiterals([condition.left, condition.right]);
   }
 
   compareNode(condition: Comparison): Ma2ComparisonResult {
@@ -790,11 +813,12 @@ class Ma2ScalarSession {
 
 function ma2IntegerIndices(
   reference: NodeOf<'ArrayReference'>,
-  values: readonly Ma2Value[],
+  values: readonly Ma2Number[],
 ): number[] {
   return values.map((value, index) => {
     // Selected MA2 array subscripts use signed-word conversion before bounds
     // checks. This is distinct from the native array's integer-only policy.
+    if (typeof value === 'number') return value;
     const converted = truncateMa2ToWord(value.words);
     if (converted.kind !== 'value')
       fail(
@@ -804,6 +828,26 @@ function ma2IntegerIndices(
       );
     return converted.value;
   });
+}
+
+// Only signed words use primitive numbers in the selected numeric traversal.
+// Every signed word is represented exactly by a pair of MA2 floating words.
+type Ma2Number = Ma2Value | number;
+
+function ma2Float(input: Ma2Number): Ma2Value {
+  return typeof input === 'number' ? (injectMa2Value(input) as {value: Ma2Value}).value : input;
+}
+
+function ma2FunctionWord(input: Ma2Number, location: Location): number {
+  if (typeof input === 'number') return input;
+  const converted = truncateMa2ToWord(input.words);
+  if (converted.kind !== 'value')
+    fail(
+      'MA2_INTEGER_CONVERSION',
+      'MA2 function value cannot be converted to a signed word',
+      location,
+    );
+  return converted.value;
 }
 
 function evaluateTree(expression: Expression, context: NativeContext): BasicValue;
@@ -826,14 +870,22 @@ function evaluateTree(
   const activeFunctions = new Set<string>();
   let functionCalls = 0;
   // Selected MA2 preflight excludes calls to other FN functions within a body.
-  let ma2Formal: {name: string; value: Ma2Value; callLocation: Location} | undefined;
+  let ma2Formal: {name: string; value: Ma2Number; callLocation: Location} | undefined;
   const ma2FunctionBudget =
     context.kind === 'ma2-conformance' && context.functions?.size
       ? (context.functionBudget ?? {remaining: maxMa2FunctionBodyNodes})
       : undefined;
+  const wordLiterals = context.kind === 'ma2-conformance' ? context.wordLiterals : undefined;
   while (pending.length) {
     const frame = pending.pop()!;
     if ('ma2FunctionExit' in frame) {
+      const definition = frame.ma2FunctionExit;
+      const result = values.pop()! as Ma2Number;
+      values.push(
+        definition.name.endsWith('%')
+          ? ma2FunctionWord(result, definition.expression.location)
+          : ma2Float(result),
+      );
       ma2Formal = undefined;
       continue;
     }
@@ -860,7 +912,13 @@ function evaluateTree(
             node.location,
           );
         // The source-only MA2 entry supplies validated immutable parser literals.
-        values.push(Object.freeze({kind: 'ma2', words: node.words}));
+        values.push(
+          node.raw.endsWith('%')
+            ? Number(node.raw.slice(0, -1))
+            : wordLiterals?.has(node)
+              ? Number(node.raw)
+              : Object.freeze({kind: 'ma2', words: node.words}),
+        );
         break;
       case 'NumberLiteral':
         values.push(
@@ -923,7 +981,7 @@ function evaluateTree(
               ? arrays.read(node, indices as BasicValue[])
               : context.kind === 'edu30'
                 ? arrays.readEduSystem30(node, indices as EduSystem30FloatingValue[])
-                : arrays.readMa2(node, ma2IntegerIndices(node, indices as Ma2Value[])),
+                : arrays.readMa2(node, ma2IntegerIndices(node, indices as Ma2Number[])),
           );
         }
         break;
@@ -938,12 +996,18 @@ function evaluateTree(
           const input = values.pop()! as EduSystem30FloatingValue;
           values.push(node.operator === '-' ? {...input, significand: -input.significand} : input);
         } else if (context.kind === 'ma2-conformance') {
-          const input = values.pop()! as Ma2Value;
-          ma2Operation = {
-            result:
-              node.operator === '+' ? {kind: 'value', value: input} : ma2Unary(input, 'negate'),
-            location: node.operatorLocation,
-          };
+          const input = values.pop()! as Ma2Number;
+          if (typeof input === 'number') {
+            const negated = node.operator === '-' ? basicPlusWordNegate(input) : null;
+            // MA2's negation of the minimum signed word wraps back to itself.
+            values.push(negated?.kind === 'value' ? negated.value : input);
+          } else {
+            ma2Operation = {
+              result:
+                node.operator === '+' ? {kind: 'value', value: input} : ma2Unary(input, 'negate'),
+              location: node.operatorLocation,
+            };
+          }
         } else {
           const value = number(values.pop()!, node.operatorLocation);
           if (node.operator !== '+' && node.operator !== '-') {
@@ -975,10 +1039,31 @@ function evaluateTree(
                   : node.operator === '*'
                     ? 'multiply'
                     : 'divide';
-            ma2Operation = {
-              result: ma2Binary(left as Ma2Value, operation, right as Ma2Value),
-              location: node.operatorLocation,
-            };
+            if (typeof left === 'number' && typeof right === 'number') {
+              const result = basicPlusWordArithmetic(left, operation, right);
+              if (result.kind === 'value') values.push(result.value);
+              else if (result.reason === 'division-by-zero')
+                ma2Operation = {
+                  result: {
+                    kind: 'numeric-event',
+                    code: 61,
+                    reason: 'division-by-zero',
+                    continuation: ma2Float(left),
+                  },
+                  location: node.operatorLocation,
+                };
+              // The archived minimum word divided by -1 wraps back to itself.
+              else values.push(left);
+            } else {
+              ma2Operation = {
+                result: ma2Binary(
+                  ma2Float(left as Ma2Number),
+                  operation,
+                  ma2Float(right as Ma2Number),
+                ),
+                location: node.operatorLocation,
+              };
+            }
           } else if (context.kind === 'edu30') {
             const a = left as EduSystem30FloatingValue;
             const b = right as EduSystem30FloatingValue;
@@ -1055,19 +1140,26 @@ function evaluateTree(
             if (node.arguments.length) values.pop();
             values.push(context.nextRandom!());
           } else if (definition) {
+            const parameter = definition.parameter.name;
+            const argument = values.pop()! as Ma2Number;
             ma2Formal = {
-              name: definition.parameter.name,
-              value: values.pop()! as Ma2Value,
+              name: parameter,
+              value: parameter.endsWith('%')
+                ? ma2FunctionWord(argument, node.arguments[0].location)
+                : ma2Float(argument),
               callLocation: node.nameLocation,
             };
-            pending.push({ma2FunctionExit: true}, {node: definition.expression, ready: false});
+            pending.push(
+              {ma2FunctionExit: definition},
+              {node: definition.expression, ready: false},
+            );
           } else if (node.name === 'SQR') {
             ma2Operation = {
-              result: ma2SquareRoot(values.pop()! as Ma2Value),
+              result: ma2SquareRoot(ma2Float(values.pop()! as Ma2Number)),
               location: node.nameLocation,
             };
           } else {
-            const argument = values.pop()! as Ma2Value;
+            const argument = ma2Float(values.pop()! as Ma2Number);
             ma2Operation = {
               result:
                 node.name === 'SIN' || node.name === 'COS' || node.name === 'TAN'
@@ -1150,5 +1242,5 @@ function evaluateTree(
   if (context.kind === 'edu30') return values[0] as EduSystem30FloatingValue;
   return context.kind === 'native'
     ? (values[0] as BasicValue)
-    : Object.freeze({kind: 'value', value: values[0] as Ma2Value});
+    : Object.freeze({kind: 'value', value: ma2Float(values[0] as Ma2Number)});
 }

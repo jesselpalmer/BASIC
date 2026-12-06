@@ -291,6 +291,424 @@
         "BEFORE\r\nILLEGAL STATEMENT at line 30 \r\n",
         "BEFORE\r\nILLEGAL STATEMENT at line 30 \r\n"
       ]
+    },
+    {
+      "name": "WORDS",
+      "keys": [
+        "10 PRINT FNA%(32767%);FNB%(-32767%);FNC%(20000%);FND%(-3%)\r",
+        "20 END\r",
+        "30 DEF FNA%(I%)=I%+1%\r",
+        "40 DEF FNB%(I%)=I%-2%\r",
+        "50 DEF FNC%(I%)=I%*2%\r",
+        "60 DEF FND%(I%)=I%/2%\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNA%(32767%);FNB%(-32767%);FNC%(20000%);FND%(-3%)\r\n20 END\r\n30 DEF FNA%(I%)=I%+1%\r\n40 DEF FNB%(I%)=I%-2%\r\n50 DEF FNC%(I%)=I%*2%\r\n60 DEF FND%(I%)=I%/2%\r\n",
+      "runs": ["-32768  32767 -25536 -1 \r\n", "-32768  32767 -25536 -1 \r\n"]
+    },
+    {
+      "name": "WORDRT",
+      "keys": [
+        "10 PRINT FNA%(32767%)+1%;FNA%(32767%)+1;FNA%(2%)/4%\r",
+        "20 END\r",
+        "30 DEF FNA%(I%)=I%\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNA%(32767%)+1%;FNA%(32767%)+1;FNA%(2%)/4%\r\n20 END\r\n30 DEF FNA%(I%)=I%\r\n",
+      "runs": ["-32768 -32768  0 \r\n", "-32768 -32768  0 \r\n"]
+    },
+    {
+      "name": "DIVZER",
+      "keys": [
+        "10 PRINT \"BEFORE\"\r",
+        "20 PRINT FNA%(0%)\r",
+        "30 PRINT \"AFTER\"\r",
+        "40 END\r",
+        "50 DEF FNA%(I%)=2%/I%\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT \"BEFORE\"\r\n20 PRINT FNA%(0%)\r\n30 PRINT \"AFTER\"\r\n40 END\r\n50 DEF FNA%(I%)=2%/I%\r\n",
+      "runs": [
+        "BEFORE\r\nDIVISION BY 0 at line 50 \r\n 2 \r\nAFTER\r\n",
+        "BEFORE\r\nDIVISION BY 0 at line 50 \r\n 2 \r\nAFTER\r\n"
+      ]
+    },
+    {
+      "name": "DIVOVF",
+      "keys": [
+        "10 PRINT \"BEFORE\"\r",
+        "20 PRINT FNA%(-32768)\r",
+        "30 PRINT \"AFTER\"\r",
+        "40 END\r",
+        "50 DEF FNA%(I%)=I%/-1%\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 5,
+          "text": "INCONSISTENT FUNCTION USAGE at line 50 \r\n"
+        }
+      ],
+      "listing": "10 PRINT \"BEFORE\"\r\n20 PRINT FNA%(-32768)\r\n30 PRINT \"AFTER\"\r\n40 END\r\n50 DEF FNA%(I%)=I%/-1%\r\n",
+      "runs": ["BEFORE\r\n-32768 \r\nAFTER\r\n", "BEFORE\r\n-32768 \r\nAFTER\r\n"]
+    },
+    {
+      "name": "NEGOVF",
+      "keys": [
+        "10 PRINT \"BEFORE\"\r",
+        "20 PRINT FNA%(-32768)\r",
+        "30 PRINT \"AFTER\"\r",
+        "40 END\r",
+        "50 DEF FNA%(I%)=-I%\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 5,
+          "text": "INCONSISTENT FUNCTION USAGE at line 50 \r\n"
+        }
+      ],
+      "listing": "10 PRINT \"BEFORE\"\r\n20 PRINT FNA%(-32768)\r\n30 PRINT \"AFTER\"\r\n40 END\r\n50 DEF FNA%(I%)=-I%\r\n",
+      "runs": ["BEFORE\r\n-32768 \r\nAFTER\r\n", "BEFORE\r\n-32768 \r\nAFTER\r\n"]
+    },
+    {
+      "name": "ARGOVF",
+      "keys": [
+        "10 PRINT \"BEFORE\"\r",
+        "20 PRINT FNA%(32768)\r",
+        "30 PRINT \"AFTER\"\r",
+        "40 END\r",
+        "50 DEF FNA%(I%)=I%\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 5,
+          "text": "INCONSISTENT FUNCTION USAGE at line 50 \r\n"
+        }
+      ],
+      "listing": "10 PRINT \"BEFORE\"\r\n20 PRINT FNA%(32768)\r\n30 PRINT \"AFTER\"\r\n40 END\r\n50 DEF FNA%(I%)=I%\r\n",
+      "runs": [
+        "BEFORE\r\nINTEGER ERROR at line 50 \r\n 0 \r\nAFTER\r\n",
+        "BEFORE\r\nINTEGER ERROR at line 50 \r\n 0 \r\nAFTER\r\n"
+      ]
+    },
+    {
+      "name": "RETOVF",
+      "keys": [
+        "10 PRINT \"BEFORE\"\r",
+        "20 PRINT FNA%(1)\r",
+        "30 PRINT \"AFTER\"\r",
+        "40 END\r",
+        "50 DEF FNA%(I)=32768\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 5,
+          "text": "INCONSISTENT FUNCTION USAGE at line 50 \r\n"
+        }
+      ],
+      "listing": "10 PRINT \"BEFORE\"\r\n20 PRINT FNA%(1)\r\n30 PRINT \"AFTER\"\r\n40 END\r\n50 DEF FNA%(I)=32768\r\n",
+      "runs": [
+        "BEFORE\r\nINTEGER ERROR at line 50 \r\n 0 \r\nAFTER\r\n",
+        "BEFORE\r\nINTEGER ERROR at line 50 \r\n 0 \r\nAFTER\r\n"
+      ]
+    },
+    {
+      "name": "SAME",
+      "keys": ["10 I=4\r", "20 PRINT FNA%(2);I\r", "30 END\r", "40 DEF FNA%(I%)=I%+I\r"],
+      "entryResponses": [],
+      "listing": "10 I=4\r\n20 PRINT FNA%(2);I\r\n30 END\r\n40 DEF FNA%(I%)=I%+I\r\n",
+      "runs": [" 6  4 \r\n", " 6  4 \r\n"]
+    },
+    {
+      "name": "INTCAL",
+      "keys": ["10 PRINT FNA(3%)\r", "20 END\r", "30 DEF FNA(I%)=I%/2%+.5\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT FNA(3%)\r\n20 END\r\n30 DEF FNA(I%)=I%/2%+.5\r\n",
+      "runs": [" 1.5 \r\n", " 1.5 \r\n"]
+    },
+    {
+      "name": "UNTSLT",
+      "keys": [
+        "10 PRINT INT(FNA%(3%)/2);ABS(FNA%(-3%));SGN(FNA%(-3%))\r",
+        "20 END\r",
+        "30 DEF FNA%(I%)=I%\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT INT(FNA%(3%)/2);ABS(FNA%(-3%));SGN(FNA%(-3%))\r\n20 END\r\n30 DEF FNA%(I%)=I%\r\n",
+      "runs": [" 1  3 -1 \r\n", " 1  3 -1 \r\n"]
+    },
+    {
+      "name": "WHOLE",
+      "keys": [
+        "10 PRINT 3/2;FNA%(3)/2;FNA%(3)/2.0;FNA%(3)/2E0\r",
+        "20 PRINT FNA%(32767)+1;FNA%(32767)+(1);FNA%(32767)+(+1);FNA%(32767)+(-1)\r",
+        "30 PRINT FNA%(32767)+(1+1);FNA%(32767)+(1.0+1);FNA%(32767)+0.99999\r",
+        "40 PRINT FNA%(32767)+1.0;FNA%(32767)+1E0;32767+1\r",
+        "50 END\r",
+        "60 DEF FNA%(I%)=I%\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT 3/2;FNA%(3)/2;FNA%(3)/2.0;FNA%(3)/2E0\r\n20 PRINT FNA%(32767)+1;FNA%(32767)+(1);FNA%(32767)+(+1);FNA%(32767)+(-1)\r\n30 PRINT FNA%(32767)+(1+1);FNA%(32767)+(1.0+1);FNA%(32767)+0.99999\r\n40 PRINT FNA%(32767)+1.0;FNA%(32767)+1E0;32767+1\r\n50 END\r\n60 DEF FNA%(I%)=I%\r\n",
+      "runs": [
+        " 1.5  1  1.5  1.5 \r\n-32768 -32768 -32768  32766 \r\n-32767  32769  32768 \r\n 32768  32768  32768 \r\n",
+        " 1.5  1  1.5  1.5 \r\n-32768 -32768 -32768  32766 \r\n-32767  32769  32768 \r\n 32768  32768  32768 \r\n"
+      ]
+    },
+    {
+      "name": "RTCTX",
+      "keys": [
+        "10 PRINT FNA%(1);FNB%(1);FNC%(1)\r",
+        "20 END\r",
+        "30 DEF FNA%(I)=32767+1\r",
+        "40 DEF FNB%(I)=32767+1.0\r",
+        "50 DEF FNC%(I)=3/2*2\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 3,
+          "text": "INCONSISTENT FUNCTION USAGE at line 30 \r\n"
+        },
+        {
+          "afterRow": 4,
+          "text": "INCONSISTENT FUNCTION USAGE at line 40 \r\n"
+        },
+        {
+          "afterRow": 5,
+          "text": "INCONSISTENT FUNCTION USAGE at line 50 \r\n"
+        }
+      ],
+      "listing": "10 PRINT FNA%(1);FNB%(1);FNC%(1)\r\n20 END\r\n30 DEF FNA%(I)=32767+1\r\n40 DEF FNB%(I)=32767+1.0\r\n50 DEF FNC%(I)=3/2*2\r\n",
+      "runs": [
+        "INTEGER ERROR at line 30 \r\n 0 INTEGER ERROR at line 40 \r\n 0  3 \r\n",
+        "INTEGER ERROR at line 30 \r\n 0 INTEGER ERROR at line 40 \r\n 0  3 \r\n"
+      ]
+    },
+    {
+      "name": "INTRIN",
+      "keys": [
+        "10 PRINT ABS(FNA%(32767))+1;INT(FNA%(32767))+1;SGN(FNA%(32767))/2\r",
+        "20 PRINT ABS(FNA%(-32768));INT(FNA%(-32768))\r",
+        "30 END\r",
+        "40 DEF FNA%(I%)=I%\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT ABS(FNA%(32767))+1;INT(FNA%(32767))+1;SGN(FNA%(32767))/2\r\n20 PRINT ABS(FNA%(-32768));INT(FNA%(-32768))\r\n30 END\r\n40 DEF FNA%(I%)=I%\r\n",
+      "runs": [
+        " 32768  32768  .5 \r\n 32768 -32768 \r\n",
+        " 32768  32768  .5 \r\n 32768 -32768 \r\n"
+      ]
+    },
+    {
+      "name": "COMP",
+      "keys": [
+        "10 X=FNA%(32767)+1\r",
+        "20 PRINT X\r",
+        "30 IF FNA%(-3)/2=-1 THEN 60\r",
+        "40 PRINT \"WRONG\"\r",
+        "50 END\r",
+        "60 PRINT \"RIGHT\"\r",
+        "70 END\r",
+        "80 DEF FNA%(I%)=I%\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 X=FNA%(32767)+1\r\n20 PRINT X\r\n30 IF FNA%(-3)/2=-1 THEN 60\r\n40 PRINT \"WRONG\"\r\n50 END\r\n60 PRINT \"RIGHT\"\r\n70 END\r\n80 DEF FNA%(I%)=I%\r\n",
+      "runs": ["-32768 \r\nRIGHT\r\n", "-32768 \r\nRIGHT\r\n"]
+    },
+    {
+      "name": "TREE",
+      "keys": [
+        "10 PRINT FNA%(32767)+1+.5;(FNA%(32767)+1)+.5;FNA%(32767)+(1+.5)\r",
+        "20 PRINT .5+FNA%(32767)+1;.5+(FNA%(32767)+1)\r",
+        "30 PRINT FNA%(3/2*2);FNB(3/2*2);FNA%((3/2)*2)\r",
+        "40 END\r",
+        "50 DEF FNA%(I%)=I%\r",
+        "60 DEF FNB(I)=I\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNA%(32767)+1+.5;(FNA%(32767)+1)+.5;FNA%(32767)+(1+.5)\r\n20 PRINT .5+FNA%(32767)+1;.5+(FNA%(32767)+1)\r\n30 PRINT FNA%(3/2*2);FNB(3/2*2);FNA%((3/2)*2)\r\n40 END\r\n50 DEF FNA%(I%)=I%\r\n60 DEF FNB(I)=I\r\n",
+      "runs": [
+        "-32767.5 -32767.5  32768.5 \r\n 32768.5 -32767.5 \r\n 2  3  2 \r\n",
+        "-32767.5 -32767.5  32768.5 \r\n 32768.5 -32767.5 \r\n 2  3  2 \r\n"
+      ]
+    },
+    {
+      "name": "FRM",
+      "keys": [
+        "10 PRINT FNA(1%);FNB%(FNA(1%));FNC%(2.)\r",
+        "20 END\r",
+        "30 DEF FNA(I%)=(I%+32767)+.5\r",
+        "40 DEF FNB%(I%)=I%\r",
+        "50 DEF FNC%(I%)=I%\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 4,
+          "text": "INCONSISTENT FUNCTION USAGE at line 40 \r\n"
+        },
+        {
+          "afterRow": 5,
+          "text": "INCONSISTENT FUNCTION USAGE at line 50 \r\n"
+        }
+      ],
+      "listing": "10 PRINT FNA(1%);FNB%(FNA(1%));FNC%(2.)\r\n20 END\r\n30 DEF FNA(I%)=(I%+32767)+.5\r\n40 DEF FNB%(I%)=I%\r\n50 DEF FNC%(I%)=I%\r\n",
+      "runs": ["-32767.5 -32767  2 \r\n", "-32767.5 -32767  2 \r\n"]
+    },
+    {
+      "name": "BIG",
+      "keys": [
+        "10 PRINT FNA%(3)+32768;FNA%(32767) + (-32768);FNA%(32767)+(2*16384)\r",
+        "20 END\r",
+        "30 DEF FNA%(I%)=I%\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNA%(3)+32768;FNA%(32767) + (-32768);FNA%(32767)+(2*16384)\r\n20 END\r\n30 DEF FNA%(I%)=I%\r\n",
+      "runs": [" 32771 -1 -1 \r\n", " 32771 -1 -1 \r\n"]
+    },
+    {
+      "name": "ORDER",
+      "keys": [
+        "10 DEF FNA%(I%)=I%\r",
+        "20 DEF FNB(I)=I\r",
+        "30 DEF FNC%(I)=I\r",
+        "35 DEF FND(I%)=I%\r",
+        "40 PRINT 1+FNA%(32767);FNA%(32767)+1;2*FNA%(16384);FNA%(16384)*2\r",
+        "50 PRINT (3/2)*FNA%(2);FNA%(2)*(3/2);3/2*FNA%(2);3/2/FNA%(2)\r",
+        "90 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 DEF FNA%(I%)=I%\r\n20 DEF FNB(I)=I\r\n30 DEF FNC%(I)=I\r\n35 DEF FND(I%)=I%\r\n40 PRINT 1+FNA%(32767);FNA%(32767)+1;2*FNA%(16384);FNA%(16384)*2\r\n50 PRINT (3/2)*FNA%(2);FNA%(2)*(3/2);3/2*FNA%(2);3/2/FNA%(2)\r\n90 END\r\n",
+      "runs": [
+        " 32768 -32768  32768 -32768 \r\n 3  2  3  .75 \r\n",
+        " 32768 -32768  32768 -32768 \r\n 3  2  3  .75 \r\n"
+      ]
+    },
+    {
+      "name": "ARGCTX",
+      "keys": [
+        "10 DEF FNA%(I%)=I%\r",
+        "20 DEF FNB(I)=I\r",
+        "30 DEF FNC%(I)=I\r",
+        "35 DEF FND(I%)=I%\r",
+        "40 PRINT FNA%(3/2*2.0);FNA%(3/2+.5);FNB(3%/2);FNB(3/2%);FNB((3/2)*2%)\r",
+        "50 PRINT FNC%(3/2*2);FNA%(1)+FNC%(3/2*2)\r",
+        "60 PRINT FND(3/2*2);FNA%(1)+FND(3/2*2)\r",
+        "70 PRINT FNA%(FNB(3/2*2));FNB(FNA%(3/2*2)+3/2*2)\r",
+        "90 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 DEF FNA%(I%)=I%\r\n20 DEF FNB(I)=I\r\n30 DEF FNC%(I)=I\r\n35 DEF FND(I%)=I%\r\n40 PRINT FNA%(3/2*2.0);FNA%(3/2+.5);FNB(3%/2);FNB(3/2%);FNB((3/2)*2%)\r\n50 PRINT FNC%(3/2*2);FNA%(1)+FNC%(3/2*2)\r\n60 PRINT FND(3/2*2);FNA%(1)+FND(3/2*2)\r\n70 PRINT FNA%(FNB(3/2*2));FNB(FNA%(3/2*2)+3/2*2)\r\n90 END\r\n",
+      "runs": [
+        " 2  1  1  1.5  3 \r\n 2  3 \r\n 3  3 \r\n 2  4 \r\n",
+        " 2  1  1  1.5  3 \r\n 2  3 \r\n 3  3 \r\n 2  4 \r\n"
+      ]
+    },
+    {
+      "name": "MODEFX",
+      "keys": [
+        "10 DEF FNA%(I%)=I%\r",
+        "20 DEF FNB(I)=I\r",
+        "30 DEF FNC%(I)=I\r",
+        "35 DEF FND(I%)=I%\r",
+        "40 PRINT FNB(3%)+3/2;ABS(FNA%(1))+3/2\r",
+        "50 PRINT .5+FNA%(2)+3/2;FNA%(2)+(0.+3/2)\r",
+        "60 PRINT FND(1)+3/2;FNC%(1)+3/2\r",
+        "90 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 DEF FNA%(I%)=I%\r\n20 DEF FNB(I)=I\r\n30 DEF FNC%(I)=I\r\n35 DEF FND(I%)=I%\r\n40 PRINT FNB(3%)+3/2;ABS(FNA%(1))+3/2\r\n50 PRINT .5+FNA%(2)+3/2;FNA%(2)+(0.+3/2)\r\n60 PRINT FND(1)+3/2;FNC%(1)+3/2\r\n90 END\r\n",
+      "runs": [" 4  2 \r\n 3.5  3 \r\n 2.5  2 \r\n", " 4  2 \r\n 3.5  3 \r\n 2.5  2 \r\n"]
+    },
+    {
+      "name": "CMPCTX",
+      "keys": [
+        "10 DEF FNA%(I%)=I%\r",
+        "20 DEF FNB(I)=I\r",
+        "30 DEF FNC%(I)=I\r",
+        "35 DEF FND(I%)=I%\r",
+        "40 IF FNA%(1)=3/2 THEN 55\r",
+        "50 PRINT \"FIRST FALSE\":GOTO 60\r",
+        "55 PRINT \"FIRST TRUE\"\r",
+        "60 IF 3/2=FNA%(1) THEN 75\r",
+        "70 PRINT \"REVERSE FALSE\":GOTO 80\r",
+        "75 PRINT \"REVERSE TRUE\"\r",
+        "80 IF FNB(1%)=3/2 THEN 95\r",
+        "90 PRINT \"FLOAT FALSE\":GOTO 100\r",
+        "95 PRINT \"FLOAT TRUE\"\r",
+        "100 IF FNA%(1)=1.75 THEN 115\r",
+        "110 PRINT \"DECIMAL FALSE\":GOTO 120\r",
+        "115 PRINT \"DECIMAL TRUE\"\r",
+        "120 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 DEF FNA%(I%)=I%\r\n20 DEF FNB(I)=I\r\n30 DEF FNC%(I)=I\r\n35 DEF FND(I%)=I%\r\n40 IF FNA%(1)=3/2 THEN 55\r\n50 PRINT \"FIRST FALSE\":GOTO 60\r\n55 PRINT \"FIRST TRUE\"\r\n60 IF 3/2=FNA%(1) THEN 75\r\n70 PRINT \"REVERSE FALSE\":GOTO 80\r\n75 PRINT \"REVERSE TRUE\"\r\n80 IF FNB(1%)=3/2 THEN 95\r\n90 PRINT \"FLOAT FALSE\":GOTO 100\r\n95 PRINT \"FLOAT TRUE\"\r\n100 IF FNA%(1)=1.75 THEN 115\r\n110 PRINT \"DECIMAL FALSE\":GOTO 120\r\n115 PRINT \"DECIMAL TRUE\"\r\n120 END\r\n",
+      "runs": [
+        "FIRST TRUE\r\nREVERSE FALSE\r\nFLOAT TRUE\r\nDECIMAL FALSE\r\n",
+        "FIRST TRUE\r\nREVERSE FALSE\r\nFLOAT TRUE\r\nDECIMAL FALSE\r\n"
+      ]
+    },
+    {
+      "name": "DEFCTX",
+      "keys": [
+        "10 DEF FNA%(I%)=3/2*2\r",
+        "20 DEF FNB(I%)=.5+I%+3/2\r",
+        "30 PRINT FNA%(1);FNB(1)\r",
+        "90 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 DEF FNA%(I%)=3/2*2\r\n20 DEF FNB(I%)=.5+I%+3/2\r\n30 PRINT FNA%(1);FNB(1)\r\n90 END\r\n",
+      "runs": [" 3  2.5 \r\n", " 3  2.5 \r\n"]
+    },
+    {
+      "name": "ARRCTX",
+      "keys": [
+        "10 DEF FNA%(I%)=I%\r",
+        "20 DIM A(4,4),B$(4,4)\r",
+        "30 A(1,2)=12:A(1,3)=13:B$(1,2)=\"TWO\":B$(1,3)=\"THREE\"\r",
+        "40 PRINT A(FNA%(1),3/2*2);A(FNA%(1),3/2*2)+3/2\r",
+        "50 PRINT B$(FNA%(1),3/2*2)\r",
+        "60 A(FNA%(1),3/2*2)=3/2*2\r",
+        "70 PRINT A(1,2);A(1,3)\r",
+        "80 B$(FNA%(1),3/2*2)=\"CHANGED\"\r",
+        "90 PRINT B$(1,2);B$(1,3)\r",
+        "99 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 DEF FNA%(I%)=I%\r\n20 DIM A(4,4),B$(4,4)\r\n30 A(1,2)=12:A(1,3)=13:B$(1,2)=\"TWO\":B$(1,3)=\"THREE\"\r\n40 PRINT A(FNA%(1),3/2*2);A(FNA%(1),3/2*2)+3/2\r\n50 PRINT B$(FNA%(1),3/2*2)\r\n60 A(FNA%(1),3/2*2)=3/2*2\r\n70 PRINT A(1,2);A(1,3)\r\n80 B$(FNA%(1),3/2*2)=\"CHANGED\"\r\n90 PRINT B$(1,2);B$(1,3)\r\n99 END\r\n",
+      "runs": [
+        " 12  13 \r\nTWO\r\n 3  13 \r\nCHANGEDTHREE\r\n",
+        " 12  13 \r\nTWO\r\n 3  13 \r\nCHANGEDTHREE\r\n"
+      ]
+    },
+    {
+      "name": "SLCCTX",
+      "keys": ["10 DEF FNA%(I%)=I%\r", "20 PRINT MID(\"ABCDE\",FNA%(1),3/2*2)\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 DEF FNA%(I%)=I%\r\n20 PRINT MID(\"ABCDE\",FNA%(1),3/2*2)\r\n30 END\r\n",
+      "runs": ["AB\r\n", "AB\r\n"]
+    },
+    {
+      "name": "STRCTX",
+      "keys": [
+        "10 DEF FNA%(I%)=I%\r",
+        "20 DIM A$(4,4)\r",
+        "30 A$(1,1)=\"ABCD\":A$(1,2)=\"TWO\":A$(1,3)=\"THREE\":A$(2,1)=\"TWO\"\r",
+        "40 PRINT A$(FNA%(1),1)+A$(1,3/2*2)\r",
+        "50 PRINT MID(A$(FNA%(1),1),1,3/2*2)\r",
+        "60 PRINT MID(\"ABCDE\",3/2*2,FNA%(1))\r",
+        "70 PRINT A$(FNA%(1),1);A$(1,3/2*2)\r",
+        "80 IF A$(FNA%(2),1)=A$(1,3/2*2) THEN 100\r",
+        "90 PRINT \"F\":GOTO 110\r",
+        "100 PRINT \"T\"\r",
+        "110 PRINT A$(1,3/2*2)+A$(FNA%(1),1)\r",
+        "120 A$(FNA%(2),1)=A$(1,3/2*2)\r",
+        "130 PRINT A$(2,1)\r",
+        "140 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 DEF FNA%(I%)=I%\r\n20 DIM A$(4,4)\r\n30 A$(1,1)=\"ABCD\":A$(1,2)=\"TWO\":A$(1,3)=\"THREE\":A$(2,1)=\"TWO\"\r\n40 PRINT A$(FNA%(1),1)+A$(1,3/2*2)\r\n50 PRINT MID(A$(FNA%(1),1),1,3/2*2)\r\n60 PRINT MID(\"ABCDE\",3/2*2,FNA%(1))\r\n70 PRINT A$(FNA%(1),1);A$(1,3/2*2)\r\n80 IF A$(FNA%(2),1)=A$(1,3/2*2) THEN 100\r\n90 PRINT \"F\":GOTO 110\r\n100 PRINT \"T\"\r\n110 PRINT A$(1,3/2*2)+A$(FNA%(1),1)\r\n120 A$(FNA%(2),1)=A$(1,3/2*2)\r\n130 PRINT A$(2,1)\r\n140 END\r\n",
+      "runs": [
+        "ABCDTWO\r\nAB\r\nC\r\nABCDTHREE\r\nT\r\nTHREEABCD\r\nTHREE\r\n",
+        "ABCDTWO\r\nAB\r\nC\r\nABCDTHREE\r\nT\r\nTHREEABCD\r\nTHREE\r\n"
+      ]
     }
   ]
 }

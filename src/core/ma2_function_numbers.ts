@@ -1,0 +1,45 @@
+import {BASIC_PLUS_WORD_MAXIMUM} from './basic_plus_words.ts';
+import type {Expression, NodeOf} from './types.ts';
+
+export type Ma2WordLiterals = WeakSet<NodeOf<'Ma2NumberLiteral'>>;
+
+/** A % token changes how subsequent whole literals in the expression are read. */
+export function markMa2WordLiterals(
+  expressions: readonly Expression[],
+  literals: Ma2WordLiterals,
+): void {
+  const pending = expressions.toReversed();
+  let wordMode = false;
+  while (pending.length) {
+    const node = pending.pop()!;
+    switch (node.type) {
+      case 'BinaryExpression':
+        pending.push(node.right, node.left);
+        break;
+      case 'GroupExpression':
+        pending.push(node.expression);
+        break;
+      case 'UnaryExpression':
+        pending.push(node.argument);
+        break;
+      case 'CallExpression':
+        wordMode ||= node.name.endsWith('%');
+        pending.push(...node.arguments.toReversed());
+        break;
+      case 'ArrayReference':
+        pending.push(...node.indices.toReversed());
+        break;
+      case 'Variable':
+        wordMode ||= node.name.endsWith('%');
+        break;
+      case 'Ma2NumberLiteral':
+        if (node.raw.endsWith('%')) wordMode = true;
+        else if (wordMode && /^\d+$/.test(node.raw) && Number(node.raw) <= BASIC_PLUS_WORD_MAXIMUM)
+          literals.add(node);
+        break;
+      case 'StringLiteral':
+      case 'NumberLiteral':
+        break;
+    }
+  }
+}
