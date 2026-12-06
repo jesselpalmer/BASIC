@@ -1,6 +1,6 @@
 # Inline conditionals on RSTS V4A-12 MA2
 
-Nineteen authored BASIC-PLUS programs exercised inline `IF`, logical line
+Twenty-five authored BASIC-PLUS programs exercised inline `IF`, logical line
 scope, `ELSE`, and the backslash spelling on `RSTS V4A-12 V4A12MA2`. The
 reference preserves the exact terminal keys, entry responses, LIST bodies, and
 two RUN bodies per program. Both RUNs agreed within every probe.
@@ -29,6 +29,15 @@ two RUN bodies per program. Both RUNs agreed within every probe.
 | `IFELLF`           | ELSE itself can begin a row continued with LINE FEED. The false branch prints its colon successor. The true branch advances to the next numbered line.                                                                   |
 | `IFELCO`           | An ordinary statement separated by a colon before ELSE produces `END OF STATEMENT NOT SEEN` at entry on both variants. LIST prefixes both lines with `?`. RUN stops at the first rejected line with `ILLEGAL STATEMENT`. |
 
+## Omitted closing quotes
+
+`OPTHEN` and `OPELSE` omit a closing quote in a `PRINT` branch. `OPLET` and
+`OPASGN` do the same in explicit and implied string assignments. `OPLFEL` starts
+`ELSE PRINT` on a continued row. Each program prints `OPEN`. In `OPADJ`, an
+adjacent open string ends at the LF CR row break. A semicolon on the continued
+row keeps the next numbered `PRINT` on the same output line, producing
+`HEADOPENTAIL`. LIST preserves all six omitted delimiters.
+
 ## Backslash separator
 
 `BACKSL` tests a backslash directly between two PRINT statements. `IFBKSL`
@@ -47,7 +56,7 @@ revision open. [AWARI description][awari-description] ·
 
 ## Selected profile
 
-The selected `basic-plus-v4a12-ma2` profile accepts the 16 archive-accepted
+The selected `basic-plus-v4a12-ma2` profile accepts the 22 archive-accepted
 listings above, including explicit LF CR continued rows. Inline branches can
 contain a literal target, assignment, ordinary `PRINT`, another `IF`, `GOTO`,
 `GOSUB` or `RETURN`. The condition and its chosen statement each count as one
@@ -56,7 +65,8 @@ instruction. The profile preflights both arms before running any statement.
 
 A colon before `ELSE` or a backslash between statements reports
 `UNSUPPORTED_LEXICAL_FORM` before execution. The selected profile retains its
-existing expression and PRINT rules in each branch. [Language reference](language-v1.md#if-and-goto) ·
+existing expression and PRINT rules in each branch, including the supported
+physical row endings for open strings. [Language reference](language-v1.md#if-and-goto) ·
 [Native inline conditionals](inline-conditionals.md) ·
 [Archive continuation evidence](rsts-v4a-ma2-continuation.md)
 

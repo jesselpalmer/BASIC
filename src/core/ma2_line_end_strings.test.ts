@@ -124,7 +124,7 @@ test.each([
   '10 DATA "OPEN',
   '10 PRINT USING "OPEN',
   '10 IF A$="OPEN',
-  '10 IF 1=1 THEN PRINT "OPEN',
+  '10 IF 1=1 THEN A="OPEN',
   '10 PRINT ("OPEN',
   '10 PRINT (1;"OPEN',
   '10 PRINT TAB(1;"OPEN',

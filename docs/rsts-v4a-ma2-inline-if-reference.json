@@ -257,6 +257,48 @@
         "START\r\nILLEGAL STATEMENT at line 20 \r\n",
         "START\r\nILLEGAL STATEMENT at line 20 \r\n"
       ]
+    },
+    {
+      "name": "OPTHEN",
+      "keys": ["10 IF 1=1 THEN PRINT \"OPEN\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 THEN PRINT \"OPEN\r\n20 END\r\n",
+      "runs": ["OPEN\r\n", "OPEN\r\n"]
+    },
+    {
+      "name": "OPELSE",
+      "keys": ["10 IF 1=0 THEN PRINT \"WRONG\" ELSE PRINT \"OPEN\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 IF 1=0 THEN PRINT \"WRONG\" ELSE PRINT \"OPEN\r\n20 END\r\n",
+      "runs": ["OPEN\r\n", "OPEN\r\n"]
+    },
+    {
+      "name": "OPLET",
+      "keys": ["10 IF 1=1 THEN LET A$=\"OPEN\r", "20 PRINT A$\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 THEN LET A$=\"OPEN\r\n20 PRINT A$\r\n30 END\r\n",
+      "runs": ["OPEN\r\n", "OPEN\r\n"]
+    },
+    {
+      "name": "OPASGN",
+      "keys": ["10 IF 1=0 THEN A$=\"WRONG\" ELSE A$=\"OPEN\r", "20 PRINT A$\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 IF 1=0 THEN A$=\"WRONG\" ELSE A$=\"OPEN\r\n20 PRINT A$\r\n30 END\r\n",
+      "runs": ["OPEN\r\n", "OPEN\r\n"]
+    },
+    {
+      "name": "OPLFEL",
+      "keys": ["10 IF 1=0 THEN PRINT \"WRONG\"\n", "ELSE PRINT \"OPEN\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 IF 1=0 THEN PRINT \"WRONG\"\n\rELSE PRINT \"OPEN\r\n20 END\r\n",
+      "runs": ["OPEN\r\n", "OPEN\r\n"]
+    },
+    {
+      "name": "OPADJ",
+      "keys": ["10 IF 1=1 THEN PRINT \"HEAD\" \"OPEN\n", ";\r", "20 PRINT \"TAIL\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 THEN PRINT \"HEAD\" \"OPEN\n\r;\r\n20 PRINT \"TAIL\"\r\n30 END\r\n",
+      "runs": ["HEADOPENTAIL\r\n", "HEADOPENTAIL\r\n"]
     }
   ]
 }

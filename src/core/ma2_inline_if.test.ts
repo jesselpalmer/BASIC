@@ -1,6 +1,7 @@
 import {expect, test} from 'bun:test';
 import reference from '../../docs/rsts-v4a-ma2-inline-if-reference.json';
 import {parseProgram} from '../parser/parser.ts';
+import {tokenize} from '../parser/tokenizer.ts';
 import Basic from './runtime.ts';
 
 const dialect = 'basic-plus-v4a12-ma2' as const;
@@ -43,6 +44,22 @@ test.each(reference.probes.filter(({entryResponses}) => entryResponses.length > 
   },
 );
 
+test('an open string in a continued ELSE keeps its physical span and raw spelling', () => {
+  const {listing} = reference.probes.find(({name}) => name === 'OPLFEL')!;
+  const raw = '"OPEN';
+  const offset = listing.indexOf(raw);
+  const literal = tokenize(listing, {lexicalPolicy: 'selected-ma2'}).find(
+    (token) => token.raw === raw,
+  );
+  expect(literal).toMatchObject({
+    type: 'STRING',
+    value: 'OPEN',
+    label: 10,
+    start: {line: 2, column: 12, offset},
+    end: {line: 2, column: 17, offset: offset + raw.length},
+  });
+});
+
 test('steps the condition and selected branch separately on a continued row', async () => {
   const source = '10 IF 1=0 THEN PRINT "WRONG"\n\rELSE PRINT "RIGHT":PRINT "TAIL"\r\n20 END';
   const writes: string[] = [];
@@ -80,8 +97,6 @@ test.each([
   ['IF 1=1 THEN 20 ELSE 999', 'MISSING_TARGET'],
   ['IF A$<"B" THEN PRINT "BODY"', 'UNSUPPORTED_MA2_STRING'],
   ['IF 1=1 THEN PRINT "BODY" ELSE PRINT ATN(1)', 'UNSUPPORTED_FUNCTION'],
-  ['IF 1=0 THEN DIM A(1)', 'UNSUPPORTED_BRANCH'],
-  ['IF 1=0 THEN INPUT A', 'UNSUPPORTED_BRANCH'],
   ['IF 1=0 THEN PRINT I;FOR I=1 TO 2', 'UNSUPPORTED_BRANCH'],
   ['IF 1=1 THEN PRINT "BODY" ELSE LET A=1 FOR I=1 TO 2', 'UNSUPPORTED_BRANCH'],
 ])('preflights a dead inline branch before output for %s', (statement, code) => {
@@ -96,6 +111,31 @@ test.each([
   }
   expect(writes).toEqual([]);
 });
+
+test.each(['DIM A(1)', 'DATA "X"', 'FOR I=1 TO 2', 'NEXT I', 'INPUT A'])(
+  'locates the unsupported %s branch at its verb on a continued row',
+  (statement) => {
+    const prefix = '10 PRINT "EARLY"\r\n20 END\r\n30 IF 1=1 THEN PRINT "TRUE"\n\rELSE ';
+    const writes: string[] = [];
+    const basic = new Basic({write: (text) => writes.push(text)}, {dialect});
+
+    try {
+      basic.run(prefix + statement);
+      throw Error('Expected an unsupported branch diagnostic');
+    } catch (error) {
+      expect(error).toMatchObject({
+        diagnostic: {
+          code: 'UNSUPPORTED_BRANCH',
+          label: 30,
+          line: 4,
+          column: 6,
+          offset: prefix.length,
+        },
+      });
+    }
+    expect(writes).toEqual([]);
+  },
+);
 
 test('evaluates only the chosen arm and preserves atomic selected PRINT on errors', () => {
   const writes: string[] = [];

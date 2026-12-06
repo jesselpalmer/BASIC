@@ -626,14 +626,14 @@ class Parser {
     this.branchDepth++;
     try {
       const statement = this.statement();
+      if (this.candidate && !selectedMa2InlineBodies.has(statement.type))
+        this.fail('UNSUPPORTED_BRANCH', 'Unsupported selected MA2 inline branch body', first);
       if (!inlineBodyAllowed(statement))
         this.fail(
           'UNSUPPORTED_BRANCH',
           'DIM, DATA, FOR and NEXT are unsupported as inline branch bodies',
           this.tokens[this.index - 1],
         );
-      if (this.candidate && !selectedMa2InlineBodies.has(statement.type))
-        this.fail('UNSUPPORTED_BRANCH', 'Unsupported selected MA2 inline branch body', first);
       return statement;
     } finally {
       this.branchDepth--;

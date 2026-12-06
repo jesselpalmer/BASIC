@@ -368,11 +368,12 @@ limits, validation, historical conversion differences and feature provenance.
 
 ### PRINT
 
-The selected `basic-plus-v4a12-ma2` profile accepts a closing quote at LF,
-CRLF, or end of source on numbered lines. This applies to single- or
+The selected `basic-plus-v4a12-ma2` profile allows a closing quote to be omitted
+at LF, CRLF, or end of source on numbered lines. This applies to single- or
 double-quoted literals directly after `PRINT` or `&`, or following a top-level
 item or semicolon. It also applies to double-quoted literals assigned directly
-to a string scalar or array element with or without `LET`. These statements may follow a colon.
+to a string scalar or array element with or without `LET`. These statements may
+follow a colon or serve as an inline `THEN` or `ELSE` body.
 The literal includes the entire remainder of the physical line, including
 colons and apparent statement keywords. Source and spans preserve the entered
 spelling. An explicit closing quote still allows a following colon to separate
