@@ -20,8 +20,9 @@ in the pinned file. [Scan imprint][imprint] · [Pinned source][upstream]
 Label 100 starts with the `&` print shorthand and has an opening double quote
 with no visible closing quote after `RSTS` in either copy. The printed
 sample contains the banner as a complete output line. Current native preflight
-rejects the `&` at column 5. Selected `basic-plus-v4a12-ma2` preflight reaches
-the opening quote at column 6 and reports `UNTERMINATED_STRING`. The October
+rejects the `&` at column 5. Selected `basic-plus-v4a12-ma2` preflight reads
+the opening string and reports `INVALID_LABEL` at an unnumbered `:ON` on
+physical line 5, column 9. The October
 1972 BASIC-PLUS manual describes paired delimiters in §5.1.1. An authored
 probe on RSTS V04B-17 accepts `&` followed by an unmatched double-quoted item
 at terminal RETURN, preserves the submitted spelling in LIST and prints the
@@ -31,13 +32,14 @@ complete text. The visible quote spelling is consistent with the probe results. 
 The label 2050 `PRINT` continues on an unnumbered row beginning with `Z9$`.
 Its first string literal closes before the row break. The manual documents
 terminal LINE FEED between statement elements in §2.3.2 and adjacent text
-and `PRINT` items in §3.3.2. An authored V04B-17 probe executes a related
-continued PRINT with terminal LINE FEED between a balanced string literal and
-an adjacent string variable. The printed layout shows where the statement
-continues, while the scan leaves the original source bytes at the break
-unknown. [Listing][listing] · [Manual §2.3.2][manual-continuation] ·
+and `PRINT` items in §3.3.2. Authored V4A-12 MA2 and V04B-17 probes
+execute a related PRINT with terminal LINE FEED between a balanced string
+literal and an adjacent string variable. The printed layout shows where the
+statement continues, while the scan leaves the original source bytes at
+the break unknown. [Listing][listing] · [Manual §2.3.2][manual-continuation] ·
 [LINE FEED placement][manual-continuation-placement] ·
-[Manual §3.3.2][manual-print] · [V04B-17 continuation probes](rsts-v4b-literal-lines.md)
+[Manual §3.3.2][manual-print] · [V4A-12 MA2 continuation probes](rsts-v4a-ma2-continuation.md) ·
+[V04B-17 continuation probes](rsts-v4b-literal-lines.md)
 
 | Label                              | Difference in the pinned source                                                                                             |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
