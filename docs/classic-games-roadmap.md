@@ -9,8 +9,8 @@ original interpreter still needs verification. [Release tracker #109](https://gi
 | Measure                                                                |  Progress |
 | ---------------------------------------------------------------------- | --------: |
 | Runnable through the library, CLI/editor and browser                   | 60 of 108 |
-| Source reviewed against primary evidence                               | 64 of 108 |
-| Printed system identified                                              | 28 of 108 |
+| Source reviewed against primary evidence                               | 65 of 108 |
+| Printed system identified                                              | 29 of 108 |
 | Raw listings certified through a complete game on the original dialect |  0 of 108 |
 
 The [corpus ledger](classic-games-ledger.json) tracks source and historical
@@ -38,6 +38,9 @@ runnable adaptations. These measures overlap.
 
 - Extend selected MA2 statement modifiers and other forms required by the
   remaining listings.
+- The [CAN-AM source review](canam-source-review.md) identifies Dartmouth's
+  Honeywell/GE 635 and records the listing differences, `MAT` and `NUM`
+  semantics to verify, and terminal services required for linked play.
 
 ## Verified playthroughs
 
@@ -287,14 +290,16 @@ under [release #109](https://github.com/jesselpalmer/BASIC/issues/109) and
 | Public selected Altair 8K    | The reviewed LIFE2 matches the archived win, draw, restarts and coordinate retries.                                                                                                                                                                                                                                                                                                                           | Bounded game forms and explicit array dimensions. See the [profile scope](altair-life2-profile.md).                                                                  |
 | Historical certification     | **3 executable public selected profile families; 0 certified raw original-dialect whole-game passes.**                                                                                                                                                                                                                                                                                                        | 1CHECK's original interpreter and the raw corpus require separate evidence.                                                                                          |
 
-The [corpus ledger](classic-games-ledger.json) records **64 reviewed
-source differences / 44 unresolved**, **28 printed-system identifications / 80
+The [corpus ledger](classic-games-ledger.json) records **65 reviewed
+source differences / 43 unresolved**, **29 printed-system identifications / 79
 unverified**, and **2 partial native paths / 106 not run**. These are distinct
 evidence categories. Raw execution has a separate evidence column.
 The [BINGO and BOWL source review](bingo-bowl-source-review.md) records the
 printed listing differences and the remaining interpreter evidence.
 The [BATTLE and SPACWR source review](battle-spacwr-source-review.md) records
 the BATTLE transcription differences and the verified SPACWR page locations.
+The [CAN-AM source review](canam-source-review.md) records the Dartmouth system
+attribution, printed differences, and matrix and linked-terminal requirements.
 
 ## First-game acceptance and attribution
 

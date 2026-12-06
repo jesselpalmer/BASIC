@@ -1124,11 +1124,14 @@
         "title": "CAN-AM",
         "referencePage": 67,
         "dialectHint": "Dartmouth",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 68
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
-      "dialectStatus": "unverified",
+      "sourceStatus": "reviewed-difference",
+      "dialectStatus": "printed-system-identified",
+      "printedSystem": "Honeywell/GE 635 at Dartmouth",
+      "reviewRecord": "canam-source-review.md#can-am-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "string-change": [670, 690, 970, 1000],
