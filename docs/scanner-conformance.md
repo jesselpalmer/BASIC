@@ -1,9 +1,10 @@
 # Internal historical scanner conformance
 
-**Status:** settled #117/#116 implementation slice, recorded before code.
-Public `Dialect` remains `native`; no historical Program or runtime is accepted.
-This implements the internal scanner stage of [profile activation](profile-activation.md),
-not a complete BASIC-PLUS parser or compatibility profile. #109 is NOT READY.
+The initial #117/#116 scanner slice preceded public profile activation. The
+`basic-plus-1972-10` spelling identifies a manual revision. Public callers select
+the bounded `basic-plus-v4a12-ma2` profile through the parser and runtime API.
+This document covers the scanner rules used by that profile. See the
+[profile activation record](profile-activation.md) and [release roadmap](classic-games-roadmap.md).
 
 ## Evidence and accepted boundary
 
@@ -20,18 +21,17 @@ recognition, unknown abbreviations or all historical source spellings.
 Use one Scanner with an immutable internal policy selection. The default policy
 retains native token values, raw spelling, maximal names/numbers, label limits,
 errors and UTF-16 coordinates. Internal `tokenize` can select the revision-specific
-conformance policy; `SourceOptions`, public parser options, Program metadata and
-Basic/Evaluator configuration cannot select it. Do not export a new package API.
+conformance policy. Public source and runtime options select the profile, which
+uses the scanner as part of parsing and admission.
 
 The historical conformance subset recognizes contiguous uppercase documented
 verbs/delimiters used by the elementary statements: LET, PRINT, INPUT, IF, THEN,
 ELSE, GOTO, GOSUB, RETURN, ON, FOR, TO, STEP, NEXT, DIM, DATA, READ, RESTORE,
 STOP, END and REM. The reviewed numeric expression vocabulary is ABS, SGN, INT,
-FIX, COS, SIN, TAN, ATN, SQR, EXP, LOG, LOG10, PI and RND. LOG10 is matched before LOG. These
-function tokens are an immutable inventory only: recognition does not enable
-historical parsing or evaluation. A matched documented word has a distinct token
-span even when adjacent to its operand. This vocabulary is closed and not an
-exhaustive historical keyword table. No match falls back to a native long
+FIX, COS, SIN, TAN, ATN, SQR, EXP, LOG, LOG10, PI and RND. LOG10 is matched before
+LOG. The parser and runtime enforce their own subset of these recognized function
+tokens. A matched documented word has a distinct token span even when adjacent
+to its operand. This vocabulary is bounded. No match falls back to a native long
 identifier. Short names may have one digit and one `$` or `%` suffix. The
 [integer token contract](integer-token-conformance.md) defines the internal
 integer literal subset and explicit range limitations.
@@ -45,8 +45,8 @@ such as `MAT`, are rejected before they can split into shorter tokens. `LINPUT`-
 unknown prefixes and misplaced delimiters are rejected. Clause context resets
 at physical lines and colons. This is not a second grammar parser: it does not
 validate expression shape, list arity, complete headers or every syntax rule.
-For example, XTOY can be X/TO/Y in a FOR header; only the eventual profile parser
-can validate the complete header. No token stream is an accepted Program here.
+For example, XTOY can be X/TO/Y in a FOR header. The selected parser validates
+the complete header before producing a Program.
 
 Numeric scanning stops at a recognized following word, so `0TO12`, `1STEP-1`
 and `6THEN105` retain correct boundaries. E followed by an exponent belongs to
@@ -54,8 +54,8 @@ the number; bare E/E3 at name position remains a short variable. Invalid E
 forms fail, rather than accepting a numeric prefix. Historical numeric expressions now retain distinct RAW_NUMBER tokens with null
 values; labels keep their bounded integer values. The raw spelling reaches the
 separate converter without host-number decoding. See [raw numeric tokens](historical-raw-numbers.md).
-The eventual profile must bind those tokens through its separately reviewed
-representation policy before any execution.
+The selected profile binds those tokens through its numeric representation
+policy before execution.
 
 Single- and double-delimited strings protect their literal payload; adjacent
 quoted strings are separate tokens in this internal policy rather than native
@@ -90,11 +90,13 @@ REM text, inclusive label limits, native long names and native numeric failures.
 Check malformed labels/exponents, ambiguous/unsupported payloads, unknown policy
 selection and independent calls. Exercise a long bounded-name/number token stream
 without recursion or repeated suffix-wide scans. Compare native tokens/ASTs and
-all existing examples. Keep candidate historical public options/metadata rejected
-and prove that an extra internal-policy-shaped public option cannot enable it.
+all existing examples. Verify that public options and Program metadata accept
+the selected `basic-plus-v4a12-ma2` profile and reject the revision spelling
+`basic-plus-1972-10`. Extra public option fields cannot select the internal scanner.
 
 Word matching examines a fixed finite vocabulary of bounded-length spellings;
 short-name and number scans advance monotonically. Preserve linear source work,
 without rebuilding or scanning every remaining suffix. Existing full checks,
 installed consumers and checkout/exact-archive browser validation remain required
-before publication. All historical runtime and full-corpus gates remain open.
+before publication. The [roadmap](classic-games-roadmap.md) tracks the remaining
+historical runtime and corpus gates.
