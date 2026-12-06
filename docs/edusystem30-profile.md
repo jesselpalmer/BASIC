@@ -124,7 +124,7 @@ The archived scratch-file `WRITE` mechanism is outside this profile.
 | Statements             | Backslash-separated statements. REM, LET (including compact spelling before a scalar assignment), numeric DIM, numeric DATA/READ and bare RESTORE, numeric IF with a literal line target, GO TO, literal GOSUB and RETURN (including compact literal transfer targets), INPUT, FOR/NEXT with optional signed STEP, PRINT, RANDOMIZE or RANDOM, literal CHAIN, STOP and END. Complete nonempty source has an END statement at the highest label. Unary numeric `DEF FN` definitions bind before execution. |
 | Values and expressions | Numeric scalars use a letter and optional digit and default to zero. Source admits decimal and scientific literals within the compiled range, grouping, unary `+` and `-`, binary `+`, `-`, `*`, `/`, `^` with stored integer exponents 0 through 20, and single-argument ABS, EXP, INT, LOG, RND, SGN and SQR. Scalar arithmetic stores the archived binary exponent and 23-bit magnitude.                                                                                                               |
 | Arrays                 | Rank-one numeric arrays without DIM have indices 0 through 10. Explicit DIM sets inclusive zero-based bounds for rank one or two. Nonnegative fractional indices truncate. Same-name scalar and array storage are independent. Fresh RUN clears array elements. See the [archive probes](edusystem30-arrays.md).                                                                                                                                                                                          |
-| INPUT                  | Unprompted numeric INPUT accepts one to three scalar or indexed numeric targets. The terminal reads comma-separated values and prompts with `?` when it needs more. `INPUT $A` reads one ASCII character and stores its ASCII value in SPACE mode or sets bit 7 in MARK mode, with no extra prompt. An empty character response represents Return. Indexed character INPUT reads successive bytes from a printable ASCII line.                                                                            |
+| INPUT                  | Unprompted numeric INPUT accepts up to ten indexed targets, or up to three targets when the list contains a scalar. The terminal reads comma-separated values and prompts with `?` when it needs more. `INPUT $A` reads one ASCII character and stores its ASCII value in SPACE mode or sets bit 7 in MARK mode, with no extra prompt. An empty character response represents Return. Indexed character INPUT reads successive bytes from a printable ASCII line.                                         |
 | PRINT                  | Literal text, bounded numeric expressions, numeric `CHR$(expression)` (printable ASCII and BEL) and top-level `TAB(expression)`. String-involved adjacency and semicolons join items. A trailing semicolon or comma continues the line. Commas advance through the archived 14-column zones. Numeric fields use archived sign and trailing padding, fixed/scientific selection and digit rules.                                                                                                           |
 | RNG                    | A fresh RUN starts from the [archived default seed](edusystem30-rng.md). RND evaluates its numeric argument and then draws regardless of the argument value. RANDOMIZE adds a 12-bit host entropy word to the high seed word. Replay inside a RUN retains the stream.                                                                                                                                                                                                                                     |
 
@@ -169,11 +169,11 @@ one ASCII character and retries a longer reply. Numeric INPUT uses remaining
 numeric fields first, then can consume a buffered character line's remainder.
 See the [archived baseball input probes](basbal-edusystem30-review.md).
 
-Numeric INPUT accepts up to three scalar or indexed numeric targets and assigns
-them from left to right. [Indexed INPUT evidence](edusystem30-indexed-input.md)
-Numeric INPUT skips blank fields and spaces, retains surplus fields for later
-numeric INPUT in the same run, and retries a bad field after dropping the
-remainder of that response. Values already read for that statement are kept
+[Numeric INPUT](edusystem30-indexed-input.md) accepts up to ten indexed
+targets, or up to three when the list contains a scalar. It assigns targets
+from left to right. Numeric INPUT skips blank fields and spaces, retains surplus
+fields for later numeric INPUT in the same run, and retries a bad field after
+dropping the remainder of that response. Values already read for that statement are kept
 through the retry. The host commits targets when the statement has all its
 values, so cancellation during a partial read leaves the targets unchanged.
 Fresh RUN clears the field buffer. The [source compiler conversion](edusystem30-source-literals.md)

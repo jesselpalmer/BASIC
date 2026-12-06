@@ -119,28 +119,82 @@ for (const {name, source, answers, output: archived, diagnostic} of indexedInput
   });
 }
 
-test('EDUSYSTEM-30 indexed INPUT keeps the first target intact when cancelled mid-read', async () => {
-  const requested = Promise.withResolvers<void>();
-  const pending = Promise.withResolvers<string>();
-  let reads = 0;
-  const basic = new Basic(
-    {
-      readLine() {
-        if (reads++ === 0) return Promise.resolve('9');
-        requested.resolve();
-        return pending.promise;
+const tenIndexedTargets = Array.from({length: 10}, (_, index) => `N(${index + 1})`);
+
+test.each(['edusystem-30', 'edusystem-30-mark'] as const)(
+  '%s matches the archived ten-target DIGITS input probe and its continuation',
+  async (dialect) => {
+    const program = parseProgram(
+      `10 INPUT ${tenIndexedTargets.join(',')}\n20 PRINT ${tenIndexedTargets.join(';')}\n30 END`,
+      {dialect},
+    );
+    const answers = ['1,0,2,0,2,1,1,1,2', '0'];
+    let nextAnswer = 0;
+    let output = '';
+    const basic = new Basic(
+      {
+        write: (text) => (output += text),
+        readLine(prompt) {
+          output += prompt ?? '';
+          return Promise.resolve(answers[nextAnswer++] ?? null);
+        },
       },
-    },
-    options,
-  );
-  const run = basic.runAsync('10 DIM A(2)\n20 A(1)=5\n30 INPUT A(1),A(2)\n40 END');
-  await requested.promise;
-  expect(basic.arrays[0].values).toEqual([0, 5, 0]);
-  basic.cancel();
-  pending.resolve('7');
-  await assert.rejects(run, {name: 'AbortError'});
-  expect(basic.arrays[0].values).toEqual([0, 5, 0]);
-});
+      {dialect},
+    );
+    const state = await basic.runAsync(program);
+    expect(state.status).toBe('halted');
+    expect(nextAnswer).toBe(answers.length);
+    expect(output).toBe('?? 1  0  2  0  2  1  1  1  2  0 \n');
+    expect(basic.arrays[0]).toMatchObject({
+      name: 'N',
+      bounds: [10],
+      values: [0, 1, 0, 2, 0, 2, 1, 1, 1, 2, 0],
+    });
+  },
+);
+
+test.each([2, 10])(
+  'EDUSYSTEM-30 indexed INPUT leaves %i targets unchanged when cancelled mid-read',
+  async (count) => {
+    const requested = Promise.withResolvers<void>();
+    const pending = Promise.withResolvers<string>();
+    const targets = tenIndexedTargets.slice(0, count);
+    const partialRow = targets
+      .slice(1)
+      .map(() => '9')
+      .join(',');
+    const initialValues = Array.from({length: count + 1}, (_, index) => (index === 1 ? 5 : 0));
+    let reads = 0;
+    const basic = new Basic(
+      {
+        readLine() {
+          if (reads++ === 0) return Promise.resolve(partialRow);
+          requested.resolve();
+          return pending.promise;
+        },
+      },
+      options,
+    );
+    const run = basic.runAsync(
+      `10 DIM N(${count})\n20 N(1)=5\n30 INPUT ${targets.join(',')}\n40 END`,
+    );
+    await requested.promise;
+    expect(basic.arrays[0].values).toEqual(initialValues);
+    basic.cancel();
+    pending.resolve('7');
+    await assert.rejects(run, {name: 'AbortError'});
+    expect(basic.arrays[0].values).toEqual(initialValues);
+  },
+);
+
+test.each(['edusystem-30', 'edusystem-30-mark'] as const)(
+  '%s rejects more than ten indexed targets even after END',
+  (dialect) => {
+    expect(() =>
+      parseProgram(`10 END\n20 INPUT N(0),${tenIndexedTargets.join(',')}\n30 END`, {dialect}),
+    ).toThrow('up to ten indexed numeric targets');
+  },
+);
 
 test('EDUSYSTEM-30 reproduces the archived GOLF rank-two array probe', () => {
   const probe = golfReference.probes.find(({name}) => name === 'two-dimensional arrays')!;

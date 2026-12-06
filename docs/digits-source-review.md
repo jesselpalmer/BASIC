@@ -28,6 +28,8 @@ It reads ten implicit indexed targets with `INPUT N(1),…,N(10)`. Supplying
 nine numbers first triggers another prompt, and the final number completes
 the list without discarding the first nine.
 
+The selected profile supports that ten-target
+[indexed INPUT form](edusystem30-indexed-input.md) and its continuation.
 The full listing stops at compilation. The selected profile still requires
 historical evidence for the printed matrix and RNG forms before a DIGITS
 playthrough can be certified.

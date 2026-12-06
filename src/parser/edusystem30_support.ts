@@ -192,8 +192,16 @@ function validateStatement(statement: SimpleStatement): void {
         validateNumber(target);
         return;
       }
-      if (statement.prompt || statement.targets.length > 3)
-        unsupported(statement, 'unprompted INPUT with up to three numeric targets');
+      if (
+        statement.prompt ||
+        statement.targets.length > 10 ||
+        (statement.targets.length > 3 &&
+          statement.targets.some((target) => target.type !== 'ArrayReference'))
+      )
+        unsupported(
+          statement,
+          'unprompted INPUT with up to three numeric targets or up to ten indexed numeric targets',
+        );
       statement.targets.forEach(validateNumber);
       return;
     case 'ForStatement':
