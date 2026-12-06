@@ -63,6 +63,10 @@ subset. These helpers do not resolve calls or activate a historical profile;
 index conversion, continued errors, numeric conversion and runtime integration
 remain separately gated.
 
+The [RSTS V04B-17 `DEF FN` capture](rsts-v4b-def-fn.md) records forward binding,
+parameter scope, global accesses, one multiline body, and an undefined call
+for the declaration and scope work in #125.
+
 ## Pinned corpus observations and independent oracles
 
 All references below use commit
