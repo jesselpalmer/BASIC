@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V04B-17 RSTSV4B",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "653dca363a376ba6a99a434cbacac7cd6ef050993db70184430544062802343f",
+  "probes": [
+    {
+      "name": "relations-as-values",
+      "source": [
+        "10 A=2.",
+        "20 B=3.",
+        "30 PRINT \"EQ\";A=A;A=B",
+        "40 PRINT \"NE\";A<>B;A<>A",
+        "50 PRINT \"LT\";A<B;B<A",
+        "60 PRINT \"LE\";A<=A;B<=A",
+        "70 PRINT \"GT\";B>A;A>B",
+        "80 PRINT \"GE\";A>=A;A>=B",
+        "90 LET C%=(A<B)",
+        "100 D%=A>B",
+        "110 PRINT \"ASSIGNED\";C%;D%",
+        "120 PRINT \"ARITH\";10%+(A<B);10%+(A>B)",
+        "130 PRINT \"MASK\";(A<B) AND 6%;(A>B) AND 6%",
+        "140 END"
+      ],
+      "entryDiagnostics": {},
+      "listing": "10 A=2.\n20 B=3.\n30 PRINT \"EQ\";A=A;A=B\n40 PRINT \"NE\";A<>B;A<>A\n50 PRINT \"LT\";A<B;B<A\n60 PRINT \"LE\";A<=A;B<=A\n70 PRINT \"GT\";B>A;A>B\n80 PRINT \"GE\";A>=A;A>=B\n90 LET C%=(A<B)\n100 D%=A>B\n110 PRINT \"ASSIGNED\";C%;D%\n120 PRINT \"ARITH\";10%+(A<B);10%+(A>B)\n130 PRINT \"MASK\";(A<B) AND 6%;(A>B) AND 6%\n140 END\n",
+      "output": "EQ-1  0 \nNE-1  0 \nLT-1  0 \nLE-1  0 \nGT-1  0 \nGE-1  0 \nASSIGNED-1  0 \nARITH 9  10 \nMASK 6  0 \n"
+    },
+    {
+      "name": "words-and-conversion",
+      "source": [
+        "10 PRINT \"MASKS\";6% AND 3%;6% OR 3%;4% AND 2%;NOT 5%",
+        "20 PRINT \"BOOL NOT\";NOT 0%;NOT -1%",
+        "30 PRINT \"BOOL AND\";0% AND 0%;0% AND -1%;-1% AND 0%;-1% AND -1%",
+        "40 PRINT \"BOOL OR\";0% OR 0%;0% OR -1%;-1% OR 0%;-1% OR -1%",
+        "50 PRINT \"HIGH BIT\";NOT 32767%;(NOT 32767%) OR 1%",
+        "60 A%=1.9",
+        "70 B%=-1.9",
+        "80 C%=-.5",
+        "90 PRINT \"CONVERTED\";A%;B%;C%",
+        "100 PRINT \"CONVERTED MASKS\";A% OR 4%;B% AND 4%;NOT C%",
+        "110 PRINT \"RIGHT BARE\";6% AND 3;4% OR 2",
+        "120 LET D%=6% AND 3%",
+        "130 E%=6% OR 3%",
+        "140 PRINT \"ASSIGNED\";D%;E%",
+        "150 END"
+      ],
+      "entryDiagnostics": {},
+      "listing": "10 PRINT \"MASKS\";6% AND 3%;6% OR 3%;4% AND 2%;NOT 5%\n20 PRINT \"BOOL NOT\";NOT 0%;NOT -1%\n30 PRINT \"BOOL AND\";0% AND 0%;0% AND -1%;-1% AND 0%;-1% AND -1%\n40 PRINT \"BOOL OR\";0% OR 0%;0% OR -1%;-1% OR 0%;-1% OR -1%\n50 PRINT \"HIGH BIT\";NOT 32767%;(NOT 32767%) OR 1%\n60 A%=1.9\n70 B%=-1.9\n80 C%=-.5\n90 PRINT \"CONVERTED\";A%;B%;C%\n100 PRINT \"CONVERTED MASKS\";A% OR 4%;B% AND 4%;NOT C%\n110 PRINT \"RIGHT BARE\";6% AND 3;4% OR 2\n120 LET D%=6% AND 3%\n130 E%=6% OR 3%\n140 PRINT \"ASSIGNED\";D%;E%\n150 END\n",
+      "output": "MASKS 2  7  0 -6 \nBOOL NOT-1  0 \nBOOL AND 0  0  0 -1 \nBOOL OR 0 -1 -1 -1 \nHIGH BIT-32768 -32767 \nCONVERTED 1 -1  0 \nCONVERTED MASKS 5  4 -1 \nRIGHT BARE 2  6 \nASSIGNED 2  7 \n"
+    },
+    {
+      "name": "conditions",
+      "source": [
+        "10 IF 0% THEN PRINT \"ZERO TRUE\" ELSE PRINT \"ZERO FALSE\"",
+        "20 IF -2% THEN PRINT \"NEG TRUE\" ELSE PRINT \"NEG FALSE\"",
+        "30 IF 2% THEN PRINT \"POS TRUE\" ELSE PRINT \"POS FALSE\"",
+        "40 IF 4% AND 2% THEN PRINT \"DISJOINT TRUE\" ELSE PRINT \"DISJOINT FALSE\"",
+        "50 IF 6% AND 3% THEN PRINT \"OVERLAP TRUE\" ELSE PRINT \"OVERLAP FALSE\"",
+        "60 IF 4% OR 2% THEN PRINT \"UNION TRUE\" ELSE PRINT \"UNION FALSE\"",
+        "70 IF NOT(8.=8. AND 3.<4.) THEN PRINT \"FIRST\" ELSE PRINT \"BOTH\"",
+        "80 IF NOT(8.=7. AND 3.<4.) THEN PRINT \"ONE\" ELSE PRINT \"SECOND\"",
+        "90 END"
+      ],
+      "entryDiagnostics": {},
+      "listing": "10 IF 0% THEN PRINT \"ZERO TRUE\" ELSE PRINT \"ZERO FALSE\"\n20 IF -2% THEN PRINT \"NEG TRUE\" ELSE PRINT \"NEG FALSE\"\n30 IF 2% THEN PRINT \"POS TRUE\" ELSE PRINT \"POS FALSE\"\n40 IF 4% AND 2% THEN PRINT \"DISJOINT TRUE\" ELSE PRINT \"DISJOINT FALSE\"\n50 IF 6% AND 3% THEN PRINT \"OVERLAP TRUE\" ELSE PRINT \"OVERLAP FALSE\"\n60 IF 4% OR 2% THEN PRINT \"UNION TRUE\" ELSE PRINT \"UNION FALSE\"\n70 IF NOT(8.=8. AND 3.<4.) THEN PRINT \"FIRST\" ELSE PRINT \"BOTH\"\n80 IF NOT(8.=7. AND 3.<4.) THEN PRINT \"ONE\" ELSE PRINT \"SECOND\"\n90 END\n",
+      "output": "ZERO FALSE\nNEG TRUE\nPOS TRUE\nDISJOINT FALSE\nOVERLAP TRUE\nUNION TRUE\nBOTH\nONE\n"
+    },
+    {
+      "name": "precedence-and-grouping",
+      "source": [
+        "10 PRINT \"ARITH REL\";1%+2%=3%;1%+(2%=3%)",
+        "20 PRINT \"REL NOT\";NOT 1%=2%;(NOT 1%)=2%",
+        "30 PRINT \"NOT AND\";NOT 0% AND 0%;NOT (0% AND 0%)",
+        "40 PRINT \"AND OR\";4% OR 2% AND 1%;(4% OR 2%) AND 1%",
+        "50 IF 4% OR 2% AND 1% THEN PRINT \"UNGROUPED TRUE\"",
+        "60 IF (4% OR 2%) AND 1% THEN PRINT \"GROUPED TRUE\"",
+        "70 PRINT \"AFTER\"",
+        "80 END"
+      ],
+      "entryDiagnostics": {},
+      "listing": "10 PRINT \"ARITH REL\";1%+2%=3%;1%+(2%=3%)\n20 PRINT \"REL NOT\";NOT 1%=2%;(NOT 1%)=2%\n30 PRINT \"NOT AND\";NOT 0% AND 0%;NOT (0% AND 0%)\n40 PRINT \"AND OR\";4% OR 2% AND 1%;(4% OR 2%) AND 1%\n50 IF 4% OR 2% AND 1% THEN PRINT \"UNGROUPED TRUE\"\n60 IF (4% OR 2%) AND 1% THEN PRINT \"GROUPED TRUE\"\n70 PRINT \"AFTER\"\n80 END\n",
+      "output": "ARITH REL-1  1 \nREL NOT-1  0 \nNOT AND 0 -1 \nAND OR 4  0 \nUNGROUPED TRUE\nAFTER\n"
+    },
+    {
+      "name": "mode-rejections",
+      "source": [
+        "10 PRINT 6% AND 3",
+        "20 PRINT 6 AND 3%",
+        "30 PRINT 6% AND 3.0",
+        "40 PRINT NOT 5",
+        "50 PRINT NOT -.5",
+        "60 PRINT 2.9 OR 4.9",
+        "70 IF .5 THEN PRINT \"FRACTION\"",
+        "80 IF 1 THEN PRINT \"UNSUFFIXED\"",
+        "90 IF 1. THEN PRINT \"DECIMAL\"",
+        "100 A=.5",
+        "110 IF A THEN PRINT \"VARIABLE\"",
+        "120 END"
+      ],
+      "entryDiagnostics": {
+        "20": "ILLEGAL MODE MIXING at line 20 ",
+        "30": "ILLEGAL MODE MIXING at line 30 ",
+        "40": "ILLEGAL MODE MIXING at line 40 ",
+        "50": "ILLEGAL MODE MIXING at line 50 ",
+        "60": "ILLEGAL MODE MIXING at line 60 ",
+        "70": "ILLEGAL CONDITIONAL CLAUSE at line 70 ",
+        "80": "ILLEGAL CONDITIONAL CLAUSE at line 80 ",
+        "90": "ILLEGAL CONDITIONAL CLAUSE at line 90 ",
+        "110": "ILLEGAL CONDITIONAL CLAUSE at line 110 "
+      },
+      "listing": "10 PRINT 6% AND 3\n?20 PRINT 6 AND 3%\n?30 PRINT 6% AND 3.0\n?40 PRINT NOT 5\n?50 PRINT NOT -.5\n?60 PRINT 2.9 OR 4.9\n?70 IF .5 THEN PRINT \"FRACTION\"\n?80 IF 1 THEN PRINT \"UNSUFFIXED\"\n?90 IF 1. THEN PRINT \"DECIMAL\"\n100 A=.5\n?110 IF A THEN PRINT \"VARIABLE\"\n120 END\n",
+      "output": " 2 \nILLEGAL STATEMENT at line 20 \n"
+    },
+    {
+      "name": "operand-evaluation",
+      "source": [
+        "10 C%=0%",
+        "20 DEF FNA%(X%)",
+        "30 C%=10%*C%+X%",
+        "40 FNA%=X%",
+        "50 FNEND",
+        "60 IF 0% AND FNA%(1%) THEN PRINT \"FALSE AND TRUE\" ELSE PRINT \"AND FALSE\"",
+        "70 PRINT \"TRACE\";C%",
+        "80 IF -1% OR FNA%(2%) THEN PRINT \"OR TRUE\" ELSE PRINT \"TRUE OR FALSE\"",
+        "90 PRINT \"TRACE\";C%",
+        "100 C%=0%",
+        "110 IF FNA%(3%) AND FNA%(4%) THEN PRINT \"OVERLAP\" ELSE PRINT \"DISJOINT\"",
+        "120 PRINT \"TRACE\";C%",
+        "130 C%=0%",
+        "140 IF FNA%(5%) OR FNA%(6%) THEN PRINT \"UNION\"",
+        "150 PRINT \"TRACE\";C%",
+        "160 END"
+      ],
+      "entryDiagnostics": {},
+      "listing": "10 C%=0%\n20 DEF FNA%(X%)\n30 C%=10%*C%+X%\n40 FNA%=X%\n50 FNEND\n60 IF 0% AND FNA%(1%) THEN PRINT \"FALSE AND TRUE\" ELSE PRINT \"AND FALSE\"\n70 PRINT \"TRACE\";C%\n80 IF -1% OR FNA%(2%) THEN PRINT \"OR TRUE\" ELSE PRINT \"TRUE OR FALSE\"\n90 PRINT \"TRACE\";C%\n100 C%=0%\n110 IF FNA%(3%) AND FNA%(4%) THEN PRINT \"OVERLAP\" ELSE PRINT \"DISJOINT\"\n120 PRINT \"TRACE\";C%\n130 C%=0%\n140 IF FNA%(5%) OR FNA%(6%) THEN PRINT \"UNION\"\n150 PRINT \"TRACE\";C%\n160 END\n",
+      "output": "AND FALSE\nTRACE 1 \nOR TRUE\nTRACE 12 \nDISJOINT\nTRACE 34 \nUNION\nTRACE 56 \n"
+    }
+  ]
+}
