@@ -2,6 +2,7 @@ import {expect, test} from 'bun:test';
 import reference from '../../docs/rsts-ma2-assignment-if-reference.json';
 import {parseProgram} from '../parser/parser.ts';
 import {validateProgram} from '../parser/program_validation.ts';
+import {programInstructions} from './instructions.ts';
 import Basic from './runtime.ts';
 import {decodeSourceDocument, encodeSourceDocument} from './source_document.ts';
 
@@ -87,7 +88,7 @@ test('selected assignment IF preflights both the condition and attached assignme
   const basic = new Basic({write: (text) => output.push(text)}, {dialect});
   for (const statement of [
     'A=2 IF A$=1',
-    'A=SGN(1) IF 1=0',
+    'A=ATN(1) IF 1=0',
     'A=2 IF 1',
     'A=2 IF 1=0 ELSE A=3',
     'A=2 IF 1=0 IF 1=1',
@@ -99,6 +100,41 @@ test('selected assignment IF preflights both the condition and attached assignme
   ]) {
     expect(() => basic.run(`10 PRINT "EARLY"\n20 END\n30 ${statement}`)).toThrow();
     expect(output).toEqual([]);
+  }
+});
+
+test('selected assignment IF validates a parseable assignment on an unreachable line', () => {
+  const source = '10 PRINT "EARLY"\n20 END\n30 A="BAD" IF 1=0';
+  const program = parseProgram(source, {dialect});
+  const output: string[] = [];
+  const basic = new Basic({write: (text) => output.push(text)}, {dialect});
+
+  try {
+    basic.run(program);
+    throw new Error('Expected assignment preflight to reject the string value');
+  } catch (error) {
+    expect(error).toMatchObject({
+      diagnostic: {
+        code: 'UNSUPPORTED_EXPRESSION',
+        label: 30,
+        column: 6,
+      },
+    });
+  }
+  expect(output).toEqual([]);
+});
+
+test('selected instruction planning rejects malformed or combined assignment modifiers', () => {
+  const source = '10 A=2 IF 1=1\n20 END';
+  const invalid = structuredClone(parseProgram(source, {dialect}).lines);
+  const stacked = structuredClone(parseProgram(source, {dialect}).lines);
+  Object.assign(invalid[0].statement, {ifModifier: undefined});
+  Object.assign(stacked[0].statement, {forModifier: undefined});
+
+  for (const lines of [invalid, stacked]) {
+    expect(() => programInstructions(lines, {ma2StatementModifiers: true})).toThrow(
+      'Expected one comparison after the assignment IF modifier',
+    );
   }
 });
 
