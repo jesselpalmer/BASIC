@@ -171,7 +171,7 @@ function prepareSelectedMa2Program(
       state.validateNode(statement.expression);
       if (statement.target.type === 'ArrayReference') state.validateNode(statement.target);
     } else if (statement.type === 'DefStatement') {
-      state.validateNode(statement.expression);
+      state.validateNode(statement.expression, statement.parameter.name);
     } else if (statement.type === 'ReadStatement') {
       data.validateRead(statement);
     } else if (statement.type === 'ChangeStatement') {

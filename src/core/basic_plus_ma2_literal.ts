@@ -1,5 +1,6 @@
 /** Internal raw-token/literal binding; no historical Program is executable yet. */
 import {basicPlusMa2DecimalLiteral} from './basic_plus_ma2_decimal.ts';
+import {BASIC_PLUS_WORD_MAXIMUM} from './basic_plus_words.ts';
 import type {NodeOf, Location, Position, TokenOf} from './types.ts';
 
 type Literal = NodeOf<'Ma2NumberLiteral'>;
@@ -36,10 +37,12 @@ function location(label: number | null, start: Position, end: Position, raw: str
     throw new RangeError('Literal span must match its raw spelling');
   return Object.freeze({label, start: from, end: to});
 }
-function bind(raw: string, span: Location): BasicPlusMa2LiteralResult {
+function bind(raw: string, span: Location, allowInteger = false): BasicPlusMa2LiteralResult {
   if (raw.length > 255) return Object.freeze({kind: 'unsupported', reason: 'input-limit'});
-  if (/^\d+%$/.test(raw)) return Object.freeze({kind: 'unsupported', reason: 'integer-kind'});
-  const converted = basicPlusMa2DecimalLiteral(raw);
+  const integer = /^\d+%$/.test(raw);
+  if (integer && (!allowInteger || Number(raw.slice(0, -1)) > BASIC_PLUS_WORD_MAXIMUM))
+    return Object.freeze({kind: 'unsupported', reason: 'integer-kind'});
+  const converted = basicPlusMa2DecimalLiteral(integer ? raw.slice(0, -1) : raw);
   if (converted.kind === 'unsupported') return converted;
   const words: readonly [number, number] = Object.freeze([converted.words[0], converted.words[1]]);
   return Object.freeze({
@@ -49,13 +52,14 @@ function bind(raw: string, span: Location): BasicPlusMa2LiteralResult {
 }
 export function prepareBasicPlusMa2Literal(
   token: TokenOf<'RAW_NUMBER'>,
+  allowInteger = false,
 ): BasicPlusMa2LiteralResult {
   if (token === null || typeof token !== 'object')
     throw new TypeError('Expected a raw numeric token');
   const {type, value, raw, label, start, end} = token;
   if (type !== 'RAW_NUMBER' || value !== null || typeof raw !== 'string')
     throw new TypeError('Expected a raw numeric token');
-  return bind(raw, location(label, start, end, raw));
+  return bind(raw, location(label, start, end, raw), allowInteger);
 }
 export function validateBasicPlusMa2Literal(node: Literal): BasicPlusMa2LiteralResult {
   if (node === null || typeof node !== 'object') throw new TypeError('Expected a MA2 literal');

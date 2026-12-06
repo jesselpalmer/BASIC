@@ -225,20 +225,37 @@ spellings. [Selected MA2 computed dispatch](selected-ma2-dispatch.md)
 ### Selected BASIC-PLUS numeric functions
 
 `DEF FNA(X)=expression` defines a numeric function named `FNA` through `FNZ`
-with one single-letter numeric parameter. Put the definition on its own
-numbered line. A call such as `FNA(A+.5)` evaluates its argument once and
-uses that value for `X` while evaluating the body with MA2 arithmetic. Other
-variables read their current program values. The parameter binding ends when
-the call returns. Each instruction can evaluate up to 4,096 function-body
-expression nodes across its calls. Exceeding that limit reports `FUNCTION_LIMIT`
-at the call site.
+with one single-letter numeric parameter. `%` on the function name selects a
+signed 16-bit result. `%` on its parameter selects a signed 16-bit parameter.
+`FNA` and `FNA%` are distinct definitions. Put each definition on its own
+numbered line.
 
-Preparation binds each definition across the complete source, including lines
-that execution jumps over. It rejects duplicate definitions, undefined calls,
-and calls to `RND` or another user-defined function inside a definition body
-before execution. The reference probes ran on archived RSTS V04B-17.
-Revision-matched V4A-12 observations remain open.
-[Archive observations](rsts-v4b-def-fn.md)
+A call evaluates its argument once and binds it for the duration of the call.
+Other variables read their current program values. Numeric values passed to a
+`%` parameter or returned from a `%` function truncate toward zero. A result
+outside -32,768 through 32,767 reports `MA2_INTEGER_CONVERSION` on the
+converted expression. An unsuffixed parameter or result uses MA2 floating
+words. Each instruction can evaluate up to 4,096 function-body expression
+nodes across its calls. Exceeding that limit reports `FUNCTION_LIMIT` at the
+call site.
+
+For example, `DEF FNA%(I%)=I%+2%` increments a signed word. The body and user
+function arguments accept explicit integer literals such as `2%`. An
+expression that combines a word with a whole literal in 0 through 32,767
+uses word arithmetic, including inside a whole-literal subexpression. An
+argument made entirely of whole literals also uses word arithmetic for a `%`
+parameter. A decimal point, exponent, or floating operand selects MA2 floating arithmetic
+for that operation. Word addition, subtraction and multiplication wrap at
+16 bits. Word division truncates toward zero and division by zero stops with
+`MA2_NUMERIC_EVENT` (61). The minimum word wraps to itself when negated or
+divided by -1.
+
+Preparation binds definitions across the complete source, including lines that
+execution jumps over. It rejects duplicate definitions, undefined calls, wrong
+arity, string arguments and bodies that call `RND` or a user-defined function.
+String parameters and results, function blocks, standalone `%` scalar state,
+and explicit integer literals outside the function body or argument are still
+outside this selected subset. [V4A-12 archive observations and implementation scope](rsts-v4a-ma2-def-fn.md)
 
 ### Selected BASIC-PLUS square root
 

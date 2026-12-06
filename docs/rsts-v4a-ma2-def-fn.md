@@ -49,6 +49,35 @@ boundaries and parameter restoration after a body error remain untested.
 [V04B-17 source and outputs](rsts-v4b-def-fn-reference.json) ·
 [V04B-17 observations and manual pages](rsts-v4b-def-fn.md)
 
+## Numeric expression functions in the selected interpreter
+
+The selected interpreter accepts numbered one-argument expression definitions
+with an optional `%` on the function or its single-letter formal. A `%` result
+and a `%` formal use a signed word. Numeric conversions into that word truncate
+toward zero. Body evaluation keeps the numeric kind through operations, so the
+function can return a wrapped word or promote an operand to MA2 floating words
+when it encounters a floating operand. The call binding stays local while its
+body reads current globals. [Language reference](language-v1.md#selected-basic-plus-numeric-functions)
+
+| Additional probe               | Observed behavior                                                                                                                                                                                                                                          |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WORDS`                        | Word addition, subtraction and multiplication wrap across the signed-word boundary. Negative word division truncates toward zero.                                                                                                                          |
+| `WORDRT`, `WHOLE` and `COMP`   | A word return is usable in arithmetic, assignment and comparison. A whole literal or a group composed of whole literals can take word mode beside a word. A literal with a decimal point or exponent stays floating. `3/2` alone divides in floating mode. |
+| `NEGOVF` and `DIVOVF`          | Negating -32,768 or dividing it by -1 returns -32,768.                                                                                                                                                                                                     |
+| `DIVZER`                       | Word division by zero reports a diagnostic on the definition line, returns the numerator in this probe, and continues.                                                                                                                                     |
+| `ARGOVF`, `RETOVF` and `RTCTX` | Out-of-range conversions report integer errors, produce zero in the recorded cases, and continue. A `%` result name does not make an otherwise floating subexpression evaluate as a word.                                                                  |
+| `SAME`, `INTCAL` and `UNTSLT`  | The `%` formal and the unsuffixed global with the same letter remain separate. Word and floating operations can compose in one body. Numeric intrinsics accept word results and use their own floating operations.                                         |
+| `TREE`, `FRM` and `BIG`        | `3/2*2` passed to a `%` parameter produces `2`. The same expression passed to an unsuffixed parameter produces `3`. A word subexpression can wrap before a later operation promotes it. A bare literal larger than 32,767 is floating.                     |
+
+The selected profile runs the forward typed definitions and word arithmetic
+covered by the compatible probes. It supports explicit `%` literals inside
+function bodies and arguments, keeps its existing whole-source checks, and
+stops at numeric execution errors. The archived entry warnings and continuation
+paths remain archive evidence. The selected PRINT formatter retains its
+existing integer output domain, while numeric expression results such as
+`3.5` remain usable in assignments. String results or parameters, zero or
+multiple arguments, and the `FNEND` block cases remain outside this slice.
+
 ## Replay
 
 Use Python 3 with `pexpect` 4.9.0, the pinned PDP-11 SIMH build, and the raw
