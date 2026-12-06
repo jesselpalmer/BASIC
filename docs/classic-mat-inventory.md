@@ -68,9 +68,10 @@ references are at 1220, 2060 and 3350.
   one- and two-field input, last-string selection, continuation, empty response
   and cancellation, then keep multi-terminal services as a separate dependency.
 
-The manuals supply candidate contracts. Archive captures still need to tie them
-to each listing's interpreter and verify partial effects and diagnostics. The
-arithmetic scope here is initialization, transpose and scalar multiplication.
+The [archived RSTS V04B-17 probes](rsts-v4b-matrix.md) verify initialization,
+zero-index preservation, vector bounds, same-array scaling, and non-square
+transpose and output on an installation with MAT enabled. Each listing still
+needs a link to its interpreter and evidence for partial effects and diagnostics.
 
 [issue]: https://github.com/jesselpalmer/BASIC/issues/127
 [battle]: https://github.com/maurymarkowitz/101-BASIC-Computer-Games/blob/45f75052be3f436f2e575f58d4aa611484268227/battle.bas#L4
