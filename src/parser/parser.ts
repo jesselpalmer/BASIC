@@ -1221,7 +1221,15 @@ class Parser {
     const token = this.peek();
     if (token.type === 'RAW_NUMBER') {
       this.take();
-      const result = prepareBasicPlusMa2Literal(token, this.allowWordLiterals);
+      // V4A omits fractional scaling when ELSE directly follows on the same row.
+      const omitFractionalScale =
+        this.candidate &&
+        this.branchDepth > 0 &&
+        this.atElse() &&
+        token.end.line === this.peek().start.line &&
+        token.raw.includes('.') &&
+        !token.raw.includes('E');
+      const result = prepareBasicPlusMa2Literal(token, this.allowWordLiterals, omitFractionalScale);
       if (result.kind === 'unsupported')
         this.fail(
           'UNSUPPORTED_NUMERIC_LITERAL',

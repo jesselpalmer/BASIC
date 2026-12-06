@@ -44,16 +44,42 @@ test.each(reference.probes.filter(({entryResponses}) => entryResponses.length > 
   },
 );
 
-test('a typed inline comparison can select a fractional PRINT expression', () => {
-  const source = [
-    '10 IF FNA%(1)=3/2 THEN PRINT SQR(2);.0123451 ELSE PRINT "WRONG"',
-    '20 END',
-    '30 DEF FNA%(I%)=I%',
-  ].join('\n');
-  const output: string[] = [];
-  const basic = new Basic({write: (text) => output.push(text)}, {dialect});
-  expect(basic.run(source).status).toBe('halted');
-  expect(output.join('')).toBe(' 1.41421  .123451E-1 \n');
+test('bare and parenthesized decimals before ELSE retain distinct stored values', () => {
+  const {listing} = reference.probes.find(({name}) => name === 'ELNUM')!;
+  const basic = new Basic({}, {dialect});
+  const program = structuredClone(parseProgram(listing, {dialect}));
+  expect(basic.run(program).status).toBe('halted');
+  expect(basic.variables.find(({name}) => name === 'A')?.value).toBe(123451);
+  const fractional = basic.variables.find(({name}) => name === 'B')?.value;
+  expect(fractional).toBeCloseTo(0.0123451, 8);
+
+  const direct = program.lines[0].statement;
+  const grouped = program.lines[1].statement;
+  if (
+    direct.type !== 'InlineIfStatement' ||
+    direct.consequent.type !== 'LetStatement' ||
+    direct.consequent.expression.type !== 'Ma2NumberLiteral' ||
+    grouped.type !== 'InlineIfStatement' ||
+    grouped.consequent.type !== 'LetStatement' ||
+    grouped.consequent.expression.type !== 'GroupExpression' ||
+    grouped.consequent.expression.expression.type !== 'Ma2NumberLiteral'
+  )
+    throw Error('Expected two literal assignments');
+  const literal = direct.consequent.expression;
+  const raw = '.0123451';
+  const offset = listing.indexOf(raw);
+  expect(literal).toMatchObject({
+    raw,
+    location: {
+      label: 10,
+      start: {line: 1, column: offset + 1, offset},
+      end: {line: 1, column: offset + raw.length + 1, offset: offset + raw.length},
+    },
+  });
+  Reflect.set(literal, 'words', grouped.consequent.expression.expression.words);
+  expect(() => new Basic({}, {dialect}).run(program)).toThrow(
+    'Supplied candidate tree disagrees with its source',
+  );
 });
 
 test('an open string in a continued ELSE keeps its physical span and raw spelling', () => {

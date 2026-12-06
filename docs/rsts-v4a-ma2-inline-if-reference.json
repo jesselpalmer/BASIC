@@ -299,6 +299,55 @@
       "entryResponses": [],
       "listing": "10 IF 1=1 THEN PRINT \"HEAD\" \"OPEN\n\r;\r\n20 PRINT \"TAIL\"\r\n30 END\r\n",
       "runs": ["HEADOPENTAIL\r\n", "HEADOPENTAIL\r\n"]
+    },
+    {
+      "name": "ELNUM",
+      "keys": [
+        "10 IF 1=1 THEN LET A=.0123451 ELSE LET A=9\r",
+        "20 IF 1=1 THEN LET B=(.0123451) ELSE LET B=9\r",
+        "30 PRINT A;B\r",
+        "40 IF 1=1 THEN PRINT -.125 ELSE PRINT \"BAD\"\r",
+        "50 IF 1=1 THEN PRINT 0.123456789 ELSE PRINT \"BAD\"\r",
+        "60 IF 1=1 THEN PRINT .0123451E0 ELSE PRINT \"BAD\"\r",
+        "70 IF 1=1 THEN PRINT 1.2E-3 ELSE PRINT \"BAD\"\r",
+        "80 IF 1=1 THEN PRINT .125\n",
+        "ELSE PRINT \"BAD\"\r",
+        "90 IF 1=1 THEN PRINT .0123451+0 ELSE PRINT \"BAD\"\r",
+        "100 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 THEN LET A=.0123451 ELSE LET A=9\r\n20 IF 1=1 THEN LET B=(.0123451) ELSE LET B=9\r\n30 PRINT A;B\r\n40 IF 1=1 THEN PRINT -.125 ELSE PRINT \"BAD\"\r\n50 IF 1=1 THEN PRINT 0.123456789 ELSE PRINT \"BAD\"\r\n60 IF 1=1 THEN PRINT .0123451E0 ELSE PRINT \"BAD\"\r\n70 IF 1=1 THEN PRINT 1.2E-3 ELSE PRINT \"BAD\"\r\n80 IF 1=1 THEN PRINT .125\n\rELSE PRINT \"BAD\"\r\n90 IF 1=1 THEN PRINT .0123451+0 ELSE PRINT \"BAD\"\r\n100 END\r\n",
+      "runs": [
+        " 123451  .123451E-1 \r\n-125 \r\n .123457E 7 \r\n .123451E-1 \r\n .0012 \r\n .125 \r\n .123451E-1 \r\n",
+        " 123451  .123451E-1 \r\n-125 \r\n .123457E 7 \r\n .123451E-1 \r\n .0012 \r\n .125 \r\n .123451E-1 \r\n"
+      ]
+    },
+    {
+      "name": "ELTYP",
+      "keys": [
+        "10 IF FNA%(1)=3/2 THEN PRINT SQR(2);(.0123451) ELSE PRINT \"WRONG\"\r",
+        "20 IF FNA%(1)=3/2 THEN PRINT SQR(2);.0123451 ELSE PRINT \"WRONG\"\r",
+        "30 END\r",
+        "40 DEF FNA%(I%)=I%\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF FNA%(1)=3/2 THEN PRINT SQR(2);(.0123451) ELSE PRINT \"WRONG\"\r\n20 IF FNA%(1)=3/2 THEN PRINT SQR(2);.0123451 ELSE PRINT \"WRONG\"\r\n30 END\r\n40 DEF FNA%(I%)=I%\r\n",
+      "runs": [
+        " 1.41421  .123451E-1 \r\n 1.41421  123451 \r\n",
+        " 1.41421  .123451E-1 \r\n 1.41421  123451 \r\n"
+      ]
+    },
+    {
+      "name": "ELTGS",
+      "keys": [
+        "10 IF 1=1 THEN PRINT .125ELSE PRINT \"BAD\"\r",
+        "20 IF 1=1 THEN IF 1=0 THEN PRINT \"BAD\" ELSE PRINT .125 ELSE PRINT \"BAD\"\r",
+        "30 IF 1=1 THEN PRINT 0+.125 ELSE PRINT \"BAD\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 THEN PRINT .125ELSE PRINT \"BAD\"\r\n20 IF 1=1 THEN IF 1=0 THEN PRINT \"BAD\" ELSE PRINT .125 ELSE PRINT \"BAD\"\r\n30 IF 1=1 THEN PRINT 0+.125 ELSE PRINT \"BAD\"\r\n40 END\r\n",
+      "runs": [" 125 \r\n 125 \r\n 125 \r\n", " 125 \r\n 125 \r\n 125 \r\n"]
     }
   ]
 }

@@ -56,7 +56,10 @@ function value(words: Words): BasicPlusMa2DecimalResult {
   return Object.freeze({kind: 'value', words: Object.freeze([words[0], words[1]] as const)});
 }
 
-export function basicPlusMa2DecimalLiteral(raw: string): BasicPlusMa2DecimalResult {
+export function basicPlusMa2DecimalLiteral(
+  raw: string,
+  omitFractionalScale = false,
+): BasicPlusMa2DecimalResult {
   if (typeof raw !== 'string') throw new TypeError('Expected a decimal literal spelling');
   if (raw.length > 255) return unsupported('input-limit');
   if (!isBasicPlusMa2DecimalSpelling(raw))
@@ -92,7 +95,7 @@ export function basicPlusMa2DecimalLiteral(raw: string): BasicPlusMa2DecimalResu
   // ATOF validates this word and its addition before the all-zero shortcut.
   const explicit = exponent === undefined ? 0 : Number(exponent);
   if (explicit < -32768 || explicit > 32767) return unsupported('conversion-status');
-  scale += explicit;
+  scale = explicit + (omitFractionalScale ? 0 : scale);
   if (scale < -32768 || scale > 32767) return unsupported('conversion-status');
   if (!started) return value(words);
   if (Math.abs(scale) > 38) return unsupported('conversion-status');

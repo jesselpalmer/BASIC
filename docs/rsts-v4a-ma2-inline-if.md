@@ -1,6 +1,6 @@
 # Inline conditionals on RSTS V4A-12 MA2
 
-Twenty-five authored BASIC-PLUS programs exercised inline `IF`, logical line
+Twenty-eight authored BASIC-PLUS programs exercised inline `IF`, logical line
 scope, `ELSE`, and the backslash spelling on `RSTS V4A-12 V4A12MA2`. The
 reference preserves the exact terminal keys, entry responses, LIST bodies, and
 two RUN bodies per program. Both RUNs agreed within every probe.
@@ -29,6 +29,17 @@ two RUN bodies per program. Both RUNs agreed within every probe.
 | `IFELLF`           | ELSE itself can begin a row continued with LINE FEED. The false branch prints its colon successor. The true branch advances to the next numbered line.                                                                   |
 | `IFELCO`           | An ordinary statement separated by a colon before ELSE produces `END OF STATEMENT NOT SEEN` at entry on both variants. LIST prefixes both lines with `?`. RUN stops at the first rejected line with `ILLEGAL STATEMENT`. |
 
+## Decimal literals before ELSE
+
+`ELNUM` stores `123451` from `.0123451` immediately before `ELSE` on the same
+physical row. `(.0123451)` keeps its fractional value. The decimal accumulator
+still keeps its usual seven significant digits when scanning the fractional part.
+An explicit exponent, a following operator, or a row continuation before `ELSE`
+preserves the ordinary scaling. `ELTYP` confirms the same rule with a typed
+comparison and `SQR(2)` in the output. `ELTGS` covers compact `ELSE`, an inner
+branch before an outer `ELSE`, and a decimal as the last operand in a sum. LIST
+preserves the original literal spelling in every case.
+
 ## Omitted closing quotes
 
 `OPTHEN` and `OPELSE` omit a closing quote in a `PRINT` branch. `OPLET` and
@@ -56,7 +67,7 @@ revision open. [AWARI description][awari-description] ·
 
 ## Selected profile
 
-The selected `basic-plus-v4a12-ma2` profile accepts the 22 archive-accepted
+The selected `basic-plus-v4a12-ma2` profile accepts the 25 archive-accepted
 listings above, including explicit LF CR continued rows. Inline branches can
 contain a literal target, assignment, ordinary `PRINT`, another `IF`, `GOTO`,
 `GOSUB` or `RETURN`. The condition and its chosen statement each count as one
@@ -64,9 +75,9 @@ Step and one instruction. A literal target transfers within the condition's
 instruction. The profile preflights both arms before running any statement.
 
 A colon before `ELSE` or a backslash between statements reports
-`UNSUPPORTED_LEXICAL_FORM` before execution. The selected profile retains its
-existing expression and PRINT rules in each branch, including the supported
-physical row endings for open strings. [Language reference](language-v1.md#if-and-goto) ·
+`UNSUPPORTED_LEXICAL_FORM` before execution. The profile applies the archived
+decimal scaling rule before `ELSE` and supports the physical row endings for
+open strings described above. [Language reference](language-v1.md#if-and-goto) ·
 [Native inline conditionals](inline-conditionals.md) ·
 [Archive continuation evidence](rsts-v4a-ma2-continuation.md)
 

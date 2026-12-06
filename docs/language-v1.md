@@ -510,7 +510,11 @@ The selected BASIC-PLUS profile uses the same numbered-line branch scope and
 treats explicit LF CR continuation rows as parts of their numbered line. Its
 inline branches accept literal targets, assignments, ordinary `PRINT`, nested
 `IF`, `GOTO`, `GOSUB` and `RETURN`. Both branches are checked before execution.
-Statement modifiers require a top-level statement. [Selected profile and archive evidence](rsts-v4a-ma2-inline-if.md#selected-profile)
+Statement modifiers require a top-level statement. An unparenthesized decimal
+literal without an explicit exponent loses its fractional scaling immediately
+before `ELSE` on the same physical row. For example, `PRINT .125 ELSE` in a
+branch prints `125`, and `PRINT (.125) ELSE` prints `.125`.
+[Selected profile and archive evidence](rsts-v4a-ma2-inline-if.md#selected-profile)
 
 `GOTO` and the spaced spelling `GO TO` always jump. Complete-program validation checks every literal target,
 including those in unreachable lines, before executing any statements.
