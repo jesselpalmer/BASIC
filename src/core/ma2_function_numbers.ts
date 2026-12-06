@@ -1,75 +1,44 @@
 import {BASIC_PLUS_WORD_MAXIMUM} from './basic_plus_words.ts';
-import type {Expression} from './types.ts';
+import type {Expression, NodeOf} from './types.ts';
 
-type Kind = 'float' | 'whole' | 'word';
-export type Ma2FunctionNumberKinds = WeakMap<Expression, Kind>;
+export type Ma2WordLiterals = WeakSet<NodeOf<'Ma2NumberLiteral'>>;
 
-/** Mark whole expressions that can evaluate in either numeric mode. */
-export function classifyMa2FunctionNumbers(
-  expression: Expression,
-  kinds: Ma2FunctionNumberKinds,
+/** A % token changes how subsequent whole literals in the expression are read. */
+export function markMa2WordLiterals(
+  expressions: readonly Expression[],
+  literals: Ma2WordLiterals,
 ): void {
-  const pending = [{node: expression, ready: false}];
+  const pending = expressions.toReversed();
+  let wordMode = false;
   while (pending.length) {
-    const {node, ready} = pending.pop()!;
-    if (kinds.has(node)) continue;
+    const node = pending.pop()!;
     switch (node.type) {
-      case 'GroupExpression':
-      case 'UnaryExpression': {
-        const child = node.type === 'GroupExpression' ? node.expression : node.argument;
-        if (ready) kinds.set(node, kinds.get(child)!);
-        else pending.push({node, ready: true}, {node: child, ready: false});
-        break;
-      }
       case 'BinaryExpression':
-        if (ready) {
-          const left = kinds.get(node.left)!;
-          const right = kinds.get(node.right)!;
-          kinds.set(
-            node,
-            left === 'float' || right === 'float'
-              ? 'float'
-              : left === 'word' || right === 'word'
-                ? 'word'
-                : 'whole',
-          );
-        } else {
-          pending.push(
-            {node, ready: true},
-            {node: node.right, ready: false},
-            {node: node.left, ready: false},
-          );
-        }
+        pending.push(node.right, node.left);
         break;
-      case 'Ma2NumberLiteral':
-        kinds.set(
-          node,
-          node.raw.endsWith('%')
-            ? 'word'
-            : /^\d+$/.test(node.raw) && Number(node.raw) <= BASIC_PLUS_WORD_MAXIMUM
-              ? 'whole'
-              : 'float',
-        );
+      case 'GroupExpression':
+        pending.push(node.expression);
         break;
-      case 'Variable':
-        kinds.set(node, node.name.endsWith('%') ? 'word' : 'float');
+      case 'UnaryExpression':
+        pending.push(node.argument);
         break;
       case 'CallExpression':
+        wordMode ||= node.name.endsWith('%');
+        pending.push(...node.arguments.toReversed());
+        break;
       case 'ArrayReference':
-        if (ready)
-          kinds.set(
-            node,
-            node.type === 'CallExpression' && node.name.endsWith('%') ? 'word' : 'float',
-          );
-        else {
-          const operands = node.type === 'CallExpression' ? node.arguments : node.indices;
-          pending.push({node, ready: true});
-          for (const child of operands) pending.push({node: child, ready: false});
-        }
+        pending.push(...node.indices.toReversed());
+        break;
+      case 'Variable':
+        wordMode ||= node.name.endsWith('%');
+        break;
+      case 'Ma2NumberLiteral':
+        if (node.raw.endsWith('%')) wordMode = true;
+        else if (wordMode && /^\d+$/.test(node.raw) && Number(node.raw) <= BASIC_PLUS_WORD_MAXIMUM)
+          literals.add(node);
         break;
       case 'StringLiteral':
       case 'NumberLiteral':
-        kinds.set(node, 'float');
         break;
     }
   }

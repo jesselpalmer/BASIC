@@ -137,6 +137,8 @@ test.each([
   'SAME',
   'UNTSLT',
   'COMP',
+  'CMPCTX',
+  'ARRCTX',
 ])('selected numeric expression functions reproduce archived V4A %s', (name) => {
   const probe = typedProbe(name);
   const output: string[] = [];
@@ -168,7 +170,7 @@ test('numeric result suffixes bind separate names and promote arguments as archi
   ]);
 });
 
-test('word results select word arithmetic beside whole expressions and promote beside floats', () => {
+test('numeric expressions follow word mode through groups and floating operations', () => {
   const basic = new Basic({}, options);
   const source = [
     '10 A=3/2:B=FNA%(3)/2:C=FNA%(3)/2.0:D=FNA%(3)/2E0',
@@ -186,13 +188,37 @@ test('word results select word arithmetic beside whole expressions and promote b
   ].join('\n');
   const expected = [
     1.5, 1, 1.5, 1.5, -32768, -32768, -32768, 32766, -32767, 32769, 32768, 32768, 32768, 32768,
-    32768, 32768, 0.5, 2, -32768, 65535, 4, -32767, 2, 3, 3, -32767.5,
+    32768, 32768, 0.5, 2, -32768, 65535, 4, -32767, 2, 3, 2, -32767.5,
   ];
   expect(basic.run(source).status).toBe('halted');
   expect(basic.variables).toEqual(
     expected.map((value, index) => ({name: String.fromCharCode(65 + index), value})),
   );
 });
+
+test.each(['ORDER', 'ARGCTX', 'MODEFX', 'DEFCTX'])(
+  'numeric values in the selected interpreter match archived V4A %s',
+  (name) => {
+    const {listing, runs} = typedProbe(name);
+    let assignments = 0;
+    const source = listing.replace(
+      /^(\d+) PRINT ([^\r]+)$/gm,
+      (_, label: string, items: string) =>
+        `${label} ${items
+          .split(';')
+          .map((item) => `${String.fromCharCode(65 + assignments++)}=${item}`)
+          .join(':')}`,
+    );
+    // The selected PRINT formatter covers integers. Read the values back from
+    // assignments to compare the fractional MA2 results with the archived RUN.
+    const expected = runs[0].trim().split(/\s+/).map(Number);
+    const basic = new Basic({}, options);
+    expect(basic.run(source).status).toBe('halted');
+    expect(basic.variables).toEqual(
+      expected.map((value, index) => ({name: String.fromCharCode(65 + index), value})),
+    );
+  },
+);
 
 test('word results address normal numeric array elements', () => {
   const basic = new Basic({}, options);

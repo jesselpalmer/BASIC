@@ -239,16 +239,23 @@ words. Each instruction can evaluate up to 4,096 function-body expression
 nodes across its calls. Exceeding that limit reports `FUNCTION_LIMIT` at the
 call site.
 
-For example, `DEF FNA%(I%)=I%+2%` increments a signed word. The body and user
-function arguments accept explicit integer literals such as `2%`. An
-expression that combines a word with a whole literal in 0 through 32,767
-uses word arithmetic, including inside a whole-literal subexpression. An
-argument made entirely of whole literals also uses word arithmetic for a `%`
-parameter. A decimal point, exponent, or floating operand selects MA2 floating arithmetic
-for that operation. Word addition, subtraction and multiplication wrap at
-16 bits. Word division truncates toward zero and division by zero stops with
-`MA2_NUMERIC_EVENT` (61). The minimum word wraps to itself when negated or
-divided by -1.
+For example, `DEF FNA%(I%)=I%+2%` increments a signed word. The interpreter
+starts each numeric expression, including a DEF body, in floating literal mode.
+Reading a `%` formal, an explicit word literal such as `2%`, or a `%` function
+name switches subsequent bare integers from 0 through 32,767 to word literals.
+The switch takes effect before reading a typed call's argument and persists
+through groups and calls within that expression. A comparison shares the mode
+across both sides, and an array reference shares it across its subscripts.
+The declaration of a `%` formal controls
+conversion at binding. Its declaration does not switch literal mode in the
+caller or definition body.
+
+An operation on two words uses signed 16-bit arithmetic. Addition,
+subtraction and multiplication wrap, division truncates toward zero, and
+division by zero stops with `MA2_NUMERIC_EVENT` (61). The minimum word
+wraps to itself when negated or divided by -1. If either operand is floating,
+the operation uses MA2 floating arithmetic. Decimal and exponent literals
+are always floating.
 
 Preparation binds definitions across the complete source, including lines that
 execution jumps over. It rejects duplicate definitions, undefined calls, wrong
