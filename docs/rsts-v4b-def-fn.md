@@ -33,9 +33,10 @@ The forward probe shows that the archived one-line function is available before
 its definition line is reached in execution. The multiline probe covers one
 straight-line numeric body and two successful calls. Zero and multiple
 parameters, typed functions, nested or recursive calls, malformed definitions,
-argument errors, and unwinding remain separate evidence questions. Applying
-these results to the selected V4A-12 MA2 build requires revision-matched probes.
-EduSystem 30 has its own capture. [V4A-12 build record](rsts-v4a-build.md) ·
+argument errors, and unwinding remain separate V04B-17 evidence questions.
+All five untyped probes also match the selected V4A-12 MA2 build, where additional
+probes exercise typed calls and multiline bodies. EduSystem 30 has its own
+capture. [V4A-12 function probes](rsts-v4a-ma2-def-fn.md) ·
 [EduSystem 30 function probes](3dplot-edusystem30.md)
 
 ## Reproduce the capture

@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "probes": [
+    {
+      "name": "INTEXP",
+      "keys": ["10 PRINT FNA%(3%),FNA%(-3%)\r", "20 END\r", "30 DEF FNA%(I%)=I%+2%\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT FNA%(3%),FNA%(-3%)\r\n20 END\r\n30 DEF FNA%(I%)=I%+2%\r\n",
+      "runs": [" 5            -1 \r\n", " 5            -1 \r\n"]
+    },
+    {
+      "name": "BODYLF",
+      "keys": [
+        "10 A$=\"CALLER\":J%=5%\r",
+        "20 PRINT FNG%(\"A\"),A$,J%\r",
+        "30 PRINT FNG%(\"B\"),A$,J%\r",
+        "40 END\r",
+        "50 DEF FNG%(A$)\n",
+        ":J%=J%+1%\n",
+        ":A$=\"LOCAL\" IF A$=\"A\"\n",
+        ":FNG%=1%:FNG%=9% IF A$=\"LOCAL\"\n",
+        ":FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A$=\"CALLER\":J%=5%\r\n20 PRINT FNG%(\"A\"),A$,J%\r\n30 PRINT FNG%(\"B\"),A$,J%\r\n40 END\r\n50 DEF FNG%(A$)\n\r:J%=J%+1%\n\r:A$=\"LOCAL\" IF A$=\"A\"\n\r:FNG%=1%:FNG%=9% IF A$=\"LOCAL\"\n\r:FNEND\r\n",
+      "runs": [
+        " 9            CALLER         6 \r\n 1            CALLER         7 \r\n",
+        " 9            CALLER         6 \r\n 1            CALLER         7 \r\n"
+      ]
+    },
+    {
+      "name": "FALLTH",
+      "keys": [
+        "10 I%=30%:J%=2%\r",
+        "20 DEF FNB%(I%)\r",
+        "30 I%=I%+5%:J%=J%+1%:FNB%=I%+J%\r",
+        "40 FNEND\r",
+        "50 PRINT I%,J%\r",
+        "60 PRINT FNB%(2%),I%,J%\r",
+        "70 PRINT FNB%(4%),I%,J%\r",
+        "80 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I%=30%:J%=2%\r\n20 DEF FNB%(I%)\r\n30 I%=I%+5%:J%=J%+1%:FNB%=I%+J%\r\n40 FNEND\r\n50 PRINT I%,J%\r\n60 PRINT FNB%(2%),I%,J%\r\n70 PRINT FNB%(4%),I%,J%\r\n80 END\r\n",
+      "runs": [
+        " 30            2 \r\n 10            30            3 \r\n 13            30            4 \r\n",
+        " 30            2 \r\n 10            30            3 \r\n 13            30            4 \r\n"
+      ]
+    },
+    {
+      "name": "COLON",
+      "keys": [
+        "10 PRINT FNC%(\"A\"),FNC%(\"B\")\r",
+        "20 END\r",
+        "30 DEF FNC%(K$):FNC%=8%:FNC%=3% IF K$=\"B\":FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNC%(\"A\"),FNC%(\"B\")\r\n20 END\r\n30 DEF FNC%(K$):FNC%=8%:FNC%=3% IF K$=\"B\":FNEND\r\n",
+      "runs": [" 8             3 \r\n", " 8             3 \r\n"]
+    },
+    {
+      "name": "MIXARG",
+      "keys": [
+        "10 PRINT FND%(\"YES\",4%),FND%(\"NO\",4%)\r",
+        "20 END\r",
+        "30 DEF FND%(S$,I%)\r",
+        "40 FND%=I%:FND%=I%+3% IF S$=\"YES\"\r",
+        "50 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FND%(\"YES\",4%),FND%(\"NO\",4%)\r\n20 END\r\n30 DEF FND%(S$,I%)\r\n40 FND%=I%:FND%=I%+3% IF S$=\"YES\"\r\n50 FNEND\r\n",
+      "runs": [" 7             4 \r\n", " 7             4 \r\n"]
+    },
+    {
+      "name": "CASTEX",
+      "keys": ["10 PRINT FNA%(2%),FNA%(-2%)\r", "20 END\r", "30 DEF FNA%(I%)=I%+.75\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT FNA%(2%),FNA%(-2%)\r\n20 END\r\n30 DEF FNA%(I%)=I%+.75\r\n",
+      "runs": [" 2            -1 \r\n", " 2            -1 \r\n"]
+    },
+    {
+      "name": "CASTBL",
+      "keys": [
+        "10 PRINT FNE%(2%),FNE%(-2%)\r",
+        "20 END\r",
+        "30 DEF FNE%(I%)\r",
+        "40 FNE%=I%+.75\r",
+        "50 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNE%(2%),FNE%(-2%)\r\n20 END\r\n30 DEF FNE%(I%)\r\n40 FNE%=I%+.75\r\n50 FNEND\r\n",
+      "runs": [" 2            -1 \r\n", " 2            -1 \r\n"]
+    },
+    {
+      "name": "REASSN",
+      "keys": [
+        "10 PRINT FNE%(2%)\r",
+        "20 END\r",
+        "30 DEF FNE%(I%)\r",
+        "40 FNE%=I%+3%:PRINT \"BODY\"\r",
+        "50 FNE%=I%+7%\r",
+        "60 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNE%(2%)\r\n20 END\r\n30 DEF FNE%(I%)\r\n40 FNE%=I%+3%:PRINT \"BODY\"\r\n50 FNE%=I%+7%\r\n60 FNEND\r\n",
+      "runs": ["BODY\r\n 9 \r\n", "BODY\r\n 9 \r\n"]
+    },
+    {
+      "name": "RESULT",
+      "keys": [
+        "10 PRINT FNE%(2%),FNE%(1%),FNE%(3%)\r",
+        "20 END\r",
+        "30 DEF FNE%(I%)\r",
+        "40 FNE%=8% IF I%=1%\r",
+        "50 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNE%(2%),FNE%(1%),FNE%(3%)\r\n20 END\r\n30 DEF FNE%(I%)\r\n40 FNE%=8% IF I%=1%\r\n50 FNEND\r\n",
+      "runs": [" 0             8             8 \r\n", " 0             8             8 \r\n"]
+    },
+    {
+      "name": "NOARGS",
+      "keys": ["10 PRINT FNZ%\r", "20 END\r", "30 DEF FNZ%=5%\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT FNZ%\r\n20 END\r\n30 DEF FNZ%=5%\r\n",
+      "runs": [" 5 \r\n", " 5 \r\n"]
+    },
+    {
+      "name": "EMPTY",
+      "keys": ["10 PRINT FNZ%()\r", "20 END\r", "30 DEF FNZ%()=5%\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT FNZ%()\r\n20 END\r\n30 DEF FNZ%()=5%\r\n",
+      "runs": [" 5 \r\n", " 5 \r\n"]
+    },
+    {
+      "name": "STRRES",
+      "keys": ["10 PRINT FNE$(\"LEFT\")\r", "20 END\r", "30 DEF FNE$(V$)=V$+\"RIGHT\"\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT FNE$(\"LEFT\")\r\n20 END\r\n30 DEF FNE$(V$)=V$+\"RIGHT\"\r\n",
+      "runs": ["LEFTRIGHT\r\n", "LEFTRIGHT\r\n"]
+    },
+    {
+      "name": "TWOTYP",
+      "keys": [
+        "10 DEF FNB(X)=X+.5\r",
+        "20 DEF FNB%(I%)=I%+2%\r",
+        "30 PRINT FNB(3),FNB%(3%)\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 DEF FNB(X)=X+.5\r\n20 DEF FNB%(I%)=I%+2%\r\n30 PRINT FNB(3),FNB%(3%)\r\n40 END\r\n",
+      "runs": [" 3.5           5 \r\n", " 3.5           5 \r\n"]
+    },
+    {
+      "name": "NAMERR",
+      "keys": ["10 PRINT FNAB%(3%)\r", "20 END\r", "30 DEF FNAB%(I%)=I%\r"],
+      "entryResponses": [
+        {
+          "afterRow": 1,
+          "text": "SYNTAX ERROR at line 10 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 3,
+          "text": "ILLEGAL FUNCTION NAME at line 30 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "?10 PRINT FNAB%(3%)\r\n20 END\r\n?30 DEF FNAB%(I%)=I%\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 10 \r\n", "ILLEGAL STATEMENT at line 10 \r\n"]
+    },
+    {
+      "name": "UNDEFI",
+      "keys": ["10 PRINT \"BEFORE\"\r", "20 PRINT FNE%(2%)\r", "30 PRINT \"AFTER\"\r", "40 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"BEFORE\"\r\n20 PRINT FNE%(2%)\r\n30 PRINT \"AFTER\"\r\n40 END\r\n",
+      "runs": [
+        "BEFORE\r\nUNDEFINED FUNCTION CALLED at line 20 \r\n",
+        "BEFORE\r\nUNDEFINED FUNCTION CALLED at line 20 \r\n"
+      ]
+    },
+    {
+      "name": "LATNUM",
+      "keys": [
+        "10 PRINT \"BEFORE\"\r",
+        "20 PRINT FNA%(2.75)\r",
+        "30 PRINT \"AFTER\"\r",
+        "40 END\r",
+        "50 DEF FNA%(I%)=I%\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 5,
+          "text": "INCONSISTENT FUNCTION USAGE at line 50 \r\n"
+        }
+      ],
+      "listing": "10 PRINT \"BEFORE\"\r\n20 PRINT FNA%(2.75)\r\n30 PRINT \"AFTER\"\r\n40 END\r\n50 DEF FNA%(I%)=I%\r\n",
+      "runs": ["BEFORE\r\n 2 \r\nAFTER\r\n", "BEFORE\r\n 2 \r\nAFTER\r\n"]
+    },
+    {
+      "name": "LATFLT",
+      "keys": [
+        "10 PRINT \"BEFORE\"\r",
+        "20 PRINT FNA(2%)\r",
+        "30 PRINT \"AFTER\"\r",
+        "40 END\r",
+        "50 DEF FNA(X)=X+.5\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 5,
+          "text": "INCONSISTENT FUNCTION USAGE at line 50 \r\n"
+        }
+      ],
+      "listing": "10 PRINT \"BEFORE\"\r\n20 PRINT FNA(2%)\r\n30 PRINT \"AFTER\"\r\n40 END\r\n50 DEF FNA(X)=X+.5\r\n",
+      "runs": ["BEFORE\r\n 2.5 \r\nAFTER\r\n", "BEFORE\r\n 2.5 \r\nAFTER\r\n"]
+    },
+    {
+      "name": "NUMBEF",
+      "keys": [
+        "10 DEF FNA%(I%)=I%\r",
+        "20 PRINT \"BEFORE\"\r",
+        "30 PRINT FNA%(2.75)\r",
+        "40 PRINT \"AFTER\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 DEF FNA%(I%)=I%\r\n20 PRINT \"BEFORE\"\r\n30 PRINT FNA%(2.75)\r\n40 PRINT \"AFTER\"\r\n50 END\r\n",
+      "runs": ["BEFORE\r\n 2 \r\nAFTER\r\n", "BEFORE\r\n 2 \r\nAFTER\r\n"]
+    },
+    {
+      "name": "LATECT",
+      "keys": [
+        "10 PRINT \"BEFORE\"\r",
+        "20 PRINT FND%(\"YES\")\r",
+        "30 PRINT \"AFTER\"\r",
+        "40 END\r",
+        "50 DEF FND%(S$,I%)=I%\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 5,
+          "text": "INCONSISTENT FUNCTION USAGE at line 50 \r\n"
+        }
+      ],
+      "listing": "10 PRINT \"BEFORE\"\r\n20 PRINT FND%(\"YES\")\r\n30 PRINT \"AFTER\"\r\n40 END\r\n50 DEF FND%(S$,I%)=I%\r\n",
+      "runs": [
+        "BEFORE\r\nARGUMENTS DON'T MATCH at line 50 \r\n",
+        "BEFORE\r\nARGUMENTS DON'T MATCH at line 50 \r\n"
+      ]
+    },
+    {
+      "name": "LATETY",
+      "keys": [
+        "10 PRINT \"BEFORE\"\r",
+        "20 PRINT FND%(4%,\"YES\")\r",
+        "30 PRINT \"AFTER\"\r",
+        "40 END\r",
+        "50 DEF FND%(S$,I%)=I%\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 5,
+          "text": "INCONSISTENT FUNCTION USAGE at line 50 \r\n"
+        }
+      ],
+      "listing": "10 PRINT \"BEFORE\"\r\n20 PRINT FND%(4%,\"YES\")\r\n30 PRINT \"AFTER\"\r\n40 END\r\n50 DEF FND%(S$,I%)=I%\r\n",
+      "runs": [
+        "BEFORE\r\nARGUMENTS DON'T MATCH at line 50 \r\n",
+        "BEFORE\r\nARGUMENTS DON'T MATCH at line 50 \r\n"
+      ]
+    },
+    {
+      "name": "EARLCT",
+      "keys": [
+        "10 DEF FND%(S$,I%)=I%\r",
+        "20 PRINT \"BEFORE\"\r",
+        "30 PRINT FND%(\"YES\")\r",
+        "40 PRINT \"AFTER\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 3,
+          "text": "ARGUMENTS DON'T MATCH at line 30 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 DEF FND%(S$,I%)=I%\r\n20 PRINT \"BEFORE\"\r\n?30 PRINT FND%(\"YES\")\r\n40 PRINT \"AFTER\"\r\n50 END\r\n",
+      "runs": [
+        "BEFORE\r\nILLEGAL STATEMENT at line 30 \r\n",
+        "BEFORE\r\nILLEGAL STATEMENT at line 30 \r\n"
+      ]
+    }
+  ]
+}
