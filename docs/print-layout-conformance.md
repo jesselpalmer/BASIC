@@ -96,3 +96,6 @@ The selected candidate also executes [bounded integer PRINT USING images](select
 through this layout. Arbitrary terminal widths, floating output, other terminal
 controls, other historical PRINT USING forms and complete corpus outcomes
 remain open under the #109 release gate.
+
+[Archived V4A floating-point PRINT probes](rsts-v4a-ma2-float-print.md)
+record numeric formatting evidence for that remaining output work.
