@@ -252,10 +252,19 @@ class Scanner {
   acceptHistoricalWord(word: string) {
     if (!this.historicalWordAllowed(word))
       this.fail('UNSUPPORTED_LEXICAL_FORM', 'Unsupported or misplaced historical word');
+    if (word === 'DATA' && this.policy.rejectInlineData) {
+      const previous = this.tokens.at(-1);
+      // The physical-row DATA scanner would consume an ELSE branch delimiter.
+      if (previous?.type === 'KEYWORD' && (previous.value === 'THEN' || previous.value === 'ELSE'))
+        this.fail('UNSUPPORTED_BRANCH', 'Unsupported selected MA2 inline branch body');
+    }
     if (word === 'THEN' || word === 'ELSE') {
       if (word === 'ELSE') this.openConditionals--;
       this.statementStart = true;
       this.statementWord = null;
+      // Start the branch after the delimiter token, which has yet to be emitted.
+      this.statementTokenStart = this.tokens.length + 1;
+      this.printParentheses = 0;
     } else if (this.statementStart || word === 'GOTO' || word === 'GOSUB' || word === 'FOR') {
       this.statementStart = false;
       this.statementWord = word;
@@ -330,7 +339,7 @@ class Scanner {
       return false;
 
     // Only the selected V4A-12 PRINT items and string assignment RHS use
-    // physical line endings here. Real colons reset the statement prefix.
+    // physical line endings here. Colons and inline branches reset the statement prefix.
     const first = this.tokens[this.statementTokenStart];
     const previous = this.tokens.at(-1);
     if (this.statementWord === 'PRINT' && first?.type === 'KEYWORD' && first.value === 'PRINT') {

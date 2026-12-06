@@ -18,6 +18,7 @@ const candidateStatements = new Set<SimpleStatement['type']>([
   'SleepStatement',
   'RandomizeStatement',
   'IfStatement',
+  'InlineIfStatement',
   'GotoStatement',
   'GosubStatement',
   'OnStatement',

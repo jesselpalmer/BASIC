@@ -119,6 +119,7 @@ function prepareSelectedMa2Program(
     'RestoreStatement',
     'LetStatement',
     'IfStatement',
+    'InlineIfStatement',
     'GotoStatement',
     'GosubStatement',
     'OnStatement',
@@ -181,7 +182,7 @@ function prepareSelectedMa2Program(
       data.validateRead(statement);
     } else if (statement.type === 'ChangeStatement') {
       strings.validateOperand(statement.source);
-    } else if (statement.type === 'IfStatement') {
+    } else if (statement.type === 'IfStatement' || statement.type === 'InlineIfStatement') {
       validateComparison(statement.condition);
     } else if (statement.type === 'OnStatement') {
       state.validateNode(statement.selector);
@@ -388,6 +389,9 @@ function prepareSelectedMa2Program(
         else currentFlow.skipLine(statement.location);
         break;
       }
+      case 'InlineIfStatement':
+        currentFlow.chooseBranch(matchesCondition(statement.condition), statement.location);
+        break;
       case 'GotoStatement':
         currentFlow.jump(statement.target.value, statement.target.location);
         break;

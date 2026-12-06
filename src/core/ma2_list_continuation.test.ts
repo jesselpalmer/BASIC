@@ -160,7 +160,8 @@ test('blank continued rows preserve physical positions and ordinary mixed blank 
 test.each([
   '10 PRINT (A$ "OPEN\n\r)\r\n20 END',
   '10 PRINT USING "#",1 "OPEN\n\r;\r\n20 END',
-  '10 IF 1=1 THEN PRINT "HEAD" "OPEN\n\r;\r\n20 END',
+  '10 IF 1=1 THEN PRINT MID("OPEN\n\r,1,2)\r\n20 END',
+  '10 IF 1=0 THEN PRINT "WRONG" ELSE PRINT USING "#",1 "OPEN\n\r;\r\n20 END',
   '10 PRINT "HEAD" IF A$="OPEN\n\r: END\r\n20 END',
 ])('limits open adjacent PRINT items to supported statement positions in %j', (source) => {
   expect(() => parseProgram(source, {dialect})).toThrow('Unterminated string');
