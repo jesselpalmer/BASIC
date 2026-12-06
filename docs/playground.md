@@ -23,7 +23,7 @@ then `bun run serve:playground` and open `http://127.0.0.1:3000`. The generated
 `dist/playground` contains only static files and can be served by another static
 server. These commands do not deploy the public site.
 
-The [hosted playground](https://basic-playground-rho.vercel.app/) runs the
+The [hosted playground](https://basiclang.dev/) runs the
 merged static build. The root
 `vercel.json` builds the same static `dist/playground` artifact without a runtime
 server. The editor starts in **native**. Choose **1CHECK · BASIC-PLUS selected
@@ -42,8 +42,8 @@ recording disabled, masks visitor IP addresses, and opts out of analytics cookie
 the page also sets Statcounter's
 [`sc_client_storage = 'disabled'`](https://statcounter.com/about/cookies/) option.
 No analytics events include editor source, program input, or output. The tracker
-loads asynchronously only on `basic-playground-rho.vercel.app`, so local builds,
-preview deployments, and other hosts do not send analytics. If the production
+loads asynchronously only on `basiclang.dev` and `basic-playground-rho.vercel.app`,
+so local builds, preview deployments, and other hosts do not send analytics. If the production
 domain changes, update the hostname guard in `playground/index.html` along with
 the Statcounter project's website URL.
 
