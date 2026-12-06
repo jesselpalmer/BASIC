@@ -21,6 +21,42 @@ import {
 
 const quote = (path: string): string => `"${path.replaceAll('"', '""')}"`;
 
+function assertNoTemporaries(directory: string): void {
+  assert.deepEqual(
+    readdirSync(directory).filter((name) => /^\.basic-.*\.tmp$/.test(name)),
+    [],
+  );
+}
+
+export const classicCliChecks = [
+  ['23 Matches', checkMatchesCli],
+  ['BASEBALL', checkBaseballCli],
+  ['WAR2', checkWar2Cli],
+  ['ZOOP', checkZoopCli],
+  ['EDUSYSTEM-30 23 Matches', checkEduSystem30Cli],
+  ['LETTER', checkLetterCli],
+  ['TRAP', checkTrapCli],
+  ['completed EDUSYSTEM-30 examples', checkCompletedEduSystem30Cli],
+  ['MATHD', checkMathdCli],
+  ['STARS', checkStarsCli],
+  ['HURKLE', checkHurkleCli],
+  ['CHANGE', checkChangeCli],
+  ['EDUSYSTEM-30 examples waiting for input', checkWaitingEduSystem30Cli],
+] as const;
+
+export async function checkClassicCliSession(
+  executable: string,
+  check: (executable: string, directory: string) => void | Promise<void>,
+): Promise<void> {
+  const directory = mkdtempSync(join(tmpdir(), 'basic-classic-cli-'));
+  try {
+    await check(executable, directory);
+    assertNoTemporaries(directory);
+  } finally {
+    rmSync(directory, {recursive: true, force: true});
+  }
+}
+
 /** The same real-session assertions run against checkout and installed executables. */
 export async function checkPersistenceSessions(executable: string): Promise<void> {
   const directory = mkdtempSync(join(tmpdir(), 'basic-persistence-'));
@@ -36,25 +72,7 @@ export async function checkPersistenceSessions(executable: string): Promise<void
       input: [...entries, ''].join('\n'),
       expectedStatus,
     });
-  const noTemporaries = () =>
-    assert.deepEqual(
-      readdirSync(directory).filter((name) => /^\.basic-.*\.tmp$/.test(name)),
-      [],
-    );
   try {
-    checkMatchesCli(executable, directory);
-    await checkBaseballCli(executable, directory);
-    checkWar2Cli(executable, directory);
-    await checkZoopCli(executable, directory);
-    await checkEduSystem30Cli(executable, directory);
-    checkLetterCli(executable, directory);
-    await checkTrapCli(executable, directory);
-    checkCompletedEduSystem30Cli(executable, directory);
-    checkMathdCli(executable, directory);
-    checkStarsCli(executable, directory);
-    checkHurkleCli(executable, directory);
-    await checkChangeCli(executable, directory);
-    await checkWaitingEduSystem30Cli(executable, directory);
     const lineSource = '10 INPUT LINE S$:PRINT "[";S$;"]":END';
     const linePath = join(directory, 'line-input.basic.json');
     const raw = '  a,b,"quoted"  ';
@@ -132,7 +150,7 @@ export async function checkPersistenceSessions(executable: string): Promise<void
       assert.deepEqual(JSON.parse(readFileSync(portable, 'utf8')), kept);
       writeFileSync(portable, JSON.stringify(document));
     }
-    noTemporaries();
+    assertNoTemporaries(directory);
     const first = session([
       '30 END',
       '20 PRINT "Hello, ";N$',
@@ -189,7 +207,7 @@ export async function checkPersistenceSessions(executable: string): Promise<void
       assert.doesNotMatch(failed.stdout, /Discard unsaved changes and load/);
       assert.equal(readFileSync(saved, 'utf8'), changed);
       assert.equal(readFileSync(candidate, 'utf8'), invalid);
-      noTemporaries();
+      assertNoTemporaries(directory);
     }
 
     for (const invalidPath of [join(directory, 'missing.bas'), directory]) {
@@ -251,7 +269,7 @@ export async function checkPersistenceSessions(executable: string): Promise<void
       assert.match(failure.stderr, /ENOENT|EISDIR|ENOTEMPTY|EPERM/);
       assert.match(failure.stderr, /Unsaved program at EOF/);
       assert.equal(readFileSync(candidate, 'utf8'), replacement);
-      noTemporaries();
+      assertNoTemporaries(directory);
     }
 
     const incomplete = join(directory, 'incomplete.bas');
@@ -292,7 +310,7 @@ export async function checkPersistenceSessions(executable: string): Promise<void
       assert.ok(result.stdout.includes('10 PRINT "interrupted"\n'));
       assert.equal(readFileSync(candidate, 'utf8'), replacement);
     }
-    noTemporaries();
+    assertNoTemporaries(directory);
   } finally {
     rmSync(directory, {recursive: true, force: true});
   }
