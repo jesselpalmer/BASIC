@@ -183,8 +183,8 @@ class Scanner {
     const entry = this.policy.word(word, 0)!;
     if (
       this.policy.ma2 &&
-      word === 'FOR' &&
-      (this.statementWord === 'PRINT' || this.statementWord === 'LET')
+      ((word === 'FOR' && (this.statementWord === 'PRINT' || this.statementWord === 'LET')) ||
+        (word === 'IF' && this.statementWord === 'LET'))
     )
       return true;
     if (word === 'USING' && this.statementWord === 'PRINT') return true;

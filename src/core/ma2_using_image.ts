@@ -89,7 +89,9 @@ export function selectedMa2CandidateImages(source: string): readonly CandidateIm
       const entries = writes.get(target.name) ?? [];
       entries.push({
         value:
-          statement.type === 'LetStatement' && statement.expression.type === 'StringLiteral'
+          statement.type === 'LetStatement' &&
+          !statement.ifModifier &&
+          statement.expression.type === 'StringLiteral'
             ? statement.expression.value
             : null,
         index,

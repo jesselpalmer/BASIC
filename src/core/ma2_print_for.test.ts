@@ -67,7 +67,7 @@ describe('selected MA2 PRINT FOR modifier', () => {
     ]) {
       const lines = structuredClone(parseProgram('10 PRINT "NO"').lines);
       Object.assign(lines[0].statement, {forModifier});
-      expect(() => programInstructions(lines, {ma2ForModifiers: true})).toThrow(
+      expect(() => programInstructions(lines, {ma2StatementModifiers: true})).toThrow(
         'Expected a FOR modifier header and body location',
       );
     }

@@ -15,7 +15,7 @@ program prints `ROW:  17 | -4!` followed by a newline:
 50 END
 ```
 
-The selected image is still one earlier literal assignment to `B$`, with no
+The selected image is one earlier unguarded literal assignment to `B$`, with no
 other write to that variable. Admission checks the entire source before output:
 the image must have one through 72 characters, one to six consecutive `#` per
 numeric field, one value per field, and only ASCII letters, digits, blanks,

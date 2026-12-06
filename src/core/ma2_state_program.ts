@@ -12,7 +12,7 @@ import {SelectedMa2StringState} from './ma2_replay_strings.ts';
 import {selectedMa2CandidateImages} from './ma2_using_image.ts';
 import {abortError} from './cancellation.ts';
 import {expressionType} from './comparison.ts';
-import type {Expression, Host, Location, NodeOf, ParsedLine} from './types.ts';
+import type {Comparison, Expression, Host, Location, NodeOf, ParsedLine} from './types.ts';
 import type {Instruction} from './instructions.ts';
 
 /** Internal state/control execution slice. It has no host effects or public profile. */
@@ -108,6 +108,13 @@ function prepareSelectedMa2Program(
     ...(externalWrite ? ['SleepStatement'] : []),
     ...(entropyHost ? ['RandomizeStatement'] : []),
   ]);
+  const usesStringComparison = (condition: Comparison) =>
+    opening &&
+    (expressionType(condition.left) === 'string' || expressionType(condition.right) === 'string');
+  const validateComparison = (condition: Comparison) => {
+    if (usesStringComparison(condition)) strings.validateReplay(condition);
+    else state.validateComparison(condition);
+  };
   // Check every statement, including dead source, before changing state.
   for (const {statement} of candidate.instructions) {
     // The legacy opening preview cannot resume; only the resumable session
@@ -125,6 +132,7 @@ function prepareSelectedMa2Program(
         statement.location.label,
       );
     if (statement.type === 'LetStatement') {
+      if (statement.ifModifier) validateComparison(statement.ifModifier);
       if (opening && statement.target.name.endsWith('$')) {
         strings.validateAssignment(statement);
         continue;
@@ -143,13 +151,7 @@ function prepareSelectedMa2Program(
     } else if (statement.type === 'ChangeStatement') {
       strings.validateOperand(statement.source);
     } else if (statement.type === 'IfStatement') {
-      if (
-        opening &&
-        (expressionType(statement.condition.left) === 'string' ||
-          expressionType(statement.condition.right) === 'string')
-      )
-        strings.validateReplay(statement.condition);
-      else state.validateComparison(statement.condition);
+      validateComparison(statement.condition);
     } else if (statement.type === 'InputStatement' || statement.type === 'InputTargetsStatement') {
       for (const target of inputTargets(statement)) {
         const pattern = statement.type === 'InputStatement' ? /^[A-Z][0-9]?\$?$/ : /^[A-Z][0-9]?$/;
@@ -259,6 +261,11 @@ function prepareSelectedMa2Program(
       at.label,
     );
   };
+  const matchesCondition = (condition: Comparison): boolean => {
+    if (usesStringComparison(condition)) return strings.compareReplay(condition);
+    const result = state.compareNode(condition);
+    return 'value' in result ? result.value : fail(result, condition.location);
+  };
   const value = (expression: Expression): number => {
     const result = state.evaluateNode(expression);
     if (result.kind !== 'value') return fail(result, expression.location);
@@ -326,6 +333,7 @@ function prepareSelectedMa2Program(
     // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     switch (statement.type) {
       case 'LetStatement': {
+        if (statement.ifModifier && !matchesCondition(statement.ifModifier)) break;
         if (opening && statement.target.name.endsWith('$')) {
           strings.assignSource(statement);
           break;
@@ -344,18 +352,8 @@ function prepareSelectedMa2Program(
         state.changeToNumbers(statement.target, strings.resolve(statement.source));
         break;
       case 'IfStatement': {
-        const matched =
-          opening &&
-          (expressionType(statement.condition.left) === 'string' ||
-            expressionType(statement.condition.right) === 'string')
-            ? strings.compareReplay(statement.condition)
-            : (() => {
-                const result = state.compareNode(statement.condition);
-                return 'value' in result
-                  ? result.value
-                  : fail(result, statement.condition.location);
-              })();
-        if (matched === true) currentFlow.jump(statement.target.value, statement.target.location);
+        if (matchesCondition(statement.condition))
+          currentFlow.jump(statement.target.value, statement.target.location);
         else currentFlow.skipLine(statement.location);
         break;
       }

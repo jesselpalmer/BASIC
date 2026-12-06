@@ -632,10 +632,18 @@ class Parser {
     this.expect('OPERATOR', '=', 'Expected = after the variable name');
     const expression = this.expression();
     const forModifier = this.forModifier(command, expression);
-    return this.node('LetStatement', command, forModifier?.header ?? expression, {
+    let ifModifier: Comparison | undefined;
+    if (this.candidate && !forModifier && this.at('KEYWORD', 'IF')) {
+      if (this.conditionalDepth > 0)
+        this.fail('UNSUPPORTED_BRANCH', 'Assignment IF modifiers require a top-level statement');
+      this.take();
+      ifModifier = this.comparison();
+    }
+    return this.node('LetStatement', command, ifModifier ?? forModifier?.header ?? expression, {
       target,
       expression,
       ...(forModifier ? {forModifier} : {}),
+      ...(ifModifier ? {ifModifier} : {}),
     });
   }
 

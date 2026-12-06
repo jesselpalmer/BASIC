@@ -31,6 +31,11 @@ physical loop-variable span; label entry always starts at the header. Native
 preparation rejects modifier fields before effects. Colon successors remain after
 the implicit NEXT, and ordinary enclosing loops use the same lexical pairing.
 
+The selected [assignment IF modifier](selected-ma2-assignment-if.md) binds a
+comparison to one assignment instruction. It tests the comparison before any
+assignment evaluation and keeps the ordinary same-line successor on either
+outcome.
+
 | Owner                                 | Responsibility                                                                                                                             |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `parser/tokenizer.ts`                 | Token spelling and physical source positions; no retained state between calls.                                                             |
