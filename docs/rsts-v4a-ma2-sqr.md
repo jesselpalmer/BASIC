@@ -38,6 +38,22 @@ exact-square results, and the two caller contexts for the same negative
 radicand. Accuracy across the full input range and other handler paths
 remain untested.
 
+## Selected interpreter behavior
+
+The selected interpreter evaluates `SQR(X)` on the stored MA2 operand and
+rounds the result to the nearest 24-bit significand. An integer square root and
+an exact squared-midpoint comparison determine the rounding. The six recorded
+zero and exact-square results and the three adjacent nonsquares match both
+archive fixtures at stored word precision. The remaining rounding tests check
+the interpreter's results against exact mathematical bounds.
+
+A negative argument produces numeric event 54 with the square root of the
+magnitude as its internal continuation value. The selected program runner
+reports `MA2_NUMERIC_EVENT` at the function name and stops before committing the
+failing assignment. The archive continued with the replacement value by default
+and transferred control to an installed handler. `ON ERROR` and `RESUME` are
+outside the selected interpreter's supported statement set.
+
 ## Replay
 
 Use the raw pre-REFRESH RK05 image identified by the reference and the SIMH

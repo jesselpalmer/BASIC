@@ -240,6 +240,14 @@ before execution. The reference probes ran on archived RSTS V04B-17.
 Revision-matched V4A-12 observations remain open.
 [Archive observations](rsts-v4b-def-fn.md)
 
+### Selected BASIC-PLUS square root
+
+`SQR(X)` takes one numeric expression. It returns zero for zero and rounds a
+positive input's square root to the nearest stored 24-bit MA2 value. A negative
+argument stops execution with `MA2_NUMERIC_EVENT` (54) at the function name.
+`PRINT INT(SQR(2))` uses the selected integer output format.
+[Square-root behavior and archive observations](rsts-v4a-ma2-sqr.md#selected-interpreter-behavior)
+
 ### Selected BASIC-PLUS string slices
 
 `LEFT(A$, count)` takes the first `count` characters. `RIGHT(A$, start)` takes

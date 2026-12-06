@@ -33,6 +33,7 @@ import {
 } from '../parser/parser.ts';
 import {
   ma2Binary,
+  ma2SquareRoot,
   ma2Unary,
   ma2Trigonometry,
   injectMa2Value,
@@ -338,7 +339,8 @@ interface Ma2Context {
 }
 const maxMa2FunctionBodyNodes = 4096;
 const ma2Zero: Ma2Value = Object.freeze({kind: 'ma2', words: Object.freeze([0, 0] as const)});
-type Ma2Failure = Exclude<Ma2BinaryResult | ReturnType<typeof ma2Unary>, {kind: 'value'}>;
+type Ma2OperationResult = Ma2BinaryResult | ReturnType<typeof ma2SquareRoot | typeof ma2Unary>;
+type Ma2Failure = Exclude<Ma2OperationResult, {kind: 'value'}>;
 export type Ma2ConstantResult =
   Readonly<{kind: 'value'; value: Ma2Value}> | (Ma2Failure & Readonly<{location: Location}>);
 
@@ -438,7 +440,7 @@ function requireMa2NumericSyntax(
         }
         if (
           !functions?.has(node.name) &&
-          !['INT', 'ABS', 'SGN', 'SIN', 'COS', 'TAN'].includes(node.name)
+          !['INT', 'ABS', 'SGN', 'SIN', 'COS', 'TAN', 'SQR'].includes(node.name)
         )
           reject('UNSUPPORTED_FUNCTION', 'Unsupported constant MA2 intrinsic', node.nameLocation);
         if (node.arguments.length !== 1)
@@ -848,8 +850,7 @@ function evaluateTree(
         `Selected MA2 permits at most ${maxMa2FunctionBodyNodes} function body expression nodes per instruction`,
         ma2Formal.callLocation,
       );
-    let ma2Operation:
-      {result: ReturnType<typeof ma2Unary> | Ma2BinaryResult; location: Location} | undefined;
+    let ma2Operation: {result: Ma2OperationResult; location: Location} | undefined;
     switch (node.type) {
       case 'Ma2NumberLiteral':
         if (context.kind !== 'ma2-conformance')
@@ -1060,6 +1061,11 @@ function evaluateTree(
               callLocation: node.nameLocation,
             };
             pending.push({ma2FunctionExit: true}, {node: definition.expression, ready: false});
+          } else if (node.name === 'SQR') {
+            ma2Operation = {
+              result: ma2SquareRoot(values.pop()! as Ma2Value),
+              location: node.nameLocation,
+            };
           } else {
             const argument = values.pop()! as Ma2Value;
             ma2Operation = {

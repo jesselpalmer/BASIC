@@ -6,6 +6,7 @@ import {
   type BasicPlusMa2Result,
 } from './basic_plus_ma2.ts';
 import {
+  basicPlusMa2SquareRoot,
   basicPlusMa2Unary,
   compareBasicPlusMa2,
   observeBasicPlusMa2,
@@ -100,6 +101,15 @@ export function ma2Unary(
   const result = basicPlusMa2Unary(words(input), operation);
   return result.kind === 'unsupported' ? result : normal(result.words);
 }
+
+export function ma2SquareRoot(input: Ma2Value) {
+  const result = basicPlusMa2SquareRoot(words(input));
+  if (result.kind === 'unsupported') return result;
+  if (result.kind === 'value') return normal(result.words);
+  const {continuationWords, ...event} = result;
+  return Object.freeze({...event, continuation: value(continuationWords)});
+}
+
 export function compareMa2Values(left: Ma2Value, right: Ma2Value) {
   return compareBasicPlusMa2(words(left), words(right));
 }

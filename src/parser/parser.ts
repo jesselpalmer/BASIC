@@ -879,6 +879,7 @@ class Parser {
               (nativeIntrinsic(next.value) !== null ||
                 (this.candidate &&
                   (next.value === 'SGN' ||
+                    next.value === 'SQR' ||
                     selectedMa2FunctionName.test(next.value) ||
                     selectedMa2StringSlice(next.value) !== undefined)) ||
                 (this.eduSystem30 && ['SQR', 'EXP', 'LOG', 'SGN', 'CHR$'].includes(next.value)))
@@ -1189,7 +1190,7 @@ class Parser {
           arguments: [],
         });
       }
-      if (!['INT', 'ABS', 'SGN', 'SIN', 'COS', 'TAN'].includes(token.value))
+      if (!['INT', 'ABS', 'SGN', 'SIN', 'COS', 'TAN', 'SQR'].includes(token.value))
         this.fail('UNSUPPORTED_FUNCTION', 'Unsupported MA2 numeric intrinsic', token);
       return this.call();
     }
