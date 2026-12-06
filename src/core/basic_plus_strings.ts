@@ -85,6 +85,19 @@ export function basicPlusStringMid(
   return value(source.slice(start - 1, start - 1 + count));
 }
 
+/** Selected MA2 clamps a one-based window after signed-word index conversion. */
+export function sliceSelectedMa2String(
+  source: string,
+  start: number,
+  count: number,
+): BasicPlusStringResult<string> {
+  const first = Math.max(1, start);
+  const length = Math.min(count, source.length - first + 1);
+  if (length > 0) return basicPlusStringMid(source, first, length);
+  const problem = stringProblem(source);
+  return problem ? unsupported(problem) : value('');
+}
+
 export function basicPlusStringAscii(source: string): BasicPlusStringResult<number> {
   const problem = stringProblem(source);
   if (problem) return unsupported(problem);

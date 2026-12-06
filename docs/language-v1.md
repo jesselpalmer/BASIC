@@ -240,6 +240,23 @@ before execution. The reference probes ran on archived RSTS V04B-17.
 Revision-matched V4A-12 observations remain open.
 [Archive observations](rsts-v4b-def-fn.md)
 
+### Selected BASIC-PLUS string slices
+
+`LEFT(A$, count)` takes the first `count` characters. `RIGHT(A$, start)` takes
+the characters from position `start` through the end. `MID(A$, start, count)`
+takes up to `count` characters starting at `start`. Positions start at 1, and
+positions below 1 act as 1. A start past the end or a nonpositive count yields
+an empty string. Counts past the available length stop at the end. Empty strings
+and trailing blanks follow the same rules.
+
+The first argument can be a selected byte-string literal, scalar or array
+element. Numeric arguments use the existing MA2 expression syntax and truncate
+toward zero. A truncated value outside −32768 through 32767 reports
+`MA2_INTEGER_CONVERSION` at that argument. The selected source syntax uses the
+bare function names with unsuffixed numeric arguments. Slice results can be
+printed, assigned to strings, or compared with `=` and `<>`.
+[Archive observations](rsts-string-slices.md)
+
 ### GOSUB and RETURN
 
 `GOSUB label` calls a literal numbered line; bare `RETURN` resumes at the real

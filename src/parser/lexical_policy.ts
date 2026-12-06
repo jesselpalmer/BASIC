@@ -1,4 +1,4 @@
-import {historicalNumericIntrinsicNames} from '../core/intrinsics.ts';
+import {historicalNumericIntrinsicNames, selectedMa2StringSlices} from '../core/intrinsics.ts';
 
 // Internal scanner conformance is deliberately separate from public Dialect.
 // A token stream alone cannot supply a historical program's runtime semantics.
@@ -117,7 +117,15 @@ const words: readonly HistoricalWord[] = Object.freeze([
 ]);
 
 function historicalWord(source: string, index: number): HistoricalWord | undefined {
-  return words.find(({word, role}) => {
+  return matchWord(words, source, index);
+}
+
+function matchWord(
+  inventory: readonly HistoricalWord[],
+  source: string,
+  index: number,
+): HistoricalWord | undefined {
+  return inventory.find(({word, role}) => {
     if (!source.startsWith(word, index)) return false;
     // Intrinsic matching is maximal. A reviewed identity cannot be a prefix of
     // an unsupported longer spelling such as LOG100, SQRT or SINH.
@@ -128,11 +136,16 @@ function historicalWord(source: string, index: number): HistoricalWord | undefin
 
 export const selectedMa2FunctionName = /^FN[A-Z]$/;
 
+const selectedMa2StringWords = selectedMa2StringSlices.map(({name}) => ({
+  word: name,
+  role: 'function' as const,
+}));
+
 function selectedMa2Word(source: string, index: number): HistoricalWord | undefined {
   const name = source.slice(index, index + 3);
   if (selectedMa2FunctionName.test(name) && !/[A-Za-z0-9$%]/.test(source[index + 3] ?? ''))
     return {word: name, role: 'function'};
-  const word = historicalWord(source, index);
+  const word = matchWord(selectedMa2StringWords, source, index) ?? historicalWord(source, index);
   return word?.word === 'DEF' ? {word: 'DEF', role: 'statement'} : word;
 }
 
