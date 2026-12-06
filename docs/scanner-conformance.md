@@ -71,6 +71,8 @@ records the lexical groundwork before profile activation.
 The scanner rejects unsupported IMAGE payloads before expression scanning.
 Outside protected payloads, it rejects backslashes, unsupported percent forms,
 lowercase historical spellings and Appendix A.2's approximate equality `==`.
+The separate [V04B-17 separator capture](rsts-v4b-separators.md) records the
+backslash behavior of that archived build.
 It also rejects unknown long names and unsupported adjacent names. Short-name
 and delimiter composition follows the lexical clause context above.
 
