@@ -96,8 +96,9 @@ shortages, mixed-type `DATA` positions, and `RESTORE` interactions remain
 untested. The string probe checks one quoted form only. BINGO and CAN-AM need
 evidence from their own interpreters. [Matrix inventory](classic-mat-inventory.md)
 
-`MAT INPUT` and `NUM` still need archive probes. BATTLE's six-across printed
-result still needs an interpreter that reproduces that layout.
+Separate [MAT INPUT and NUM probes](rsts-v4b-mat-input.md) cover V04B-17 terminal
+vectors and numeric matrices. BATTLE's six-across printed result still needs
+an interpreter that reproduces that layout.
 
 ## Reproduce
 
