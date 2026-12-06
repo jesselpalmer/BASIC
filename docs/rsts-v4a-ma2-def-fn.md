@@ -29,6 +29,27 @@ bytes, control flow through the full printed function and whole-program behavior
 remain separate questions. [ANIMAL source review](animal-source-review.md) ·
 [Archive continuation bytes](rsts-v4a-ma2-continuation.md)
 
+## Control flow in function bodies
+
+Ten additional V4A-12 MA2 probes cover numbered branches, nested calls,
+recursion, subroutines, and error transfers. Every LIST matched the submitted
+numbered rows.
+
+| Probe                | Observed behavior                                                                                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CHOICE`             | A function with a string formal branches between numbered result assignments. Its calls return 7 and 2 for different arguments, and the caller’s string remains `CALLER` after each call.                                                              |
+| `INNER`              | `FNB%` observes its formal `I%=3` before and after calling `FNA%`. The inner call receives 5, changes its formal to 15, and returns that value. `FNB%` returns 18, and the main program observes its original `I%=40`.                                 |
+| `RECUR`              | A bounded self-call starts with argument 3. The return expression adds each frame’s current formal after its recursive call returns. The result is 6, the entry counter is 4, and the main program sees `I%=40`.                                       |
+| `SUBIN` and `SUBOUT` | A `GOSUB` inside a function targets a subroutine within the numbered body or beyond `FNEND`. The subroutine updates the current formal from 3 to 8, and `RETURN` reaches the colon successor. Both calls return 8 and restore main-program `I%=40`.    |
+| `GTOOUT`             | A `GOTO` leaves the numbered function body and reaches an outside `PRINT` with the updated formal `I%=7`. The destination then executes `END`.                                                                                                         |
+| `GTOIN`              | A main-program `GOTO` enters the numbered function body and prints the main-program `I%=40`. Reaching `FNEND` reports `FNEND WITHOUT FUNCTION CALL at line 130`.                                                                                       |
+| `TRPOUT`             | An error handler outside the body observes `ERR=54`, `ERL=120`, and the changed formal `I%=7`. `RESUME 40` bypasses `FNEND` and reaches the caller’s later numbered line. `I%=7` is still visible and the original assignment target `K%=9` is intact. |
+| `TRPIN`              | The same body error transfers to an outside handler, which also sees `ERR=54`, `ERL=120`, and `I%=7`. `RESUME 130` enters the body. Execution reaches `FNEND`, the call returns 7, and the caller observes its restored `I%=40`.                       |
+| `NOTRAP`             | Without an `ON ERROR` handler, negative `SQR` in the body reports `IMAGINARY SQUARE ROOTS at line 120` and continues with value 2. Adding the changed formal 7 gives result 9, and the caller observes its restored `I%=40`.                           |
+
+[Exact terminal records](rsts-v4a-ma2-def-fn-reference.json) ·
+[Archived error transfers](rsts-v4a-ma2-errors.md)
+
 ## Function name and argument diagnostics
 
 | Probe                 | Observation                                                                                                                                                                                                                                                                                                          |
@@ -44,8 +65,7 @@ The same five authored untyped programs captured on V04B-17 ran on the selected
 V4A-12 build. Their complete LIST and RUN bodies matched the respective V04B-17
 records after normalizing CR LF to LF. These comparisons cover forward calls,
 parameter restoration, current global reads, a straight-line numeric block,
-and an undefined call. Nested calls, recursion, transfers across function
-boundaries and parameter restoration after a body error remain untested.
+and an undefined call.
 [V04B-17 source and outputs](rsts-v4b-def-fn-reference.json) ·
 [V04B-17 observations and manual pages](rsts-v4b-def-fn.md)
 

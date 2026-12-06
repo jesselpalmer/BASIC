@@ -709,6 +709,215 @@
         "ABCDTWO\r\nAB\r\nC\r\nABCDTHREE\r\nT\r\nTHREEABCD\r\nTHREE\r\n",
         "ABCDTWO\r\nAB\r\nC\r\nABCDTHREE\r\nT\r\nTHREEABCD\r\nTHREE\r\n"
       ]
+    },
+    {
+      "name": "CHOICE",
+      "keys": [
+        "10 A$=\"CALLER\"\r",
+        "20 PRINT FNA%(\"A\"),A$\r",
+        "30 PRINT FNA%(\"B\"),A$\r",
+        "40 END\r",
+        "100 DEF FNA%(A$)\r",
+        "110 IF A$=\"A\" THEN 140\r",
+        "120 FNA%=2%\r",
+        "130 GOTO 150\r",
+        "140 FNA%=7%\r",
+        "150 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A$=\"CALLER\"\r\n20 PRINT FNA%(\"A\"),A$\r\n30 PRINT FNA%(\"B\"),A$\r\n40 END\r\n100 DEF FNA%(A$)\r\n110 IF A$=\"A\" THEN 140\r\n120 FNA%=2%\r\n130 GOTO 150\r\n140 FNA%=7%\r\n150 FNEND\r\n",
+      "runs": [
+        " 7            CALLER\r\n 2            CALLER\r\n",
+        " 7            CALLER\r\n 2            CALLER\r\n"
+      ]
+    },
+    {
+      "name": "INNER",
+      "keys": [
+        "10 I%=40%\r",
+        "20 PRINT FNB%(3%),I%\r",
+        "30 END\r",
+        "100 DEF FNA%(I%)\r",
+        "110 I%=I%+10%\r",
+        "120 FNA%=I%\r",
+        "130 FNEND\r",
+        "200 DEF FNB%(I%)\r",
+        "210 PRINT I%\r",
+        "220 K%=FNA%(I%+2%)\r",
+        "230 PRINT I%,K%\r",
+        "240 FNB%=I%+K%\r",
+        "250 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I%=40%\r\n20 PRINT FNB%(3%),I%\r\n30 END\r\n100 DEF FNA%(I%)\r\n110 I%=I%+10%\r\n120 FNA%=I%\r\n130 FNEND\r\n200 DEF FNB%(I%)\r\n210 PRINT I%\r\n220 K%=FNA%(I%+2%)\r\n230 PRINT I%,K%\r\n240 FNB%=I%+K%\r\n250 FNEND\r\n",
+      "runs": [
+        " 3 \r\n 3             15 \r\n 18            40 \r\n",
+        " 3 \r\n 3             15 \r\n 18            40 \r\n"
+      ]
+    },
+    {
+      "name": "RECUR",
+      "keys": [
+        "10 I%=40%:J%=0%\r",
+        "20 PRINT FNA%(3%),I%,J%\r",
+        "30 END\r",
+        "100 DEF FNA%(I%)\r",
+        "110 J%=J%+1%\r",
+        "120 IF J%>5% THEN 160\r",
+        "130 IF I%=0% THEN 160\r",
+        "140 FNA%=FNA%(I%-1%)+I%\r",
+        "150 GOTO 170\r",
+        "160 FNA%=0%\r",
+        "170 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I%=40%:J%=0%\r\n20 PRINT FNA%(3%),I%,J%\r\n30 END\r\n100 DEF FNA%(I%)\r\n110 J%=J%+1%\r\n120 IF J%>5% THEN 160\r\n130 IF I%=0% THEN 160\r\n140 FNA%=FNA%(I%-1%)+I%\r\n150 GOTO 170\r\n160 FNA%=0%\r\n170 FNEND\r\n",
+      "runs": [" 6             40            4 \r\n", " 6             40            4 \r\n"]
+    },
+    {
+      "name": "SUBIN",
+      "keys": [
+        "10 I%=40%\r",
+        "20 PRINT FNA%(3%),I%\r",
+        "30 END\r",
+        "100 DEF FNA%(I%)\r",
+        "110 GOSUB 140:PRINT \"BACK\",I%\r",
+        "120 FNA%=I%\r",
+        "130 GOTO 160\r",
+        "140 I%=I%+5%\r",
+        "150 RETURN\r",
+        "160 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I%=40%\r\n20 PRINT FNA%(3%),I%\r\n30 END\r\n100 DEF FNA%(I%)\r\n110 GOSUB 140:PRINT \"BACK\",I%\r\n120 FNA%=I%\r\n130 GOTO 160\r\n140 I%=I%+5%\r\n150 RETURN\r\n160 FNEND\r\n",
+      "runs": [
+        "BACK           8 \r\n 8             40 \r\n",
+        "BACK           8 \r\n 8             40 \r\n"
+      ]
+    },
+    {
+      "name": "SUBOUT",
+      "keys": [
+        "10 I%=40%\r",
+        "20 PRINT FNA%(3%),I%\r",
+        "30 END\r",
+        "100 DEF FNA%(I%)\r",
+        "110 GOSUB 200:PRINT \"BACK\",I%\r",
+        "120 FNA%=I%\r",
+        "130 FNEND\r",
+        "200 PRINT \"SUB\",I%:I%=I%+5%\r",
+        "210 RETURN\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I%=40%\r\n20 PRINT FNA%(3%),I%\r\n30 END\r\n100 DEF FNA%(I%)\r\n110 GOSUB 200:PRINT \"BACK\",I%\r\n120 FNA%=I%\r\n130 FNEND\r\n200 PRINT \"SUB\",I%:I%=I%+5%\r\n210 RETURN\r\n",
+      "runs": [
+        "SUB            3 \r\nBACK           8 \r\n 8             40 \r\n",
+        "SUB            3 \r\nBACK           8 \r\n 8             40 \r\n"
+      ]
+    },
+    {
+      "name": "GTOOUT",
+      "keys": [
+        "10 I%=40%\r",
+        "20 PRINT \"CALL\"\r",
+        "30 K%=FNA%(3%)\r",
+        "40 PRINT \"RETURNED\",K%\r",
+        "50 END\r",
+        "100 DEF FNA%(I%)\r",
+        "110 I%=I%+4%\r",
+        "120 GOTO 200\r",
+        "130 FNEND\r",
+        "200 PRINT \"OUT\",I%\r",
+        "210 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I%=40%\r\n20 PRINT \"CALL\"\r\n30 K%=FNA%(3%)\r\n40 PRINT \"RETURNED\",K%\r\n50 END\r\n100 DEF FNA%(I%)\r\n110 I%=I%+4%\r\n120 GOTO 200\r\n130 FNEND\r\n200 PRINT \"OUT\",I%\r\n210 END\r\n",
+      "runs": ["CALL\r\nOUT            7 \r\n", "CALL\r\nOUT            7 \r\n"]
+    },
+    {
+      "name": "GTOIN",
+      "keys": [
+        "10 I%=40%\r",
+        "20 GOTO 110\r",
+        "30 END\r",
+        "100 DEF FNA%(I%)\r",
+        "110 PRINT \"IN\",I%\r",
+        "120 FNA%=I%\r",
+        "130 FNEND\r",
+        "140 PRINT \"AFTER\",I%\r",
+        "150 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I%=40%\r\n20 GOTO 110\r\n30 END\r\n100 DEF FNA%(I%)\r\n110 PRINT \"IN\",I%\r\n120 FNA%=I%\r\n130 FNEND\r\n140 PRINT \"AFTER\",I%\r\n150 END\r\n",
+      "runs": [
+        "IN             40 \r\nFNEND WITHOUT FUNCTION CALL at line 130 \r\n",
+        "IN             40 \r\nFNEND WITHOUT FUNCTION CALL at line 130 \r\n"
+      ]
+    },
+    {
+      "name": "TRPOUT",
+      "keys": [
+        "10 ON ERROR GOTO 200\r",
+        "20 I%=40%:K%=9%\r",
+        "30 K%=FNA%(3%)\r",
+        "40 PRINT \"AFTER\",I%,K%\r",
+        "50 END\r",
+        "100 DEF FNA%(I%)\r",
+        "110 I%=I%+4%\r",
+        "120 FNA%=SQR(-4)\r",
+        "130 FNEND\r",
+        "200 PRINT \"TRAP\",ERR,ERL,I%\r",
+        "210 RESUME 40\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 200\r\n20 I%=40%:K%=9%\r\n30 K%=FNA%(3%)\r\n40 PRINT \"AFTER\",I%,K%\r\n50 END\r\n100 DEF FNA%(I%)\r\n110 I%=I%+4%\r\n120 FNA%=SQR(-4)\r\n130 FNEND\r\n200 PRINT \"TRAP\",ERR,ERL,I%\r\n210 RESUME 40\r\n",
+      "runs": [
+        "TRAP           54            120           7 \r\nAFTER          7             9 \r\n",
+        "TRAP           54            120           7 \r\nAFTER          7             9 \r\n"
+      ]
+    },
+    {
+      "name": "TRPIN",
+      "keys": [
+        "10 ON ERROR GOTO 200\r",
+        "20 I%=40%\r",
+        "30 K%=FNA%(3%)\r",
+        "40 PRINT \"AFTER\",I%,K%\r",
+        "50 END\r",
+        "100 DEF FNA%(I%)\r",
+        "110 I%=I%+4%\r",
+        "120 FNA%=SQR(-4)\r",
+        "130 FNA%=I%:GOTO 150\r",
+        "140 PRINT \"SKIP\"\r",
+        "150 FNEND\r",
+        "200 PRINT \"TRAP\",ERR,ERL,I%\r",
+        "210 RESUME 130\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 200\r\n20 I%=40%\r\n30 K%=FNA%(3%)\r\n40 PRINT \"AFTER\",I%,K%\r\n50 END\r\n100 DEF FNA%(I%)\r\n110 I%=I%+4%\r\n120 FNA%=SQR(-4)\r\n130 FNA%=I%:GOTO 150\r\n140 PRINT \"SKIP\"\r\n150 FNEND\r\n200 PRINT \"TRAP\",ERR,ERL,I%\r\n210 RESUME 130\r\n",
+      "runs": [
+        "TRAP           54            120           7 \r\nAFTER          40            7 \r\n",
+        "TRAP           54            120           7 \r\nAFTER          40            7 \r\n"
+      ]
+    },
+    {
+      "name": "NOTRAP",
+      "keys": [
+        "10 I%=40%\r",
+        "20 K%=FNA%(3%)\r",
+        "30 PRINT \"AFTER\",I%,K%\r",
+        "40 END\r",
+        "100 DEF FNA%(I%)\r",
+        "110 I%=I%+4%\r",
+        "120 FNA%=SQR(-4)+I%\r",
+        "130 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I%=40%\r\n20 K%=FNA%(3%)\r\n30 PRINT \"AFTER\",I%,K%\r\n40 END\r\n100 DEF FNA%(I%)\r\n110 I%=I%+4%\r\n120 FNA%=SQR(-4)+I%\r\n130 FNEND\r\n",
+      "runs": [
+        "IMAGINARY SQUARE ROOTS at line 120 \r\nAFTER          40            9 \r\n",
+        "IMAGINARY SQUARE ROOTS at line 120 \r\nAFTER          40            9 \r\n"
+      ]
     }
   ]
 }
