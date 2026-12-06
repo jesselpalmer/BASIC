@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V04B-17 RSTSV4B",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "653dca363a376ba6a99a434cbacac7cd6ef050993db70184430544062802343f",
+  "probes": [
+    {
+      "name": "typed-array-and-scalar-names",
+      "source": [
+        "10 DIM A%(2),A(2)",
+        "20 PRINT A%;A;A%(1);A(1)",
+        "30 A%=3:A=8.5:A%(1)=4:A(1)=9.5",
+        "40 PRINT A%;A;A%(1);A(1)",
+        "50 PRINT A%(0);A(0);A%(2);A(2)",
+        "60 END"
+      ],
+      "output": " 0  0  0  0 \n 3  8.5  4  9.5 \n 0  0  0  0 \n"
+    },
+    {
+      "name": "assignment-truncates-toward-zero",
+      "source": ["10 DIM A%(2)", "20 A%(1)=2.8:A%(2)=-2.8", "30 PRINT A%(0);A%(1);A%(2)", "40 END"],
+      "output": " 0  2 -2 \n"
+    },
+    {
+      "name": "assignment-signed-word-endpoints",
+      "source": ["10 DIM A%(2)", "20 A%(1)=32767:A%(2)=-32768", "30 PRINT A%(1);A%(2)", "40 END"],
+      "output": " 32767 -32768 \n"
+    },
+    {
+      "name": "assignment-overflow-continues-with-zero",
+      "source": [
+        "10 DIM A%(2)",
+        "20 A%(1)=7:A%(2)=9",
+        "30 A%(1)=32768",
+        "40 PRINT A%(1);A%(2)",
+        "50 A%(2)=-32769",
+        "60 PRINT A%(1);A%(2)",
+        "70 END"
+      ],
+      "output": "INTEGER ERROR at line 30 \n 0  9 \nINTEGER ERROR at line 50 \n 0  0 \n"
+    },
+    {
+      "name": "read-signed-whole-data",
+      "source": [
+        "10 DIM A%(2)",
+        "20 DATA 7,-8",
+        "30 READ A%(1),A%(2)",
+        "40 PRINT A%(1);A%(2)",
+        "50 END"
+      ],
+      "output": " 7 -8 \n"
+    },
+    {
+      "name": "read-fractional-data-rejected",
+      "source": [
+        "10 DIM A(1),A%(1)",
+        "20 DATA 2.8,2.8",
+        "30 READ A(1)",
+        "40 PRINT A(1)",
+        "50 READ A%(1)",
+        "60 PRINT A%(1)",
+        "70 END"
+      ],
+      "output": " 2.8 \nDATA FORMAT ERROR at line 50 \n"
+    },
+    {
+      "name": "implicit-vector-edges",
+      "source": [
+        "10 PRINT A%(0);A%(10)",
+        "20 A%(0)=9:A%(10)=-2.8",
+        "30 PRINT A%(0);A%(10)",
+        "40 PRINT A%(11)",
+        "50 END"
+      ],
+      "output": " 0  0 \n 9 -2 \nSUBSCRIPT OUT OF RANGE at line 40 \n"
+    },
+    {
+      "name": "implicit-matrix-first-axis-edge",
+      "source": [
+        "10 PRINT A%(0,0);A%(10,10)",
+        "20 A%(0,0)=3:A%(0,10)=4:A%(10,0)=5:A%(10,10)=6",
+        "30 PRINT A%(0,0);A%(0,10);A%(10,0);A%(10,10)",
+        "40 PRINT A%(11,10)",
+        "50 END"
+      ],
+      "output": " 0  0 \n 3  4  5  6 \nSUBSCRIPT OUT OF RANGE at line 40 \n"
+    },
+    {
+      "name": "implicit-matrix-second-axis-edge",
+      "source": ["10 A%(10,10)=7", "20 PRINT A%(10,10)", "30 PRINT A%(10,11)", "40 END"],
+      "output": " 7 \nSUBSCRIPT OUT OF RANGE at line 30 \n"
+    }
+  ]
+}
