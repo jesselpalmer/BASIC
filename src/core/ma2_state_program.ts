@@ -1,5 +1,6 @@
 import {ControlFlow, type LoopValues} from './control_flow.ts';
 import {BasicRuntimeError, BasicSyntaxError} from './diagnostic.ts';
+import {dispatchTarget} from './dispatch.ts';
 import {createBasicPlusMa2ArraySession, readHostRandom} from './evaluator.ts';
 import {prepareSelectedMa2Candidate} from './prepared_program.ts';
 import {injectMa2Value, observeMa2Value, type Ma2Value} from './ma2_value.ts';
@@ -97,6 +98,7 @@ function prepareSelectedMa2Program(
     'IfStatement',
     'GotoStatement',
     'GosubStatement',
+    'OnStatement',
     'ReturnStatement',
     'ForStatement',
     'NextStatement',
@@ -152,6 +154,8 @@ function prepareSelectedMa2Program(
       strings.validateOperand(statement.source);
     } else if (statement.type === 'IfStatement') {
       validateComparison(statement.condition);
+    } else if (statement.type === 'OnStatement') {
+      state.validateNode(statement.selector);
     } else if (statement.type === 'InputStatement' || statement.type === 'InputTargetsStatement') {
       for (const target of inputTargets(statement)) {
         const pattern = statement.type === 'InputStatement' ? /^[A-Z][0-9]?\$?$/ : /^[A-Z][0-9]?$/;
@@ -363,6 +367,12 @@ function prepareSelectedMa2Program(
       case 'GosubStatement':
         currentFlow.call(statement.target, statement.location);
         break;
+      case 'OnStatement': {
+        const target = dispatchTarget(statement, value(statement.selector));
+        if (statement.transfer === 'goto') currentFlow.jump(target.value, target.location);
+        else currentFlow.call(target, statement.location);
+        break;
+      }
       case 'ReturnStatement':
         currentFlow.returnFromCall(statement.location);
         break;

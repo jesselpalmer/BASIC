@@ -445,6 +445,9 @@ class Parser {
         const target = this.jumpTarget();
         return this.node('GosubStatement', command, target, {target});
       }
+      case 'ON':
+        if (!this.candidate) break;
+        return this.dispatch(command);
       case 'RETURN':
         return this.node('ReturnStatement', command, command, {});
       case 'IF': {
@@ -768,7 +771,7 @@ class Parser {
   dispatch(command: Token): NodeOf<'OnStatement'> {
     const selector = this.expression();
     const transfer = this.peek();
-    if (!this.at('KEYWORD', 'GOTO') && !this.at('IDENTIFIER', 'GOSUB'))
+    if (!this.at('KEYWORD', 'GOTO') && !this.at(this.candidate ? 'KEYWORD' : 'IDENTIFIER', 'GOSUB'))
       this.fail('EXPECTED_TOKEN', 'Expected GOTO or GOSUB after the ON selector');
     this.take();
     const targets: NodeOf<'NumberLiteral'>[] = [];

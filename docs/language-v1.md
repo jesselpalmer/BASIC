@@ -215,8 +215,12 @@ prepared continuation, including inline-clause scope and same-line returns.
 ON/GOSUB/ERROR remain ordinary native scalar/array names. ON-array assignments
 and grouped selectors are distinct: a matching `)` followed by `=` identifies
 assignment. Native `ON ERROR GOTO ...` uses ERROR as a selector variable and
-installs no error handler. GO SUB, ON ... GO TO, GOTO expression OF lists, compact
-spelling and historical profiles remain unsupported. See [the native contract](computed-dispatch.md).
+installs no error handler. GO SUB, ON ... GO TO, GOTO expression OF lists and
+compact spelling are outside the native grammar. See
+[the native contract](computed-dispatch.md).
+
+The selected BASIC-PLUS profile also supports these ON forms, including compact
+spellings. [Selected MA2 computed dispatch](selected-ma2-dispatch.md)
 
 ### GOSUB and RETURN
 
@@ -228,9 +232,9 @@ loop entry guards and active-loop-variable ownership remain enforced across
 contexts. Missing targets fail complete validation; unmatched RETURN and excessive
 nesting are located runtime errors. END/Stop/error/exhaustion/replacement release
 all frames. Immediate entry requires a complete program. GOSUB and RETURN remain
-valid scalar/array names outside their contextual statement forms. Computed ON
-lists, GO SUB aliases and historical loop transfers remain unsupported. See the
-[subroutine contract](subroutines.md).
+valid scalar/array names outside their contextual statement forms. GO SUB aliases
+and historical loop transfers are outside the native grammar and runtime.
+[Subroutine contract](subroutines.md)
 
 ### DATA, READ, and RESTORE
 
