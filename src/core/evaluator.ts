@@ -108,6 +108,7 @@ function binary(node: NodeOf<'BinaryExpression'>, left: BasicValue, right: Basic
 
 type Frame =
   | {node: Expression; ready: boolean}
+  | {ma2FunctionExit: true}
   | {functionName: string; parameter: string; prior: EduSystem30FloatingValue | undefined};
 
 const altairToken = Symbol('altair-evaluator');
@@ -329,10 +330,13 @@ interface EduSystem30Context {
 interface Ma2Context {
   readonly kind: 'ma2-conformance';
   readonly nextRandom?: () => Ma2Value;
+  readonly functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>;
+  readonly functionBudget?: {remaining: number};
   readonly scalars: ReadonlyMap<string, Ma2Value> | null;
   readonly arrays: ArrayStore | null;
   readonly defaultNumericScalars?: boolean;
 }
+const maxMa2FunctionBodyNodes = 4096;
 const ma2Zero: Ma2Value = Object.freeze({kind: 'ma2', words: Object.freeze([0, 0] as const)});
 type Ma2Failure = Exclude<Ma2BinaryResult | ReturnType<typeof ma2Unary>, {kind: 'value'}>;
 export type Ma2ConstantResult =
@@ -358,6 +362,7 @@ function requireMa2NumericSyntax(
   scalars: boolean,
   arrays: ArrayStore | null = null,
   allowRandom = false,
+  functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>,
 ): void {
   const reject = (code: string, message: string, location: Location): never => {
     throw new BasicSyntaxError(code, message, location.start, location.label);
@@ -431,7 +436,10 @@ function requireMa2NumericSyntax(
           pending.push(...node.arguments);
           break;
         }
-        if (!['INT', 'ABS', 'SGN', 'SIN', 'COS', 'TAN'].includes(node.name))
+        if (
+          !functions?.has(node.name) &&
+          !['INT', 'ABS', 'SGN', 'SIN', 'COS', 'TAN'].includes(node.name)
+        )
           reject('UNSUPPORTED_FUNCTION', 'Unsupported constant MA2 intrinsic', node.nameLocation);
         if (node.arguments.length !== 1)
           reject(
@@ -466,6 +474,7 @@ export function createBasicPlusMa2ArraySession(
     defaultNumericScalars?: boolean;
     nextRandom?: () => Ma2Value;
     stringArrays?: boolean;
+    functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>;
   }> = {},
 ) {
   if (!Array.isArray(declarations)) throw new TypeError('Expected explicit array declarations');
@@ -481,18 +490,21 @@ export function createBasicPlusMa2ArraySession(
     options.defaultNumericScalars === true,
     options.nextRandom,
     options.stringArrays === true,
+    options.functions,
   );
 }
 
 class Ma2ScalarSession {
   readonly #scalars = new Map<string, Ma2Value>();
   #arrays: ArrayStore | null;
+  #functionBudget?: {remaining: number};
 
   constructor(
     declarations: readonly ArrayDeclaration[] | null = null,
     private readonly defaultNumericScalars = false,
     private readonly nextRandom?: () => Ma2Value,
     private readonly stringArrays = false,
+    private readonly functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>,
   ) {
     this.#arrays =
       declarations === null ? null : createBasicPlusMa2ArrayStore(declarations, stringArrays);
@@ -505,17 +517,30 @@ class Ma2ScalarSession {
       arrays: this.#arrays,
       defaultNumericScalars: this.defaultNumericScalars,
       nextRandom: this.nextRandom,
+      functions: this.functions,
+      functionBudget: this.#functionBudget,
     };
+  }
+
+  /** Share expanded function work across all expressions in a selected instruction. */
+  resetFunctionBudget(): void {
+    if (this.functions?.size) this.#functionBudget = {remaining: maxMa2FunctionBodyNodes};
   }
 
   /** Consume the shared parser's immutable expression tree without reparsing source. */
   evaluateNode(expression: Expression): Ma2ConstantResult {
-    requireMa2NumericSyntax(expression, true, this.#arrays, this.nextRandom !== undefined);
+    this.validateNode(expression);
     return evaluateTree(expression, this.context());
   }
 
   validateNode(expression: Expression): void {
-    requireMa2NumericSyntax(expression, true, this.#arrays, this.nextRandom !== undefined);
+    requireMa2NumericSyntax(
+      expression,
+      true,
+      this.#arrays,
+      this.nextRandom !== undefined,
+      this.functions,
+    );
   }
 
   validateStringReference(reference: NodeOf<'ArrayReference'>): void {
@@ -687,6 +712,7 @@ class Ma2ScalarSession {
       this.#arrays === null ? null : createBasicPlusMa2ArrayStore(declarations, this.stringArrays);
     this.#scalars.clear();
     this.#arrays = arrays;
+    this.#functionBudget = undefined;
   }
 
   assignElement(
@@ -797,8 +823,18 @@ function evaluateTree(
   const formals = new Map<string, EduSystem30FloatingValue>();
   const activeFunctions = new Set<string>();
   let functionCalls = 0;
+  // Selected MA2 preflight excludes calls to other FN functions within a body.
+  let ma2Formal: {name: string; value: Ma2Value; callLocation: Location} | undefined;
+  const ma2FunctionBudget =
+    context.kind === 'ma2-conformance' && context.functions?.size
+      ? (context.functionBudget ?? {remaining: maxMa2FunctionBodyNodes})
+      : undefined;
   while (pending.length) {
     const frame = pending.pop()!;
+    if ('ma2FunctionExit' in frame) {
+      ma2Formal = undefined;
+      continue;
+    }
     if ('functionName' in frame) {
       activeFunctions.delete(frame.functionName);
       if (frame.prior === undefined) formals.delete(frame.parameter);
@@ -806,6 +842,12 @@ function evaluateTree(
       continue;
     }
     const {node, ready} = frame;
+    if (ma2Formal && !ready && --ma2FunctionBudget!.remaining < 0)
+      fail(
+        'FUNCTION_LIMIT',
+        `Selected MA2 permits at most ${maxMa2FunctionBodyNodes} function body expression nodes per instruction`,
+        ma2Formal.callLocation,
+      );
     let ma2Operation:
       {result: ReturnType<typeof ma2Unary> | Ma2BinaryResult; location: Location} | undefined;
     switch (node.type) {
@@ -836,7 +878,11 @@ function evaluateTree(
           break;
         }
         const value =
-          context.kind === 'native' ? context.variables.get(name) : context.scalars?.get(name);
+          context.kind === 'native'
+            ? context.variables.get(name)
+            : ma2Formal?.name === name
+              ? ma2Formal.value
+              : context.scalars?.get(name);
         if (value === undefined) {
           if (context.kind === 'native' && context.defaultNumericScalars) {
             values.push(0);
@@ -1003,9 +1049,17 @@ function evaluateTree(
             pending.push({node: node.arguments[i], ready: false});
           }
         } else if (context.kind === 'ma2-conformance') {
+          const definition = context.functions?.get(node.name);
           if (node.name === 'RND') {
             if (node.arguments.length) values.pop();
             values.push(context.nextRandom!());
+          } else if (definition) {
+            ma2Formal = {
+              name: definition.parameter.name,
+              value: values.pop()! as Ma2Value,
+              callLocation: node.nameLocation,
+            };
+            pending.push({ma2FunctionExit: true}, {node: definition.expression, ready: false});
           } else {
             const argument = values.pop()! as Ma2Value;
             ma2Operation = {

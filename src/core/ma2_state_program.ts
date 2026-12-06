@@ -60,6 +60,7 @@ function prepareSelectedMa2Program(
     defaultNumericScalars: true,
     stringArrays: true,
     nextRandom: entropyHost ? nextRandom : undefined,
+    functions: candidate.functions,
   });
   const strings = new SelectedMa2StringState({
     validate: (reference) => state.validateStringReference(reference),
@@ -92,6 +93,7 @@ function prepareSelectedMa2Program(
   const supported = new Set([
     'DimStatement',
     'DataStatement',
+    'DefStatement',
     'ReadStatement',
     'RestoreStatement',
     'LetStatement',
@@ -148,6 +150,8 @@ function prepareSelectedMa2Program(
         );
       state.validateNode(statement.expression);
       if (statement.target.type === 'ArrayReference') state.validateNode(statement.target);
+    } else if (statement.type === 'DefStatement') {
+      state.validateNode(statement.expression);
     } else if (statement.type === 'ReadStatement') {
       data.validateRead(statement);
     } else if (statement.type === 'ChangeStatement') {
@@ -333,6 +337,7 @@ function prepareSelectedMa2Program(
     halt: () => void,
   ) {
     const statement = instruction.statement;
+    state.resetFunctionBudget();
     // Whole-source admission rejects every unsupported statement before effects.
     // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     switch (statement.type) {
@@ -415,6 +420,7 @@ function prepareSelectedMa2Program(
         );
       case 'DimStatement':
       case 'DataStatement':
+      case 'DefStatement':
       case 'RemStatement':
         break;
     }
@@ -559,6 +565,7 @@ function prepareSelectedMa2Program(
   }
 
   function sleepDuration(statement: NodeOf<'SleepStatement'>): number {
+    state.resetFunctionBudget();
     const seconds = value(statement.seconds);
     if (!Number.isInteger(seconds) || seconds < 0 || seconds > 32767)
       throw new BasicRuntimeError(

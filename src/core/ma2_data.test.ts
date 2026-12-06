@@ -166,4 +166,31 @@ describe('selected MA2 DATA execution', () => {
     expect(basic.state.diagnostic).toMatchObject({code: 'MA2_NUMERIC_EVENT', label: 10});
     expect(basic.variables).toEqual([{name: 'I', value: 7}]);
   });
+
+  test('reports a READ index function event in its body and consumes only converted fields', () => {
+    const source = '10 READ I,A(FNA(1)),J\n20 READ S$\n30 DATA 7,8,9\n40 DEF FNA(X)=1/(X-X)';
+    const basic = new Basic({}, options);
+    expect(() => basic.run(source)).toThrow('Selected MA2 READ: 61');
+    expect(basic.state.diagnostic).toMatchObject({
+      code: 'MA2_NUMERIC_EVENT',
+      label: 40,
+      line: 4,
+      column: 16,
+    });
+    expect(basic.variables).toEqual([{name: 'I', value: 7}]);
+    expect(basic.arrays[0].values).toEqual(Array.from({length: 11}, () => 0));
+
+    const candidate = prepareSelectedMa2Candidate(source);
+    const numeric = createBasicPlusMa2ArraySession(candidate.arrayDeclarations, {
+      functions: candidate.functions,
+    });
+    const strings = new SelectedMa2StringState();
+    const data = new SelectedMa2Data(candidate.lines, numeric, strings);
+    const [first, second] = candidate.instructions.map(
+      ({statement}) => statement,
+    ) as NodeOf<'ReadStatement'>[];
+    expect(() => data.read(first)).toThrow('Line 40, column 16: Selected MA2 READ: 61');
+    data.read(second);
+    expect(strings.snapshot()).toEqual([{name: 'S$', value: '9'}]);
+  });
 });

@@ -2,7 +2,8 @@ import {historicalNumericIntrinsicNames} from '../core/intrinsics.ts';
 
 // Internal scanner conformance is deliberately separate from public Dialect.
 // A token stream alone cannot supply a historical program's runtime semantics.
-export type LexicalPolicy = 'native' | 'basic-plus-1972-10' | 'altair-8k-4.0' | 'edusystem-30';
+export type LexicalPolicy =
+  'native' | 'basic-plus-1972-10' | 'selected-ma2' | 'altair-8k-4.0' | 'edusystem-30';
 
 interface ScannerPolicy {
   readonly compact: boolean;
@@ -24,6 +25,7 @@ const basicPlus = Object.freeze({
   ma2: true,
   word: historicalWord,
 });
+const selectedMa2 = Object.freeze({...basicPlus, word: selectedMa2Word});
 const altair = Object.freeze({compact: true, maximumLabel: 65535, ma2: false, word: altairWord});
 const eduSystem30 = Object.freeze({...native, eduSystem30: true as const});
 
@@ -33,6 +35,8 @@ export function scannerPolicy(policy: LexicalPolicy = 'native'): ScannerPolicy {
       return native;
     case 'basic-plus-1972-10':
       return basicPlus;
+    case 'selected-ma2':
+      return selectedMa2;
     case 'altair-8k-4.0':
       return altair;
     case 'edusystem-30':
@@ -115,6 +119,16 @@ function historicalWord(source: string, index: number): HistoricalWord | undefin
     const following = source[index + word.length];
     return role !== 'function' || following === undefined || !/[A-Za-z0-9$%]/.test(following);
   });
+}
+
+export const selectedMa2FunctionName = /^FN[A-Z]$/;
+
+function selectedMa2Word(source: string, index: number): HistoricalWord | undefined {
+  const name = source.slice(index, index + 3);
+  if (selectedMa2FunctionName.test(name) && !/[A-Za-z0-9$%]/.test(source[index + 3] ?? ''))
+    return {word: name, role: 'function'};
+  const word = historicalWord(source, index);
+  return word?.word === 'DEF' ? {word: 'DEF', role: 'statement'} : word;
 }
 
 const altairExtraWords: readonly HistoricalWord[] = [

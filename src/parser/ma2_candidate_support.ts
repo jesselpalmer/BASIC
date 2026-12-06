@@ -1,13 +1,14 @@
 import {BasicSyntaxError} from '../core/diagnostic.ts';
-import type {Dialect, ParsedLine, SimpleStatement} from '../core/types.ts';
+import type {Dialect, NodeOf, ParsedLine, SimpleStatement} from '../core/types.ts';
+import type {Instruction} from '../core/instructions.ts';
+import {selectedMa2FunctionName} from './lexical_policy.ts';
 import {validateBasicPlusMa2Candidate} from './ma2_candidate_validation.ts';
 
-// Accepted syntax is deliberately narrower than the shared native AST. This
-// gate checks every instruction, including unreachable lines, before a future
-// statement executor can take ownership of a candidate.
+// Selected source admission checks every instruction, including unreachable lines.
 const candidateStatements = new Set<SimpleStatement['type']>([
   'DimStatement',
   'DataStatement',
+  'DefStatement',
   'ReadStatement',
   'RestoreStatement',
   'ChangeStatement',
@@ -30,7 +31,7 @@ const candidateStatements = new Set<SimpleStatement['type']>([
   'EndStatement',
 ]);
 
-/** Internal first-game statement-form preflight; semantic support is separate. */
+/** Internal statement-form preflight and static function binding. */
 export function preflightBasicPlusMa2Candidate(
   source: string,
   supplied?: readonly ParsedLine[],
@@ -49,5 +50,49 @@ export function preflightBasicPlusMa2Candidate(
         statement.location.label,
       );
   }
-  return candidate;
+  return Object.freeze({...candidate, functions: bindFunctions(candidate.instructions)});
+}
+
+function bindFunctions(
+  instructions: readonly Instruction[],
+): ReadonlyMap<string, NodeOf<'DefStatement'>> {
+  const definitions = new Map<string, NodeOf<'DefStatement'>>();
+  for (const {statement} of instructions) {
+    if (statement.type !== 'DefStatement') continue;
+    if (definitions.has(statement.name))
+      throw new BasicSyntaxError(
+        'DUPLICATE_FUNCTION',
+        `Duplicate DEF for ${statement.name}`,
+        statement.location.start,
+        statement.location.label,
+      );
+    definitions.set(statement.name, statement);
+  }
+  for (const {statement} of instructions) {
+    const pending: unknown[] = [statement];
+    while (pending.length) {
+      const node = pending.pop();
+      if (node === null || typeof node !== 'object') continue;
+      if ('type' in node && node.type === 'CallExpression') {
+        const call = node as NodeOf<'CallExpression'>;
+        const userFunction = selectedMa2FunctionName.test(call.name);
+        if (statement.type === 'DefStatement' && (userFunction || call.name === 'RND'))
+          throw new BasicSyntaxError(
+            'UNSUPPORTED_MA2_FUNCTION',
+            'Selected MA2 DEF bodies cannot call FN functions or RND',
+            call.nameLocation.start,
+            call.nameLocation.label,
+          );
+        if (userFunction && !definitions.has(call.name))
+          throw new BasicSyntaxError(
+            'UNDEFINED_FUNCTION',
+            `No numbered DEF for ${call.name}`,
+            call.nameLocation.start,
+            call.nameLocation.label,
+          );
+      }
+      for (const child of Object.values(node).reverse()) pending.push(child);
+    }
+  }
+  return definitions;
 }

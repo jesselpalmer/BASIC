@@ -94,8 +94,8 @@ export class SelectedMa2Data {
           throw new BasicRuntimeError(
             result.kind === 'numeric-event' ? 'MA2_NUMERIC_EVENT' : 'UNSUPPORTED_MA2_VALUE',
             `Selected MA2 READ: ${result.kind === 'numeric-event' ? result.code : result.reason}`,
-            target.location.start,
-            target.location.label,
+            result.location.start,
+            result.location.label,
           );
       },
     );
