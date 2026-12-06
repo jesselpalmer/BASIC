@@ -11,11 +11,15 @@ indices. For example, with `INPUT I,A(I),A(A(I))`, replying `2,3,17` sets
 `I` to 2, `A(2)` to 3, and `A(3)` to 17. A malformed field is retried
 before an out-of-bounds subscript reports an error at the INPUT line.
 
-The portable profile admits up to three numeric targets and waits for all
-fields before committing them. Cancelling a partial read preserves all
-targets. The archive also accepts at least four targets and checks each
-subscript after its own field, so an early invalid subscript may be reported
-before prompting for a later missing field.
+The portable profile accepts up to ten numeric targets when all are indexed.
+A list containing a scalar accepts up to three targets. The archived
+[DIGITS input probe](digits-source-review.md#archived-edusystem-30-observations)
+shows the interpreter prompting for a tenth value after receiving nine.
+The listing stores all ten values in an implicit array.
+The portable profile waits for all fields before committing them. Cancelling
+a partial read preserves all targets. The archive checks each subscript after
+its own field, so an early invalid subscript may be reported before it prompts
+for a later missing field.
 
 The [reference transcripts](edusystem30-indexed-input-reference.json)
 omit the OS/8 banner, echoed answers, and final READY prompt. Verify them
