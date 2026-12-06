@@ -162,7 +162,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   MAT, numeric/string behavior and line continuations need edition-specific evidence.
 - **boat.bas / bull.bas / buzzwd.bas:** NOTES identifies reconstructed or
   unreliable source portions; compare scans and record corrections individually.
-- **animal.bas / dogs.bas / mnoply.bas / mnopfl.bas / life.bas:** verify actual
+- **animal.bas:** the [source review](animal-source-review.md) verifies DIGITAL
+  RSTS-11 attribution, the printed opening string and source differences.
+  File/channel behavior and original-interpreter acceptance remain open.
+- **dogs.bas / mnoply.bas / mnopfl.bas / life.bas:** verify actual
   file/channel/device/terminal dependencies. Other files use CHAIN and may have
   missing menu targets. External dependencies remain blockers until resolved.
 - **queen.bas:** label 99999 exceeds native 65535, but DECsystem-10's manual
