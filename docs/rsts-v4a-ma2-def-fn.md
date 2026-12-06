@@ -100,10 +100,10 @@ The selected profile runs the forward typed definitions and word arithmetic
 covered by the compatible probes. It supports explicit `%` literals inside
 function bodies and arguments, keeps its existing whole-source checks, and
 stops at numeric execution errors. The archived entry warnings and continuation
-paths remain archive evidence. The selected PRINT formatter retains its
-existing integer output domain, while numeric expression results such as
-`3.5` remain usable in assignments. String results or parameters, zero or
-multiple arguments, and the `FNEND` block cases remain outside this slice.
+paths remain archive evidence. Numeric expression results such as `3.5` are
+usable in assignments and ordinary `PRINT`. String results or parameters,
+zero or multiple arguments, and the `FNEND` block cases remain outside this
+slice. [Selected numeric PRINT](rsts-v4a-ma2-float-print.md#selected-profile-implementation)
 
 ## Replay
 
