@@ -77,6 +77,19 @@ save/filesystem behavior described in [first-game observations](first-game-runti
 These calls observe internal numeric state; normalized PRINT is transport and
 does not certify terminal formatting, defaults, files, RNG or a public dialect.
 
+## Selected SGN
+
+The October 1972 BASIC-PLUS manual §3.7.1 defines `SGN(X)` for one numeric
+argument. The selected MA2 profile returns canonical MA2 -1, 0 or 1 from the
+stored operand's sign and zero. A V04B-17 archive probe returned the same
+results for numeric array cells and magnitudes of `1E-37` with both signs.
+The archive also accepted `PRINT "X" SGN(-1)` and `PRINT SGN(-1) "X"`,
+which use adjacent text and numeric items. The parser and evaluator use the
+existing MA2 admission and word checks.
+[October 1972 BASIC-PLUS manual, §3.7.1](https://www.bitsavers.org/pdf/dec/pdp11/rsts-11/V004/DEC-11-ORBPA-A-D_BASIC-PLUS_LangMan_Oct72.pdf#page=50)
+
+## Numeric comparison capture
+
 The [CMPF capture script](../scripts/research/capture-ma2-comparisons.py) makes
 755 calls: 345 less, 65 equal and 345 greater. It supplies right words at
 140000/140002, left at 140004/140006, R1=140000, SP=150000 and a return to

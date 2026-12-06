@@ -55,7 +55,7 @@ outcome.
 | `core/basic_plus_ma2_literal.ts`      | Internal raw-token MA2 literal binding and supplied raw/word validation; historical parser activation remains gated.                       |
 | `core/foreign_literal.ts`             | Iterative cycle-safe foreign literal search for native Program/Evaluator pre-effect rejection.                                             |
 | `core/basic_plus_ma2_conversion.ts`   | Internal bounded selected-MA2 VAL/numeric READ conversion facts; execution owns diagnostics, targets and cursor commits.                   |
-| `core/basic_plus_ma2_values.ts`       | Internal canonical MA2 INT/ABS/negation, numeric ordering and exact value observation; public binding stays separate.                      |
+| `core/basic_plus_ma2_values.ts`       | Internal canonical MA2 INT/ABS/SGN/negation, numeric ordering and exact value observation; public binding stays separate.                  |
 | `core/basic_plus_strings.ts`          | Internal bounded byte-string conformance helpers; unsupported historical edges remain explicit outcomes.                                   |
 | `core/intrinsics.ts`                  | Immutable native signatures shared by parsing/inference/evaluation, plus the non-executable historical inventory.                          |
 | `core/source_document.ts`             | Strict versioned source+dialect envelope codec; decoding never infers or executes a profile.                                               |

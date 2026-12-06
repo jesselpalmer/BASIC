@@ -217,12 +217,13 @@ test.each(['SGN', 'SGN()', 'SGN(1,2)', 'SGN("1")'])(
   },
 );
 
-test('SGN preserves native scalar and array names and remains unavailable to other profiles', () => {
+test('SGN preserves native scalar and array names and remains unavailable in Altair', () => {
   const source = '10 DIM SGN(1)\n20 SGN=3\n30 SGN(1)=4\n40 PRINT SGN;SGN(1)\n50 END';
   const writes: string[] = [];
   new Basic({write: (text) => writes.push(text)}).run(source);
   expect(writes.join('')).toBe('34\n');
 
-  for (const dialect of ['basic-plus-v4a12-ma2', 'altair-8k-4.0'] as const)
-    expect(() => parseProgram('10 PRINT SGN(1)\n20 END', {dialect})).toThrow(BasicSyntaxError);
+  expect(() => parseProgram('10 PRINT SGN(1)\n20 END', {dialect: 'altair-8k-4.0'})).toThrow(
+    BasicSyntaxError,
+  );
 });
