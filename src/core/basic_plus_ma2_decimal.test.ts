@@ -1,5 +1,8 @@
 import {describe, expect, test} from 'bun:test';
-import {basicPlusMa2DecimalLiteral} from './basic_plus_ma2_decimal.ts';
+import {
+  formatBasicPlusMa2PrintNumber,
+  basicPlusMa2DecimalLiteral,
+} from './basic_plus_ma2_decimal.ts';
 import reference from './__tests__/ma2-decimal-reference.json';
 
 describe('internal selected-MA2 decimal source literals', () => {
@@ -126,4 +129,14 @@ describe('internal selected-MA2 decimal source literals', () => {
       expect(() => Object.assign(actual, {kind: 'changed'})).toThrow(TypeError);
     },
   );
+});
+
+// Exact CVT$F byte inputs exercised on the pinned V4A-12 terminal.
+test.each([
+  [[0x0080, 0], ' .293874E-38 '],
+  [[0x8080, 0], '-.293874E-38 '],
+  [[0x7fff, 0xffff], ' .170141E 39 '],
+  [[0xffff, 0xffff], '-.170141E 39 '],
+] as const)('selected PRINT formats stored endpoint %s', (words, expected) => {
+  expect(formatBasicPlusMa2PrintNumber(words)).toBe(expected);
 });

@@ -1,12 +1,13 @@
 import {describe, expect, test} from 'bun:test';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import archivedPrint from '../../docs/rsts-v4a-ma2-float-print-reference.json';
 import {validateBasicPlusMa2Candidate} from '../parser/ma2_candidate_validation.ts';
 import {parseBasicPlusMa2Candidate} from '../parser/parser.ts';
 import {BasicSyntaxError} from './diagnostic.ts';
 import Basic, {createInternalSelectedBasic} from './runtime.ts';
 import {createSelectedMa2Session} from './ma2_state_program.ts';
-import {injectMa2Value} from './ma2_value.ts';
+import {bindMa2Words, injectMa2Value} from './ma2_value.ts';
 import {Ma2StatementOutput} from './ma2_statement_output.ts';
 import type {Expression, NodeOf} from './types.ts';
 import type {Ma2Value} from './ma2_value.ts';
@@ -147,6 +148,53 @@ describe('selected MA2 statement output', () => {
       'halted',
     );
     expect(writes).toEqual([long + '\n']);
+  });
+
+  for (const probe of archivedPrint.probes.filter(({name}) => name !== 'TIES')) {
+    test(`matches archived ordinary numeric PRINT probe ${probe.name}`, () => {
+      const writes: string[] = [];
+      const basic = new Basic(
+        {write: (text) => writes.push(text)},
+        {dialect: 'basic-plus-v4a12-ma2'},
+      );
+      expect(basic.run(probe.listing).status).toBe('halted');
+      expect(writes.join('')).toBe(probe.runs[0].replaceAll('\r\n', '\n'));
+      writes.length = 0;
+      expect(basic.run().status).toBe('halted');
+      expect(writes.join('')).toBe(probe.runs[1].replaceAll('\r\n', '\n'));
+    });
+  }
+
+  test('formats halfway values from the exact conversion bytes in the archive', () => {
+    const ties = archivedPrint.probes.find(({name}) => name === 'TIES')!;
+    const output = new Ma2StatementOutput(() => {});
+    const line = parseBasicPlusMa2Candidate('10 PRINT A')[0].statement;
+    if (line.type !== 'PrintStatement') throw Error('Expected PRINT');
+    for (const row of ties.runs[0].trimEnd().split('\r\n')) {
+      const [printed, lowHigh, lowLow, highHigh, highLow] = row.trimStart().split(/ +/);
+      const stored = bindMa2Words([
+        Number(highHigh) * 256 + Number(highLow),
+        Number(lowHigh) * 256 + Number(lowLow),
+      ]);
+      if (stored.kind !== 'value') throw Error('Expected archived MA2 words');
+      const field = (printed.startsWith('-') ? '' : ' ') + printed + ' ';
+      expect(output.execute(line, () => stored.value)).toEqual({
+        kind: 'value',
+        text: field + '\n',
+        column: 0,
+      });
+    }
+  });
+
+  test('wraps rounded fields and discards a partial statement on a later numeric event', () => {
+    const writes: string[] = [];
+    const basic = new Basic(
+      {write: (text) => writes.push(text)},
+      {dialect: 'basic-plus-v4a12-ma2'},
+    );
+    const source = '10 PRINT TAB(71);.5;\n20 PRINT "X",1E7\n30 PRINT .125;SQR(-1)\n40 END';
+    expect(() => basic.run(source)).toThrow('numeric-event: 54');
+    expect(writes).toEqual([' '.repeat(72) + '\n.5 ', 'X' + ' '.repeat(10) + ' .1E 8 \n']);
   });
 
   test('keeps selected PRINT USING margin rejection atomic', () => {
@@ -318,10 +366,6 @@ describe('selected MA2 statement output', () => {
   test('does not write or advance cursor on unsupported value, image, or failed host write', () => {
     const writes: string[] = [];
     const output = new Ma2StatementOutput((text) => writes.push(text));
-    expect(output.execute(statement(360), () => number(0.5))).toEqual({
-      kind: 'unsupported',
-      reason: 'integer-domain',
-    });
     expect(output.execute(statement(74), () => 'bad')).toEqual({
       kind: 'unsupported',
       reason: 'image',

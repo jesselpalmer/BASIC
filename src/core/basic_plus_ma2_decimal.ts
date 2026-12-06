@@ -1,5 +1,6 @@
-/** Internal complete unsigned MA2 literal spellings; no READ/VAL/input policy. */
+/** Internal conversion between canonical MA2 words and decimal text. */
 import {basicPlusMa2Arithmetic} from './basic_plus_ma2.ts';
+import {observeBasicPlusMa2} from './basic_plus_ma2_values.ts';
 
 type Words = readonly [number, number];
 export type BasicPlusMa2DecimalResult =
@@ -108,4 +109,56 @@ export function basicPlusMa2DecimalLiteral(raw: string): BasicPlusMa2DecimalResu
     bit++;
   }
   return value(words);
+}
+
+/** Prepare one signed and padded numeric field for selected ordinary PRINT. */
+export function formatBasicPlusMa2PrintNumber(words: readonly number[]): string | null {
+  const observed = observeBasicPlusMa2(words);
+  if (observed.kind !== 'value') return null;
+  if (observed.value === 0) return ' 0 ';
+
+  const belowOne = Math.abs(observed.value) < 1;
+  const sign = observed.value < 0 ? '-' : ' ';
+  let magnitude: Words = [words[0] & 0x7fff, words[1]];
+  let point = belowOne ? 0 : 1;
+  const boundaries = belowOne ? negativePowers : positivePowers;
+  const scales = belowOne ? positivePowers : negativePowers;
+
+  // The archived PRINT conversion normalizes in descending powers of ten.
+  // Positive normalized words compare in high-word, then low-word order.
+  for (let bit = boundaries.length - 1; bit >= 0; bit--) {
+    const [high, low] = boundaries[bit];
+    const order = magnitude[0] - high || magnitude[1] - low;
+    if (belowOne ? order > 0 : order < 0) continue;
+    const scaled = basicPlusMa2Arithmetic(magnitude, 'multiply', scales[bit]);
+    if (scaled.kind !== 'value') return null;
+    magnitude = scaled.words;
+    point += (belowOne ? -1 : 1) * 2 ** bit;
+  }
+
+  // The loader selects 10^7 below one and 10^6 otherwise (077432..077440).
+  // Rounding uses the seventh digit of this MA2 product, after truncation.
+  const factor: Words = belowOne ? [0o46030, 0o113200] : [0o45164, 0o22000];
+  const scaled = basicPlusMa2Arithmetic(magnitude, 'multiply', factor);
+  if (scaled.kind !== 'value') return null;
+  const decimal = observeBasicPlusMa2(scaled.words);
+  if (decimal.kind !== 'value') return null;
+
+  let leadingDigits = Math.trunc(decimal.value);
+  if (leadingDigits >= 10_000_000) {
+    leadingDigits = Math.trunc(leadingDigits / 10);
+    point++;
+  }
+  let rounded = Math.trunc((leadingDigits + 5) / 10);
+  if (rounded === 1_000_000) {
+    rounded = 100_000;
+    point++;
+  }
+  const digits = String(rounded).replace(/0+$/, '');
+
+  const positions = point < 0 ? digits.length - point : Math.max(digits.length, point);
+  if (positions > 6) return `${sign}.${digits}E${point < 0 ? '' : ' '}${point} `;
+  if (point <= 0) return `${sign}.${'0'.repeat(-point)}${digits} `;
+  if (point >= digits.length) return `${sign}${digits.padEnd(point, '0')} `;
+  return `${sign}${digits.slice(0, point)}.${digits.slice(point)} `;
 }

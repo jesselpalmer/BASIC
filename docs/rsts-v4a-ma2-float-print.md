@@ -46,8 +46,7 @@ conversion.
 The `TIES` probe checks exact stored values at two decimal halfway points.
 The captured `CVTF$` bytes use the calibrated order from the V4A build record.
 The negative values have byte 192 in place of 64. All four tests round away
-from zero at the sixth significant digit. Other halfway inputs and the
-complete formatter algorithm remain open. [V4A conversion byte order](rsts-v4a-build.md)
+from zero at the sixth significant digit. [V4A conversion byte order](rsts-v4a-build.md)
 
 | Exact magnitude      | Positive `CVTF$` bytes | Positive output | Negative output |
 | -------------------- | ---------------------- | --------------- | --------------- |
@@ -57,17 +56,34 @@ complete formatter algorithm remain open. [V4A conversion byte order](rsts-v4a-b
 In `ZONES`, semicolon adds no spacing beyond the numeric fields. The bracketed
 fraction is `[ .125 ]`. Commas put `-.125` at zero-based column 14 and the next
 exponential field's leading blank at column 28. `INTS` includes archived
-integral results above the repository profile's current 46,500 limit.
+integral results above the profile's earlier 46,500 limit.
 [Selected terminal layout](print-layout-conformance.md)
 
-## Selected-profile boundary
+## Selected-profile implementation
+
+Ordinary `PRINT` follows the numeric conversion used by `PRINTA` at octal
+`075432` in the pinned loader. It normalizes the magnitude in descending
+powers of ten from the shared MA2 decimal table, retaining each stored
+multiplication result. The routine scales the normalized value by one of the
+stored factors at `077432..077440`, extracts decimal digits from the integral
+part and rounds from the seventh significant digit. It trims redundant
+fractional zeros before testing whether fixed form fits. This scaling explains
+why the exact stored value `999999.5` prints as `999999`, while the magnitudes
+in `TIES` round up. Separate exact `CVT$F` probes at the two exponent extremes
+produced `.293874E-38` and `.170141E 39` for the minimum positive and maximum
+positive words. The formatted numeric field uses the same text layout as
+ordinary strings. [Pinned loader](rsts-v4a-build.md) ·
+[Selected PRINT syntax](language-v1.md#print)
+
+## Earlier selected-profile boundary
 
 At `1fe68a9`, the pinned ORBIT listing reaches its first inputs in the
 repository's selected MA2 profile. With the host random callback returning
 `0.5` and responses `0` and `200`, its first distance report reaches label 440
-and raises `UNSUPPORTED_MA2_VALUE` with reason `integer-domain`. This is one
-controlled run of the pinned transcription. Its original interpreter and
-full gameplay remain unverified. [Corpus ledger](classic-games-ledger.json)
+and raises `UNSUPPORTED_MA2_VALUE` with reason `integer-domain`. With numeric
+formatting enabled, the same controlled inputs print `226.434` and reach the
+third input. The original interpreter and full gameplay remain unverified.
+[Corpus ledger](classic-games-ledger.json)
 
 ## Replay
 
