@@ -252,6 +252,12 @@ class Scanner {
   acceptHistoricalWord(word: string) {
     if (!this.historicalWordAllowed(word))
       this.fail('UNSUPPORTED_LEXICAL_FORM', 'Unsupported or misplaced historical word');
+    if (word === 'DATA' && this.policy.rejectInlineData) {
+      const previous = this.tokens.at(-1);
+      // The physical-row DATA scanner would consume an ELSE branch delimiter.
+      if (previous?.type === 'KEYWORD' && (previous.value === 'THEN' || previous.value === 'ELSE'))
+        this.fail('UNSUPPORTED_BRANCH', 'Unsupported selected MA2 inline branch body');
+    }
     if (word === 'THEN' || word === 'ELSE') {
       if (word === 'ELSE') this.openConditionals--;
       this.statementStart = true;

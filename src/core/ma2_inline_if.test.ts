@@ -137,6 +137,36 @@ test.each(['DIM A(1)', 'DATA "X"', 'FOR I=1 TO 2', 'NEXT I', 'INPUT A'])(
   },
 );
 
+test.each([
+  ['IF 1=1 THEN ', ' ELSE PRINT "BODY"', 3, 16],
+  ['IF 1=0 THEN PRINT "BODY" ELSE ', '', 3, 34],
+  ['IF 1=0 THEN IF 1=0 THEN PRINT "INNER"\n\rELSE ', ' ELSE PRINT "OUTER"', 4, 6],
+])('rejects inline DATA after %s before scanning its fields', (branch, suffix, line, column) => {
+  const prefix = '10 PRINT "EARLY"\r\n20 END\r\n30 ' + branch;
+  const source = prefix + 'DATA "X"' + suffix + '\r\n';
+  const writes: string[] = [];
+  const basic = new Basic({write: (text) => writes.push(text)}, {dialect});
+
+  try {
+    basic.run(source);
+    throw Error('Expected an unsupported branch diagnostic');
+  } catch (error) {
+    expect(error).toMatchObject({
+      diagnostic: {code: 'UNSUPPORTED_BRANCH', label: 30, line, column, offset: prefix.length},
+    });
+  }
+  expect(writes).toEqual([]);
+});
+
+test('scans ordinary DATA after an inline conditional and colon', () => {
+  const source = '10 IF 1=1 THEN PRINT "BODY":DATA "ELSE"\n20 READ A$\n30 PRINT A$\n40 END';
+  const writes: string[] = [];
+  const basic = new Basic({write: (text) => writes.push(text)}, {dialect});
+
+  expect(basic.run(source).status).toBe('halted');
+  expect(writes).toEqual(['BODY\n', 'ELSE\n']);
+});
+
 test('evaluates only the chosen arm and preserves atomic selected PRINT on errors', () => {
   const writes: string[] = [];
   const basic = new Basic({write: (text) => writes.push(text)}, {dialect});
