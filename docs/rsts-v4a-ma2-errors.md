@@ -1,11 +1,11 @@
 # Error handling on archived RSTS V4A-12 MA2
 
-Twenty-six authored BASIC-PLUS programs ran on the reconstructed `RSTS V4A-12
+Twenty-seven authored BASIC-PLUS programs ran on the reconstructed `RSTS V4A-12
 V4A12MA2` image. The [reference](rsts-v4a-ma2-errors-reference.json) preserves
 the source entry, LIST, and two consecutive RUN transcripts per program. They
 cover the control flow behind the error-handler dependency in [issue #128][issue]
 and the behavior from [the V4A square-root probes](rsts-v4a-ma2-sqr.md#negative-arguments).
-All twenty-six listings matched the numbered lines submitted at the terminal.
+All twenty-seven listings matched the numbered lines submitted at the terminal.
 
 | Probe    | Observed behavior                                                                                                                                                                                                                   |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,6 +35,7 @@ All twenty-six listings matched the numbered lines submitted at the terminal.
 | `GOSEP`  | A bare register can precede `GO TO` without a separating space. The computed transfer selects the first target.                                                                                                                     |
 | `SUBREG` | A bare register can precede `GOSUB` without a separating space. The computed call selects the first target and returns.                                                                                                             |
 | `QREG`   | Either register can adjoin a PRINT string. A double-quoted string immediately after a register can terminate at the physical line end.                                                                                              |
+| `ELSREG` | A compact `ELSE` follows a bare register in each `PRINT` arm. The selected branches print the trapped subscript error 55 and numbered line 30.                                                                                      |
 
 `BASE` ran first on the fresh monitor. Its second RUN shows that starting a
 program again can retain an earlier error number even when `ERL` at entry is
@@ -68,8 +69,9 @@ error or another fault during handling. The archived monitor's default
 continuation value for negative `SQR` is outside this slice. Assignment and
 PRINT keep their existing commit points. `READ` consumes the current DATA item
 before computing the target subscript. The selected handler mapping covers the
-two recorded runtime events. ANIMAL's file and channel failures, cleanup, and
-retry sequence still require dedicated captures.
+two recorded runtime events. Archived sequential-file errors have separate
+reference captures. ANIMAL’s full save, reload, and fallback sequence still
+requires verification. [File-channel evidence](rsts-v4a-ma2-file-channels.md) ·
 [ANIMAL source review](animal-source-review.md#execution-evidence-still-required)
 
 ## Replay

@@ -436,6 +436,21 @@
         " 55 ERR\r\n 30 ERL\r\nPREFIX 55 \r\nPREFIX 30 SUFFIX\r\n",
         " 55 ERR\r\n 30 ERL\r\nPREFIX 55 \r\nPREFIX 30 SUFFIX\r\n"
       ]
+    },
+    {
+      "name": "ELSREG",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM A(2)\r",
+        "30 PRINT A(3)\r",
+        "40 END\r",
+        "100 IF1=1THENPRINT ERRELSEPRINT \"WRONG\"\r",
+        "110 IF1=0THENPRINT ERRELSEPRINT ERL\r",
+        "120 RESUME 40\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 PRINT A(3)\r\n40 END\r\n100 IF1=1THENPRINT ERRELSEPRINT \"WRONG\"\r\n110 IF1=0THENPRINT ERRELSEPRINT ERL\r\n120 RESUME 40\r\n",
+      "runs": [" 55 \r\n 30 \r\n", " 55 \r\n 30 \r\n"]
     }
   ]
 }
