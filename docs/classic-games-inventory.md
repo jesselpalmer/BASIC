@@ -169,7 +169,10 @@ result; the unresolved rows and release blockers below remain authoritative.
 - **animal.bas:** the [source review](animal-source-review.md) verifies DIGITAL
   RSTS-11 attribution, the printed opening string and source differences.
   File/channel behavior and original-interpreter acceptance remain open.
-- **dogs.bas / mnoply.bas / mnopfl.bas / life.bas:** verify actual
+- **dogs.bas:** the [source review](dogs-source-review.md) identifies DIGITAL
+  EduSystem 50, source differences and the disk record and terminal dependencies.
+  First-run and restart persistence need archived execution.
+- **mnoply.bas / mnopfl.bas / life.bas:** verify actual
   file/channel/device/terminal dependencies. Other files use CHAIN and may have
   missing menu targets. External dependencies remain blockers until resolved.
 - **queen.bas:** label 99999 exceeds native 65535, but DECsystem-10's manual
