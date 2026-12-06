@@ -60,6 +60,7 @@ function prepareSelectedMa2Program(
   const state = createBasicPlusMa2ArraySession(candidate.arrayDeclarations, {
     defaultNumericScalars: true,
     stringArrays: true,
+    wordScalars: true,
     nextRandom: entropyHost ? nextRandom : undefined,
     functions: candidate.functions,
   });
@@ -162,7 +163,10 @@ function prepareSelectedMa2Program(
         strings.validateAssignment(statement);
         continue;
       }
-      if (statement.target.name.endsWith('$') || statement.target.name.endsWith('%'))
+      if (
+        statement.target.name.endsWith('$') ||
+        (statement.target.type === 'ArrayReference' && statement.target.name.endsWith('%'))
+      )
         throw new BasicSyntaxError(
           'UNSUPPORTED_MA2_EXECUTION',
           'Selected MA2 state execution requires numeric targets',

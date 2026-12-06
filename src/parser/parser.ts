@@ -152,7 +152,7 @@ class Parser {
   conditionalDepth = 0;
   branchDepth = 0;
   lineStatementCount = 0;
-  integerFunctionOperands = false;
+  allowWordLiterals = false;
   constructor(
     source: string,
     {line = 1, offset = 0, dialect}: SourceOptions = {},
@@ -628,7 +628,10 @@ class Parser {
   assignment(command: Token, name: TokenOf<'IDENTIFIER'>): NodeOf<'LetStatement'> {
     const target = this.reference(name);
     this.expect('OPERATOR', '=', 'Expected = after the variable name');
-    const expression = this.expression();
+    const expression = this.wordOperands(
+      this.candidate && target.type === 'Variable' && target.name.endsWith('%'),
+      () => this.expression(),
+    );
     const forModifier = this.forModifier(command, expression);
     let ifModifier: Comparison | undefined;
     if (this.candidate && !forModifier && this.at('KEYWORD', 'IF')) {
@@ -1060,6 +1063,8 @@ class Parser {
     const name = this.expect('IDENTIFIER', undefined, 'Expected a numeric loop variable');
     if (name.value.endsWith('$'))
       this.fail('TYPE_MISMATCH', 'Loop variables must be numeric', name);
+    if (this.candidate && name.value.endsWith('%'))
+      this.fail('UNSUPPORTED_MA2_LOOP', 'Selected MA2 loops require a floating scalar', name);
     return this.node('Variable', name, name, {name: name.value});
   }
 
@@ -1079,7 +1084,7 @@ class Parser {
     const parameter = this.functionParameter();
     this.expect('PUNCTUATION', ')', 'Expected ) after the function parameter');
     this.expect('OPERATOR', '=', 'Expected = before the function body');
-    const expression = this.functionOperands(this.candidate, () => this.expression());
+    const expression = this.wordOperands(this.candidate, () => this.expression());
     if (this.candidate && (this.lineStatementCount !== 1 || !this.atEnd()))
       this.fail('UNSUPPORTED_MA2_FUNCTION', 'Selected MA2 DEF requires its own line', command);
     return this.node('DefStatement', command, expression, {
@@ -1101,13 +1106,13 @@ class Parser {
     return this.node('Variable', parameter, parameter, {name: parameter.value});
   }
 
-  functionOperands<T>(allowInteger: boolean, parse: () => T): T {
-    if (!allowInteger || this.integerFunctionOperands) return parse();
-    this.integerFunctionOperands = true;
+  wordOperands<T>(allowWords: boolean, parse: () => T): T {
+    if (!allowWords || this.allowWordLiterals) return parse();
+    this.allowWordLiterals = true;
     try {
       return parse();
     } finally {
-      this.integerFunctionOperands = false;
+      this.allowWordLiterals = false;
     }
   }
 
@@ -1199,7 +1204,7 @@ class Parser {
     const token = this.peek();
     if (token.type === 'RAW_NUMBER') {
       this.take();
-      const result = prepareBasicPlusMa2Literal(token, this.integerFunctionOperands);
+      const result = prepareBasicPlusMa2Literal(token, this.allowWordLiterals);
       if (result.kind === 'unsupported')
         this.fail(
           'UNSUPPORTED_NUMERIC_LITERAL',
@@ -1270,7 +1275,7 @@ class Parser {
   ): Expression {
     const open = this.expect('PUNCTUATION', '(', `Expected ( after ${name.value}`);
     return this.nested(open, () => {
-      const args = this.functionOperands(
+      const args = this.wordOperands(
         this.candidate && selectedMa2FunctionName.test(name.value),
         () => {
           const expressions: Expression[] = [];

@@ -3,14 +3,14 @@ import Basic from './runtime.ts';
 import {createSelectedMa2Session, runSelectedMa2Opening} from './ma2_state_program.ts';
 
 describe('selected MA2 whole-program execution preflight', () => {
-  test('rejects typed scalar references inside otherwise numeric expressions before effects', () => {
+  test('rejects string scalar references inside otherwise numeric expressions before effects', () => {
     const output: string[] = [];
     const basic = new Basic(
       {write: (text) => output.push(text)},
       {dialect: 'basic-plus-v4a12-ma2'},
     );
 
-    for (const expression of ['B$+1', '-(B$*2)', 'B%/4']) {
+    for (const expression of ['B$+1', '-(B$*2)']) {
       const line = `30 LET A = ${expression}`;
       try {
         basic.run(`10 PRINT "EARLY"\n20 END\n${line}`);
