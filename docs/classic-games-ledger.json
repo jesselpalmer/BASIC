@@ -555,10 +555,11 @@
         "title": "BATTLE",
         "referencePage": 34,
         "dialectHint": "HP?",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 35
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
       "verifiedDialect": null,
       "observedFeatureLabels": {
@@ -580,6 +581,7 @@
         "column": 9,
         "offset": 176
       },
+      "reviewRecord": "battle-spacwr-source-review.md#battle",
       "behaviorStatus": "not-run",
       "blockers": [
         "source-certification",
@@ -3486,10 +3488,12 @@
         "title": "SPACWR",
         "referencePage": 210,
         "dialectHint": "BASIC-PLUS",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 202
       },
       "role": "listing",
       "sourceStatus": "unresolved",
+      "reviewRecord": "battle-spacwr-source-review.md#spacwr",
       "dialectStatus": "unverified",
       "verifiedDialect": null,
       "observedFeatureLabels": {
