@@ -60,7 +60,7 @@ function prepareSelectedMa2Program(
   };
   const errorRegisters = {ERR: 0, ERL: 0};
   let handlerTarget: NodeOf<'NumberLiteral'> | null = null;
-  let resumeLabel: number | null = null;
+  let activeError: SelectedMa2ErrorEvent | null = null;
   const state = createBasicPlusMa2ArraySession(candidate.arrayDeclarations, {
     defaultNumericScalars: true,
     stringArrays: true,
@@ -359,14 +359,14 @@ function prepareSelectedMa2Program(
     });
 
   function trap(error: unknown, currentFlow: ControlFlow): boolean {
-    if (!(error instanceof SelectedMa2ErrorEvent) || handlerTarget === null || resumeLabel !== null)
+    if (!(error instanceof SelectedMa2ErrorEvent) || handlerTarget === null || activeError !== null)
       return false;
     const label = error.diagnostic.label;
     if (label === null) return false;
     // The fault's numbered line can be a DEF line reached through an expression call.
     errorRegisters.ERR = error.errorNumber;
     errorRegisters.ERL = label;
-    resumeLabel = label;
+    activeError = error;
     currentFlow.jump(handlerTarget.value, handlerTarget.location);
     return true;
   }
@@ -431,9 +431,10 @@ function prepareSelectedMa2Program(
       }
       case 'OnErrorStatement':
         handlerTarget = statement.target.value === 0 ? null : statement.target;
+        if (handlerTarget === null && activeError !== null) throw activeError;
         break;
       case 'ResumeStatement': {
-        const label = statement.target?.value || resumeLabel;
+        const label = statement.target?.value || (activeError?.diagnostic.label ?? null);
         if (label === null)
           throw new BasicRuntimeError(
             'RESUME_WITHOUT_ERROR',
@@ -442,7 +443,7 @@ function prepareSelectedMa2Program(
             statement.location.label,
           );
         currentFlow.jump(label, statement.target?.location ?? statement.location);
-        resumeLabel = null;
+        activeError = null;
         break;
       }
       case 'ReturnStatement':

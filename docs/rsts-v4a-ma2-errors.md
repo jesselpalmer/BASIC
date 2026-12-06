@@ -1,11 +1,11 @@
 # Error handling on archived RSTS V4A-12 MA2
 
-Eighteen authored BASIC-PLUS programs ran on the reconstructed `RSTS V4A-12
+Twenty-one authored BASIC-PLUS programs ran on the reconstructed `RSTS V4A-12
 V4A12MA2` image. The [reference](rsts-v4a-ma2-errors-reference.json) preserves
 the source entry, LIST, and two consecutive RUN transcripts per program. They
 cover the control flow behind the error-handler dependency in [issue #128][issue]
 and the behavior from [the V4A square-root probes](rsts-v4a-ma2-sqr.md#negative-arguments).
-All eighteen listings matched the numbered lines submitted at the terminal.
+All twenty-one listings matched the numbered lines submitted at the terminal.
 
 | Probe    | Observed behavior                                                                                                                                                                                                                   |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -27,6 +27,9 @@ All eighteen listings matched the numbered lines submitted at the terminal.
 | `WAITER` | An error while evaluating a `SLEEP` duration transfers directly to the handler.                                                                                                                                                     |
 | `READSQ` | A square-root fault while computing a `READ` target's subscript raises error 54. The next `READ` receives the second DATA item.                                                                                                     |
 | `READBS` | An out-of-range `READ` target subscript raises error 55. The next `READ` receives the second DATA item.                                                                                                                             |
+| `OFFBOU` | Disabling the handler during error 55 prints the original subscript diagnostic at line 30 and ends the run.                                                                                                                         |
+| `OFFSQR` | Disabling the handler during error 54 prints the original square-root diagnostic at line 20 and ends the run.                                                                                                                       |
+| `OFFCLR` | Disabling the handler after `RESUME 40` continues at the next statement and preserves `ERR=55` and `ERL=30`.                                                                                                                        |
 
 `BASE` ran first on the fresh monitor. Its second RUN shows that starting a
 program again can retain an earlier error number even when `ERL` at entry is
@@ -35,10 +38,12 @@ zero. The other recorded pairs each produced equal RUN bodies.
 ## Selected interpreter behavior
 
 Top-level `ON ERROR GOTO label` installs a run-owned handler. `ON ERROR GOTO 0`
-disables it. An armed handler transfers on negative `SQR` (54) and
-out-of-range array subscripts (55). Bare signed-word `ERR` and `ERL` record the
-latest trapped error number and faulting label, including the definition
-label for a fault in a function body. Both start at zero on every selected run.
+disables it. Disabling an active handler reissues the original fault at its
+source location and ends the run. An armed handler transfers on negative
+`SQR` (54) and out-of-range array subscripts (55). Bare signed-word `ERR` and
+`ERL` record the latest trapped error number and faulting label, including the
+definition label for a fault in a function body. Both start at zero on every
+selected run.
 The archived monitor can retain `ERR` between RUN commands.
 
 Plain `RESUME` and `RESUME 0` restart the numbered line in `ERL`, including
@@ -48,7 +53,9 @@ or not a handler is active. Every nonzero handler and resume target must exist
 before execution. A successful `RESUME` clears the active error and leaves
 both registers readable. Installing a different handler preserves an active
 error. The interpreter keeps the GOSUB return stack and counts the faulting
-statement, each handler statement, and `RESUME` as individual steps.
+statement, each handler statement, and `RESUME` as individual steps. A fault
+while evaluating a `SLEEP` duration can enter the handler without starting a
+host wait. These steps still count toward the async scheduler's yield interval.
 
 The selected runner stops with its source-located diagnostic on an unarmed
 error or another fault during handling. The archived monitor's default

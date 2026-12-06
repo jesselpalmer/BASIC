@@ -2,7 +2,13 @@ import {expect, test} from 'bun:test';
 import assert from 'node:assert/strict';
 import reference from '../../docs/rsts-v4a-ma2-errors-reference.json';
 import {parseLine, parseProgram, validateProgram} from '../parser/parser.ts';
+import {ControlFlow} from './control_flow.ts';
 import {BasicRuntimeError} from './diagnostic.ts';
+import {createBasicPlusMa2ArraySession, Evaluator} from './evaluator.ts';
+import {GraphicsState} from './graphics.ts';
+import {createHost} from './host.ts';
+import {createNativeStatementPolicy} from './native_statement_policy.ts';
+import {prepareSelectedMa2Candidate} from './prepared_program.ts';
 import Basic from './runtime.ts';
 
 const options = {dialect: 'basic-plus-v4a12-ma2'} as const;
@@ -13,6 +19,8 @@ const fatal = new Map([
   ['HANDLR', {code: 'MA2_SUBSCRIPT_BOUNDS', label: 110}],
   ['NORES', {code: 'RESUME_WITHOUT_ERROR', label: 20}],
   ['NEWTRP', {code: 'MA2_SUBSCRIPT_BOUNDS', label: 110}],
+  ['OFFBOU', {code: 'MA2_SUBSCRIPT_BOUNDS', label: 30}],
+  ['OFFSQR', {code: 'MA2_NUMERIC_EVENT', label: 20}],
 ]);
 
 test.each(reference.probes)('selected error control matches probe $name', async (probe) => {
@@ -105,6 +113,49 @@ test('asynchronous Step completes a trapped SLEEP without starting a host wait',
   expect(waits).toEqual([]);
   expect((await basic.stepAsync()).nextLocation?.label).toBe(30);
   expect((await basic.stepAsync()).status).toBe('halted');
+});
+
+test('a trapped SLEEP retry reaches the scheduler and remains cancellable', async () => {
+  const source = '10 ON ERROR GOTO 100\n20 SLEEP SQR(-4)\n100 RESUME 20';
+  const controller = new AbortController();
+  const waits: number[] = [];
+  const yields: Array<number | null> = [];
+  const basic = new Basic({wait: (ms) => (waits.push(ms), Promise.resolve())}, options);
+  await assert.rejects(
+    basic.runAsync(source, {
+      signal: controller.signal,
+      instructionLimit: 12,
+      yieldEvery: 4,
+      scheduler: () => {
+        yields.push(basic.state.currentLocation?.label ?? null);
+        controller.abort();
+        return Promise.resolve();
+      },
+    }),
+    {name: 'AbortError'},
+  );
+  expect(basic.state).toMatchObject({status: 'halted', diagnostic: null});
+  expect(yields).toEqual([20]);
+  expect(waits).toEqual([]);
+});
+
+test('unmapped SLEEP duration failures end the run before any wait or handler', async () => {
+  const source = '10 ON ERROR GOTO 100\n20 SLEEP 1/0\n30 END\n100 PRINT "HANDLER"';
+  const waits: number[] = [];
+  const writes: string[] = [];
+  const basic = new Basic(
+    {wait: (ms) => (waits.push(ms), Promise.resolve()), write: (text) => writes.push(text)},
+    options,
+  );
+  await assert.rejects(basic.runAsync(source), BasicRuntimeError);
+  expect(basic.state.diagnostic).toMatchObject({
+    code: 'MA2_NUMERIC_EVENT',
+    label: 20,
+    column: 11,
+    message: 'MA2 numeric-event: 61',
+  });
+  expect(waits).toEqual([]);
+  expect(writes).toEqual([]);
 });
 
 test('cancelling a pending selected wait with a handler halts the run', async () => {
@@ -209,6 +260,48 @@ test.each([
   'PRINT ERL(0)',
 ])('selected preflight rejects the malformed or unsupported statement %s', (statement) => {
   expect(() => parseProgram(`10 END\n20 ${statement}\n30 END\n40 END`, options)).toThrow();
+});
+
+test('the numeric evaluator enforces bare error registers on supplied expression trees', () => {
+  const source = parseLine('10 PRINT SQR(1)', options);
+  if (source?.statement.type !== 'PrintStatement') throw new Error('Expected a print statement');
+  const expression = source.statement.items[0];
+  if (expression.type !== 'CallExpression') throw new Error('Expected a call expression');
+  const numeric = createBasicPlusMa2ArraySession([], {errorRegisters: {ERR: 0, ERL: 0}});
+  try {
+    numeric.evaluateNode({...expression, name: 'ERR'});
+    throw new Error('Expected the error-register argument to be rejected');
+  } catch (error) {
+    expect(error).toMatchObject({
+      diagnostic: {code: 'INVALID_ARGUMENT_COUNT', label: 10, column: 10},
+    });
+  }
+});
+
+test('shared native dispatch rejects selected error instructions before any effects', () => {
+  const prepared = prepareSelectedMa2Candidate('10 ON ERROR GOTO 30\n20 RESUME 30\n30 END');
+  const evaluator = new Evaluator();
+  const noEffect = () => {
+    throw new Error('Unexpected native effect');
+  };
+  const policy = createNativeStatementPolicy({
+    evaluator,
+    data: noEffect,
+    graphics: new GraphicsState(),
+  });
+  const context = {
+    controlFlow: new ControlFlow(prepared, evaluator),
+    host: createHost({write: noEffect, clear: noEffect}),
+    callHost: noEffect,
+    halt: noEffect,
+    restart: noEffect,
+    chain: noEffect,
+  };
+  for (const instruction of prepared.instructions.slice(0, 2)) {
+    expect(() => policy.execute(instruction, context)).toThrow(
+      'ON ERROR and RESUME require the selected BASIC-PLUS profile',
+    );
+  }
 });
 
 test('native ERROR and ERR retain their variable and computed dispatch semantics', () => {

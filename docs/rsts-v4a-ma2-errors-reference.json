@@ -285,6 +285,61 @@
       "entryResponses": [],
       "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 DATA 7,9\r\n40 READ A(4)\r\n50 READ B:PRINT B\r\n60 END\r\n100 PRINT ERR;ERL\r\n110 RESUME 50\r\n",
       "runs": [" 55  40 \r\n 9 \r\n", " 55  40 \r\n 9 \r\n"]
+    },
+    {
+      "name": "OFFBOU",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM A(2)\r",
+        "30 PRINT A(3)\r",
+        "40 PRINT \"SUCCESSOR\"\r",
+        "50 END\r",
+        "100 PRINT \"BEFORE\";ERR;ERL\r",
+        "110 ON ERROR GOTO 0\r",
+        "120 PRINT \"UNREACHED\"\r",
+        "130 RESUME 40\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 PRINT A(3)\r\n40 PRINT \"SUCCESSOR\"\r\n50 END\r\n100 PRINT \"BEFORE\";ERR;ERL\r\n110 ON ERROR GOTO 0\r\n120 PRINT \"UNREACHED\"\r\n130 RESUME 40\r\n",
+      "runs": [
+        "BEFORE 55  30 \r\nSUBSCRIPT OUT OF RANGE at line 30 \r\n",
+        "BEFORE 55  30 \r\nSUBSCRIPT OUT OF RANGE at line 30 \r\n"
+      ]
+    },
+    {
+      "name": "OFFSQR",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 PRINT SQR(-4)\r",
+        "30 PRINT \"SUCCESSOR\"\r",
+        "40 END\r",
+        "100 PRINT \"BEFORE\";ERR;ERL\r",
+        "110 ON ERROR GOTO 0\r",
+        "120 PRINT \"UNREACHED\"\r",
+        "130 RESUME 30\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 PRINT SQR(-4)\r\n30 PRINT \"SUCCESSOR\"\r\n40 END\r\n100 PRINT \"BEFORE\";ERR;ERL\r\n110 ON ERROR GOTO 0\r\n120 PRINT \"UNREACHED\"\r\n130 RESUME 30\r\n",
+      "runs": [
+        "BEFORE 54  20 \r\nIMAGINARY SQUARE ROOTS at line 20 \r\n",
+        "BEFORE 54  20 \r\nIMAGINARY SQUARE ROOTS at line 20 \r\n"
+      ]
+    },
+    {
+      "name": "OFFCLR",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM A(2)\r",
+        "30 PRINT A(3)\r",
+        "40 ON ERROR GOTO 0\r",
+        "50 PRINT \"AFTER\";ERR;ERL\r",
+        "60 END\r",
+        "100 PRINT \"BEFORE\";ERR;ERL\r",
+        "110 RESUME 40\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 PRINT A(3)\r\n40 ON ERROR GOTO 0\r\n50 PRINT \"AFTER\";ERR;ERL\r\n60 END\r\n100 PRINT \"BEFORE\";ERR;ERL\r\n110 RESUME 40\r\n",
+      "runs": ["BEFORE 55  30 \r\nAFTER 55  30 \r\n", "BEFORE 55  30 \r\nAFTER 55  30 \r\n"]
     }
   ]
 }

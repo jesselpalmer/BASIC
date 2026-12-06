@@ -226,8 +226,10 @@ spellings. [Selected MA2 computed dispatch](selected-ma2-dispatch.md)
 
 Top-level `ON ERROR GOTO label` installs a handler for negative square roots
 (error 54) and out-of-range array subscripts (error 55). `ON ERROR GOTO 0`
-disables it. `ERR` and `ERL` are read-only signed-word expressions for the last
-trapped error number and its numbered line. They start at zero on each run.
+disables it. Inside an active handler, this reissues the original diagnostic
+at the faulting location and ends the run. `ERR` and `ERL` are read-only
+signed-word expressions for the last trapped error number and its numbered
+line. They start at zero on each run.
 
 `RESUME` and `RESUME 0` require an active error and restart its numbered line
 from the first statement. `RESUME label` jumps to the given label even with no
