@@ -1,8 +1,9 @@
 # Internal BASIC-PLUS DATA source mode
 
-Design for #122/#117, recorded before implementation. Only the internal October
-1972 lexical policy gains DATA mode. Public profiles, parser options, ASTs,
-typed native DATA and runtime READ behavior remain unchanged.
+Original scanner design for #122/#117. This document records the October 1972
+lexical contract developed before public profile activation. The
+[selected DATA contract](ma2-data.md) describes the current public parser,
+data pool, and READ and RESTORE behavior.
 
 ## Primary evidence
 
@@ -60,7 +61,7 @@ not ignored whitespace.
 Verify original manual examples, protected literals, compact preceding statements,
 every raw span, fragment offsets/tabs/CRLF boundaries, malformed lists/quotes,
 explicit unsupported forms, exact caps, long inputs, native token/AST behavior,
-public rejection, independent scans and recovery. The full quality/package gate
-and Linux/macOS browser/archive validation remain required. Historical READ
-conversion, data-pool preparation, continuation, profile activation and the full
-108-file behavior gate remain open; #109 remains NOT READY.
+public rejection at the scanner-only stage, independent scans and recovery.
+The [selected DATA contract](ma2-data.md) tracks delivered parser and runtime
+behavior. The [release roadmap](classic-games-roadmap.md) tracks the remaining
+108-listing acceptance work.

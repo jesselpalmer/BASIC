@@ -25,21 +25,24 @@ conformance policy. Public source and runtime options select the profile, which
 uses the scanner as part of parsing and admission.
 
 The historical conformance subset recognizes contiguous uppercase documented
-verbs/delimiters used by the elementary statements: LET, PRINT, INPUT, IF, THEN,
-ELSE, GOTO, GOSUB, RETURN, ON, FOR, TO, STEP, NEXT, DIM, DATA, READ, RESTORE,
-STOP, END and REM. The reviewed numeric expression vocabulary is ABS, SGN, INT,
-FIX, COS, SIN, TAN, ATN, SQR, EXP, LOG, LOG10, PI and RND. LOG10 is matched before
-LOG. The parser and runtime enforce their own subset of these recognized function
+verbs and delimiters. Those include LET, PRINT, INPUT, IF, THEN, ELSE, GOTO,
+GOSUB, RETURN, ON, FOR, TO, STEP, NEXT, DIM, CHANGE, DATA, READ, RESTORE, SLEEP,
+RANDOMIZE, STOP, END and REM. The reviewed numeric expression vocabulary includes
+ABS, SGN, INT, FIX, COS, SIN, TAN, ATN, SQR, EXP, LOG, LOG10, PI and RND. LOG10 is
+matched before LOG. The parser and runtime enforce their own subset of these recognized function
 tokens. A matched documented word has a distinct token span even when adjacent
 to its operand. This vocabulary is bounded. No match falls back to a native long
 identifier. Short names may have one digit and one `$` or `%` suffix. The
 [integer token contract](integer-token-conformance.md) defines the internal
 integer literal subset and explicit range limitations.
 
-The scanner retains only lexical clause context: statement starts at labels,
-colons and THEN/ELSE; FOR-header TO/STEP; IF THEN and IF/ON transfers; and open
-IF clauses for ELSE. A bare short name at statement start must look like an
-assignment target. The scanner recognizes `STOP` at statement boundaries and
+The scanner tracks statement starts at labels, colons and THEN/ELSE. Clause
+context covers FOR-header TO/STEP, CHANGE/TO, PRINT and assignment FOR modifiers,
+IF THEN and IF/ON transfers, and open IF clauses for ELSE. The selected profile
+also admits bounded [PRINT USING](selected-ma2-print-using.md) and
+[spaced GO TO](selected-ma2-loops.md) in their permitted contexts.
+A bare short name at statement start must look like an assignment target.
+The scanner recognizes `STOP` at statement boundaries and
 rejects it in expressions. Known unsupported statement words from Appendix A.4,
 such as `MAT`, are rejected before they can split into shorter tokens. `LINPUT`-like
 unknown prefixes and misplaced delimiters are rejected. Clause context resets
@@ -61,9 +64,10 @@ quoted strings are separate tokens in this internal policy rather than native
 doubled-quote escaping. REM and `!` protect the complete physical remainder.
 The [quote/comment contract](historical-quotes-comments.md) records the primary
 evidence, token spans and unchanged native boundary. The
-[DATA source mode](historical-data-scanner.md) preserves raw field text in the
-selected parser's AST for bounded READ conversion and RESTORE. See the
-[selected DATA contract](ma2-data.md) for the admitted forms and runtime behavior.
+DATA scanner preserves raw field text in the selected parser's AST for bounded
+READ conversion and RESTORE. The [selected DATA contract](ma2-data.md) describes
+current behavior. The [initial DATA scanner design](historical-data-scanner.md)
+records the lexical groundwork before profile activation.
 The scanner rejects unsupported IMAGE payloads before expression scanning.
 Outside protected payloads, it rejects backslashes, unsupported percent forms,
 lowercase historical spellings and Appendix A.2's approximate equality `==`.
