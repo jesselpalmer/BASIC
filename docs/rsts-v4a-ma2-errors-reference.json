@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "probes": [
+    {
+      "name": "BASE",
+      "keys": [
+        "10 PRINT \"INIT\";ERR;ERL\r",
+        "20 PRINT SQR(-4)\r",
+        "30 PRINT \"AFTER\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT \"INIT\";ERR;ERL\r\n20 PRINT SQR(-4)\r\n30 PRINT \"AFTER\"\r\n40 END\r\n",
+      "runs": [
+        "INIT 0  0 \r\nIMAGINARY SQUARE ROOTS at line 20 \r\n 2 \r\nAFTER\r\n",
+        "INIT 54  0 \r\nIMAGINARY SQUARE ROOTS at line 20 \r\n 2 \r\nAFTER\r\n"
+      ]
+    },
+    {
+      "name": "TARGET",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 PRINT \"START\"\r",
+        "30 PRINT SQR(-4):PRINT \"SAME\"\r",
+        "40 PRINT \"SKIP\"\r",
+        "50 END\r",
+        "60 PRINT \"BACK\";ERR;ERL\r",
+        "70 END\r",
+        "100 PRINT \"TRAP\";ERR;ERL\r",
+        "110 RESUME 60\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 PRINT \"START\"\r\n30 PRINT SQR(-4):PRINT \"SAME\"\r\n40 PRINT \"SKIP\"\r\n50 END\r\n60 PRINT \"BACK\";ERR;ERL\r\n70 END\r\n100 PRINT \"TRAP\";ERR;ERL\r\n110 RESUME 60\r\n",
+      "runs": [
+        "START\r\nTRAP 54  30 \r\nBACK 54  30 \r\n",
+        "START\r\nTRAP 54  30 \r\nBACK 54  30 \r\n"
+      ]
+    },
+    {
+      "name": "RETRY",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 A=-4\r",
+        "30 Y=SQR(A):PRINT \"SAME\";Y\r",
+        "40 PRINT \"BACK\";ERR;ERL\r",
+        "50 END\r",
+        "100 PRINT \"TRAP\";ERR;ERL\r",
+        "110 A=4\r",
+        "120 RESUME\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 A=-4\r\n30 Y=SQR(A):PRINT \"SAME\";Y\r\n40 PRINT \"BACK\";ERR;ERL\r\n50 END\r\n100 PRINT \"TRAP\";ERR;ERL\r\n110 A=4\r\n120 RESUME\r\n",
+      "runs": [
+        "TRAP 54  30 \r\nSAME 2 \r\nBACK 54  30 \r\n",
+        "TRAP 54  30 \r\nSAME 2 \r\nBACK 54  30 \r\n"
+      ]
+    },
+    {
+      "name": "MIDTRY",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 A=-4\r",
+        "30 PRINT \"BEFORE\":Y=SQR(A):PRINT \"AFTER\";Y\r",
+        "40 END\r",
+        "100 A=4\r",
+        "110 RESUME\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 A=-4\r\n30 PRINT \"BEFORE\":Y=SQR(A):PRINT \"AFTER\";Y\r\n40 END\r\n100 A=4\r\n110 RESUME\r\n",
+      "runs": ["BEFORE\r\nBEFORE\r\nAFTER 2 \r\n", "BEFORE\r\nBEFORE\r\nAFTER 2 \r\n"]
+    },
+    {
+      "name": "DISABL",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 ON ERROR GOTO 0\r",
+        "30 DIM A(2)\r",
+        "40 PRINT A(3)\r",
+        "50 PRINT \"AFTER\"\r",
+        "60 END\r",
+        "100 PRINT \"MISDIRECTED\"\r",
+        "110 RESUME 50\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 ON ERROR GOTO 0\r\n30 DIM A(2)\r\n40 PRINT A(3)\r\n50 PRINT \"AFTER\"\r\n60 END\r\n100 PRINT \"MISDIRECTED\"\r\n110 RESUME 50\r\n",
+      "runs": ["SUBSCRIPT OUT OF RANGE at line 40 \r\n", "SUBSCRIPT OUT OF RANGE at line 40 \r\n"]
+    },
+    {
+      "name": "REPEAT",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM A(2)\r",
+        "30 PRINT SQR(-4)\r",
+        "40 PRINT A(3)\r",
+        "50 END\r",
+        "100 PRINT \"TRAP\";ERR;ERL\r",
+        "110 IF ERL=30 THEN 130\r",
+        "120 RESUME 50\r",
+        "130 RESUME 40\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 PRINT SQR(-4)\r\n40 PRINT A(3)\r\n50 END\r\n100 PRINT \"TRAP\";ERR;ERL\r\n110 IF ERL=30 THEN 130\r\n120 RESUME 50\r\n130 RESUME 40\r\n",
+      "runs": ["TRAP 54  30 \r\nTRAP 55  40 \r\n", "TRAP 54  30 \r\nTRAP 55  40 \r\n"]
+    },
+    {
+      "name": "HANDLR",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM A(2)\r",
+        "30 PRINT A(3)\r",
+        "40 PRINT \"AFTER\"\r",
+        "50 END\r",
+        "100 PRINT \"TRAP\";ERR;ERL\r",
+        "110 PRINT A(4)\r",
+        "120 RESUME 40\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 PRINT A(3)\r\n40 PRINT \"AFTER\"\r\n50 END\r\n100 PRINT \"TRAP\";ERR;ERL\r\n110 PRINT A(4)\r\n120 RESUME 40\r\n",
+      "runs": [
+        "TRAP 55  30 \r\nSUBSCRIPT OUT OF RANGE at line 110 \r\n",
+        "TRAP 55  30 \r\nSUBSCRIPT OUT OF RANGE at line 110 \r\n"
+      ]
+    },
+    {
+      "name": "NOERR",
+      "keys": [
+        "10 PRINT \"START\"\r",
+        "20 RESUME 40\r",
+        "30 PRINT \"SKIP\"\r",
+        "40 PRINT \"TARGET\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT \"START\"\r\n20 RESUME 40\r\n30 PRINT \"SKIP\"\r\n40 PRINT \"TARGET\"\r\n50 END\r\n",
+      "runs": ["START\r\nTARGET\r\n", "START\r\nTARGET\r\n"]
+    },
+    {
+      "name": "SUBRET",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 GOSUB 60:PRINT \"OUT\"\r",
+        "30 END\r",
+        "60 DIM A(2)\r",
+        "70 PRINT A(3)\r",
+        "80 PRINT \"IN\":RETURN\r",
+        "100 PRINT \"TRAP\";ERR;ERL\r",
+        "110 RESUME 80\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 GOSUB 60:PRINT \"OUT\"\r\n30 END\r\n60 DIM A(2)\r\n70 PRINT A(3)\r\n80 PRINT \"IN\":RETURN\r\n100 PRINT \"TRAP\";ERR;ERL\r\n110 RESUME 80\r\n",
+      "runs": ["TRAP 55  70 \r\nIN\r\nOUT\r\n", "TRAP 55  70 \r\nIN\r\nOUT\r\n"]
+    }
+  ]
+}
