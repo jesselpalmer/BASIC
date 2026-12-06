@@ -883,6 +883,7 @@ class Parser {
             !(
               next.type === 'KEYWORD' &&
               (nativeIntrinsic(next.value) !== null ||
+                (this.candidate && next.value === 'SGN') ||
                 (this.eduSystem30 && ['SQR', 'EXP', 'LOG', 'SGN', 'CHR$'].includes(next.value)))
             ) &&
             !this.at('PUNCTUATION', '(')
@@ -1157,7 +1158,7 @@ class Parser {
           arguments: [],
         });
       }
-      if (!['INT', 'ABS', 'SIN', 'COS', 'TAN'].includes(token.value))
+      if (!['INT', 'ABS', 'SGN', 'SIN', 'COS', 'TAN'].includes(token.value))
         this.fail('UNSUPPORTED_FUNCTION', 'Unsupported MA2 numeric intrinsic', token);
       return this.call();
     }

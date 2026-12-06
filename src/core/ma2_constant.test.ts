@@ -63,6 +63,12 @@ function diagnostic(source: string) {
 }
 
 describe('constant selected-MA2 source through the shared evaluator', () => {
+  test('SGN returns canonical MA2 words from the stored sign and zero', () => {
+    expect(evaluate('SGN(-1E-37)')).toEqual(normal([0xc080, 0]));
+    expect(evaluate('SGN(2-2)')).toEqual(normal([0, 0]));
+    expect(evaluate('SGN(1E-37)')).toEqual(normal([0x4080, 0]));
+  });
+
   test.each(decimal.rows.map((row, i) => [i, row] as const))(
     'matches captured source value or unsupported conversion %i',
     (_i, [raw, high, low, , psw, mask]) => {

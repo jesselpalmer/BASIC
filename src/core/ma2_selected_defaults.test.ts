@@ -3,6 +3,25 @@ import Basic from './runtime.ts';
 import {createBasicPlusMa2ArraySession} from './evaluator.ts';
 import {createSelectedMa2Session, runSelectedMa2StateProgram} from './ma2_state_program.ts';
 
+test('selected SGN matches archived output for numeric array cells', () => {
+  const output: string[] = [];
+  const basic = new Basic({write: (text) => output.push(text)}, {dialect: 'basic-plus-v4a12-ma2'});
+  expect(
+    basic.run('10 DIM A(2)\n20 A(1)=-2.5:A(2)=4\n30 PRINT SGN(A(1));SGN(A(0));SGN(A(2))\n40 END')
+      .status,
+  ).toBe('halted');
+  expect(output).toEqual(['-1  0  1 \n']);
+});
+
+test('selected SGN can follow or precede a string in adjacent PRINT items', () => {
+  const source = '10 PRINT "X" SGN(-1)\n20 PRINT SGN(-1) "X"\n30 END';
+  const output: string[] = [];
+  const basic = new Basic({write: (text) => output.push(text)}, {dialect: 'basic-plus-v4a12-ma2'});
+
+  expect(basic.run(source).status).toBe('halted');
+  expect(output.join('')).toBe('X-1 \n-1 X\n');
+});
+
 test('selected source reads initially zero numeric scalars in expressions, branches and indexes', () => {
   // BASIC-PLUS Oct 1972 §§2.5.2 and 3.6.2 give numeric scalars zero defaults.
   const result = runSelectedMa2StateProgram(

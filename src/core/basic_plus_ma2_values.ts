@@ -4,7 +4,7 @@ import type {BasicPlusFloatingValue} from './basic_plus_floating_words.ts';
 
 type UnsupportedReason = 'four-word-precision' | 'signed-zero' | 'zero-exponent-fraction';
 type Unsupported = Readonly<{kind: 'unsupported'; reason: UnsupportedReason}>;
-export type BasicPlusMa2UnaryOperation = 'integer' | 'absolute' | 'negate';
+export type BasicPlusMa2UnaryOperation = 'integer' | 'absolute' | 'negate' | 'sign';
 export type BasicPlusMa2UnaryResult =
   Readonly<{kind: 'value'; words: readonly [number, number]}> | Unsupported;
 export type BasicPlusMa2Observation = Readonly<{kind: 'value'; value: number}> | Unsupported;
@@ -38,12 +38,18 @@ export function basicPlusMa2Unary(
   words: readonly number[],
   operation: BasicPlusMa2UnaryOperation,
 ): BasicPlusMa2UnaryResult {
-  if (operation !== 'integer' && operation !== 'absolute' && operation !== 'negate') {
+  if (
+    operation !== 'integer' &&
+    operation !== 'absolute' &&
+    operation !== 'negate' &&
+    operation !== 'sign'
+  ) {
     throw new RangeError('Unsupported MA2 unary operation');
   }
   const decoded = decode(words);
   if (decoded.kind === 'unsupported') return decoded;
   const value = decoded.value;
+  if (operation === 'sign') return packed(value.sign, value.significand === 0n ? 0 : 2 ** 23, 129);
   let sign = value.sign;
   let significand = Number(value.significand);
   let exponent = value.binaryExponent + 152;

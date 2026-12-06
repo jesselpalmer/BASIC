@@ -431,7 +431,7 @@ function requireMa2NumericSyntax(
           pending.push(...node.arguments);
           break;
         }
-        if (!['INT', 'ABS', 'SIN', 'COS', 'TAN'].includes(node.name))
+        if (!['INT', 'ABS', 'SGN', 'SIN', 'COS', 'TAN'].includes(node.name))
           reject('UNSUPPORTED_FUNCTION', 'Unsupported constant MA2 intrinsic', node.nameLocation);
         if (node.arguments.length !== 1)
           reject(
@@ -1015,7 +1015,10 @@ function evaluateTree(
                       argument,
                       node.name === 'SIN' ? 'sine' : node.name === 'COS' ? 'cosine' : 'tangent',
                     )
-                  : ma2Unary(argument, node.name === 'ABS' ? 'absolute' : 'integer'),
+                  : ma2Unary(
+                      argument,
+                      node.name === 'SGN' ? 'sign' : node.name === 'ABS' ? 'absolute' : 'integer',
+                    ),
               location: node.nameLocation,
             };
           }
