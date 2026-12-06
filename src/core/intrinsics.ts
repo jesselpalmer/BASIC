@@ -49,8 +49,7 @@ export function selectedMa2StringSlice(name: string) {
   return selectedMa2StringSlices.find((slice) => slice.name === name);
 }
 
-export const selectedMa2ErrorRegisters = Object.freeze(['ERR', 'ERL'] as const);
-export type Ma2ErrorRegister = (typeof selectedMa2ErrorRegisters)[number];
+export type Ma2ErrorRegister = 'ERR' | 'ERL';
 
 export function isSelectedMa2ErrorRegister(name: string): name is Ma2ErrorRegister {
   return name === 'ERR' || name === 'ERL';

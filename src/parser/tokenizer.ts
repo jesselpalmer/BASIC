@@ -7,6 +7,7 @@ import type {
   TokenValues,
 } from '../core/types.ts';
 import {BasicSyntaxError} from '../core/diagnostic.ts';
+import {isSelectedMa2ErrorRegister} from '../core/intrinsics.ts';
 import {reservedWords} from '../dictionaries/reserved_words.ts';
 import {numericLiteral} from '../core/numeric_literal.ts';
 import {scannerPolicy, type LexicalPolicy} from './lexical_policy.ts';
@@ -375,7 +376,8 @@ class Scanner {
       previous?.type === 'STRING' ||
       previous?.type === 'RAW_NUMBER' ||
       previous?.type === 'IDENTIFIER' ||
-      (previous?.type === 'KEYWORD' && previous.value === 'RND')
+      (previous?.type === 'KEYWORD' &&
+        (previous.value === 'RND' || isSelectedMa2ErrorRegister(previous.value)))
     );
   }
 

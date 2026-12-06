@@ -1,11 +1,11 @@
 # Error handling on archived RSTS V4A-12 MA2
 
-Twenty-one authored BASIC-PLUS programs ran on the reconstructed `RSTS V4A-12
+Twenty-six authored BASIC-PLUS programs ran on the reconstructed `RSTS V4A-12
 V4A12MA2` image. The [reference](rsts-v4a-ma2-errors-reference.json) preserves
 the source entry, LIST, and two consecutive RUN transcripts per program. They
 cover the control flow behind the error-handler dependency in [issue #128][issue]
 and the behavior from [the V4A square-root probes](rsts-v4a-ma2-sqr.md#negative-arguments).
-All twenty-one listings matched the numbered lines submitted at the terminal.
+All twenty-six listings matched the numbered lines submitted at the terminal.
 
 | Probe    | Observed behavior                                                                                                                                                                                                                   |
 | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -30,6 +30,11 @@ All twenty-one listings matched the numbered lines submitted at the terminal.
 | `OFFBOU` | Disabling the handler during error 55 prints the original subscript diagnostic at line 30 and ends the run.                                                                                                                         |
 | `OFFSQR` | Disabling the handler during error 54 prints the original square-root diagnostic at line 20 and ends the run.                                                                                                                       |
 | `OFFCLR` | Disabling the handler after `RESUME 40` continues at the next statement and preserves `ERR=55` and `ERL=30`.                                                                                                                        |
+| `CMPREG` | Bare `ERR` and `ERL` end expressions immediately before `THEN`, `IF`, `UNLESS` and `FOR`. The branch and modifiers use the retained error 55 and source line 30.                                                                    |
+| `FORREG` | Bare registers precede the compact `TO`, `STEP` and computed `GOTO` clause words. The loops print 30, 31, 54 and 55, and dispatch reaches the first target.                                                                         |
+| `GOSEP`  | A bare register can precede `GO TO` without a separating space. The computed transfer selects the first target.                                                                                                                     |
+| `SUBREG` | A bare register can precede `GOSUB` without a separating space. The computed call selects the first target and returns.                                                                                                             |
+| `QREG`   | Either register can adjoin a PRINT string. A double-quoted string immediately after a register can terminate at the physical line end.                                                                                              |
 
 `BASE` ran first on the fresh monitor. Its second RUN shows that starting a
 program again can retain an earlier error number even when `ERL` at entry is
@@ -43,7 +48,8 @@ source location and ends the run. An armed handler transfers on negative
 `SQR` (54) and out-of-range array subscripts (55). Bare signed-word `ERR` and
 `ERL` record the latest trapped error number and faulting label, including the
 definition label for a fault in a function body. Both start at zero on every
-selected run.
+selected run. They can precede compact clause words such as `THEN` and `TO`
+and adjoin string items in `PRINT`.
 The archived monitor can retain `ERR` between RUN commands.
 
 Plain `RESUME` and `RESUME 0` restart the numbered line in `ERL`, including

@@ -927,6 +927,7 @@ class Parser {
                 (this.candidate &&
                   (next.value === 'SGN' ||
                     next.value === 'SQR' ||
+                    isSelectedMa2ErrorRegister(next.value) ||
                     selectedMa2FunctionName.test(next.value) ||
                     selectedMa2StringSlice(next.value) !== undefined)) ||
                 (this.eduSystem30 && ['SQR', 'EXP', 'LOG', 'SGN', 'CHR$'].includes(next.value)))

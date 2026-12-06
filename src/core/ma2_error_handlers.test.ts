@@ -2,6 +2,7 @@ import {expect, test} from 'bun:test';
 import assert from 'node:assert/strict';
 import reference from '../../docs/rsts-v4a-ma2-errors-reference.json';
 import {parseLine, parseProgram, validateProgram} from '../parser/parser.ts';
+import {tokenize} from '../parser/tokenizer.ts';
 import {ControlFlow} from './control_flow.ts';
 import {BasicRuntimeError} from './diagnostic.ts';
 import {createBasicPlusMa2ArraySession, Evaluator} from './evaluator.ts';
@@ -260,6 +261,53 @@ test.each([
   'PRINT ERL(0)',
 ])('selected preflight rejects the malformed or unsupported statement %s', (statement) => {
   expect(() => parseProgram(`10 END\n20 ${statement}\n30 END\n40 END`, options)).toThrow();
+});
+
+test.each([
+  ['ERRERL', 'UNSUPPORTED_LEXICAL_FORM', 10],
+  ['ERRSQR(4)', 'UNSUPPORTED_LEXICAL_FORM', 10],
+  ['ERR1', 'UNSUPPORTED_LEXICAL_FORM', 10],
+  ['ERR%', 'UNSUPPORTED_LEXICAL_FORM', 10],
+  ['ERR()', 'EXPECTED_EXPRESSION', 14],
+  ['ERR.5', 'UNEXPECTED_TOKEN', 13],
+  ['111ERR', 'UNEXPECTED_TOKEN', 13],
+  ['AERR', 'UNEXPECTED_TOKEN', 11],
+  ['ERRTHEN20', 'UNSUPPORTED_LEXICAL_FORM', 13],
+])(
+  'the selected PRINT register boundary rejects %s at its first invalid token',
+  (item, code, column) => {
+    try {
+      parseProgram(`10 PRINT ${item}\n20 END`, options);
+      throw new Error('Expected the malformed register boundary to be rejected');
+    } catch (error) {
+      expect(error).toMatchObject({
+        diagnostic: {code, label: 10, line: 1, column, offset: column - 1},
+      });
+    }
+  },
+);
+
+test('a compact register and inline ELSE retain separate source spans', () => {
+  const tokens = tokenize('100 IF1=1THENPRINT ERRELSEPRINT ERL\r\n', {
+    lexicalPolicy: 'selected-ma2',
+  });
+  const registerIndex = tokens.findIndex(({value}) => value === 'ERR');
+  expect(tokens.slice(registerIndex, registerIndex + 2)).toMatchObject([
+    {
+      type: 'KEYWORD',
+      raw: 'ERR',
+      label: 100,
+      start: {line: 1, column: 20, offset: 19},
+      end: {line: 1, column: 23, offset: 22},
+    },
+    {
+      type: 'KEYWORD',
+      raw: 'ELSE',
+      label: 100,
+      start: {line: 1, column: 23, offset: 22},
+      end: {line: 1, column: 27, offset: 26},
+    },
+  ]);
 });
 
 test('the numeric evaluator enforces bare error registers on supplied expression trees', () => {

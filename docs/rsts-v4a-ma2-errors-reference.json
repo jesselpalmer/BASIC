@@ -340,6 +340,102 @@
       "entryResponses": [],
       "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 PRINT A(3)\r\n40 ON ERROR GOTO 0\r\n50 PRINT \"AFTER\";ERR;ERL\r\n60 END\r\n100 PRINT \"BEFORE\";ERR;ERL\r\n110 RESUME 40\r\n",
       "runs": ["BEFORE 55  30 \r\nAFTER 55  30 \r\n", "BEFORE 55  30 \r\nAFTER 55  30 \r\n"]
+    },
+    {
+      "name": "CMPREG",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM A(2)\r",
+        "30 PRINT A(3)\r",
+        "40 END\r",
+        "100 IF55=ERRTHEN120\r",
+        "110 PRINT \"WRONG\":END\r",
+        "120 LET X=ERRIF A(0)=0\r",
+        "130 PRINT X;ERRIF A(0)=0\r",
+        "140 PRINT ERLUNLESS A(0)=1\r",
+        "150 LET Y=ERRFOR I=1 TO 1\r",
+        "160 PRINT Y:RESUME 40\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 PRINT A(3)\r\n40 END\r\n100 IF55=ERRTHEN120\r\n110 PRINT \"WRONG\":END\r\n120 LET X=ERRIF A(0)=0\r\n130 PRINT X;ERRIF A(0)=0\r\n140 PRINT ERLUNLESS A(0)=1\r\n150 LET Y=ERRFOR I=1 TO 1\r\n160 PRINT Y:RESUME 40\r\n",
+      "runs": [" 55  55 \r\n 30 \r\n 55 \r\n", " 55  55 \r\n 30 \r\n 55 \r\n"]
+    },
+    {
+      "name": "FORREG",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM A(2)\r",
+        "30 PRINT A(3)\r",
+        "40 END\r",
+        "100 FOR I=ERLTO31STEP1\r",
+        "110 PRINT I\r",
+        "120 NEXT I\r",
+        "130 FOR I=54 TO ERRSTEP1\r",
+        "140 PRINT I\r",
+        "150 NEXT I\r",
+        "160 ON 55/ERRGOTO 180,190\r",
+        "170 PRINT \"WRONG\":END\r",
+        "180 PRINT \"JUMP\":RESUME 40\r",
+        "190 PRINT \"WRONG\":END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 PRINT A(3)\r\n40 END\r\n100 FOR I=ERLTO31STEP1\r\n110 PRINT I\r\n120 NEXT I\r\n130 FOR I=54 TO ERRSTEP1\r\n140 PRINT I\r\n150 NEXT I\r\n160 ON 55/ERRGOTO 180,190\r\n170 PRINT \"WRONG\":END\r\n180 PRINT \"JUMP\":RESUME 40\r\n190 PRINT \"WRONG\":END\r\n",
+      "runs": [
+        " 30 \r\n 31 \r\n 54 \r\n 55 \r\nJUMP\r\n",
+        " 30 \r\n 31 \r\n 54 \r\n 55 \r\nJUMP\r\n"
+      ]
+    },
+    {
+      "name": "GOSEP",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM A(2)\r",
+        "30 PRINT A(3)\r",
+        "40 END\r",
+        "100 ON 55/ERRGO TO 120,130\r",
+        "110 END\r",
+        "120 PRINT \"JUMP\":RESUME 40\r",
+        "130 PRINT \"WRONG\":END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 PRINT A(3)\r\n40 END\r\n100 ON 55/ERRGO TO 120,130\r\n110 END\r\n120 PRINT \"JUMP\":RESUME 40\r\n130 PRINT \"WRONG\":END\r\n",
+      "runs": ["JUMP\r\n", "JUMP\r\n"]
+    },
+    {
+      "name": "SUBREG",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM A(2)\r",
+        "30 PRINT A(3)\r",
+        "40 END\r",
+        "100 ON 55/ERRGOSUB 120,130\r",
+        "110 RESUME 40\r",
+        "120 PRINT \"SUB\":RETURN\r",
+        "130 PRINT \"WRONG\":RETURN\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 PRINT A(3)\r\n40 END\r\n100 ON 55/ERRGOSUB 120,130\r\n110 RESUME 40\r\n120 PRINT \"SUB\":RETURN\r\n130 PRINT \"WRONG\":RETURN\r\n",
+      "runs": ["SUB\r\n", "SUB\r\n"]
+    },
+    {
+      "name": "QREG",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 DIM A(2)\r",
+        "30 PRINT A(3)\r",
+        "40 END\r",
+        "100 PRINT ERR\"ERR\r",
+        "110 PRINT ERL\"ERL\r",
+        "120 PRINT \"PREFIX\"ERR\r",
+        "130 PRINT \"PREFIX\"ERL\"SUFFIX\r",
+        "140 RESUME 40\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 DIM A(2)\r\n30 PRINT A(3)\r\n40 END\r\n100 PRINT ERR\"ERR\r\n110 PRINT ERL\"ERL\r\n120 PRINT \"PREFIX\"ERR\r\n130 PRINT \"PREFIX\"ERL\"SUFFIX\r\n140 RESUME 40\r\n",
+      "runs": [
+        " 55 ERR\r\n 30 ERL\r\nPREFIX 55 \r\nPREFIX 30 SUFFIX\r\n",
+        " 55 ERR\r\n 30 ERL\r\nPREFIX 55 \r\nPREFIX 30 SUFFIX\r\n"
+      ]
     }
   ]
 }
