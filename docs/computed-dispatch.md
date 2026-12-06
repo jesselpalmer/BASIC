@@ -1,7 +1,9 @@
 # Native computed dispatch
 
 **Status:** implemented next native #57 slice; design recorded before code.
-Historical profiles, GOTO expression OF lists and whole-game certification remain open.
+See [selected MA2 computed dispatch](selected-ma2-dispatch.md) for the bounded
+BASIC-PLUS profile support. Additional historical profiles, GOTO expression OF
+lists and whole-game certification remain open.
 
 ## Evidence and native boundary
 

@@ -1,8 +1,9 @@
 import {BasicSyntaxError} from '../core/diagnostic.ts';
 import {selectedMa2ArrayDeclarations, validateArrays} from '../core/array_declarations.ts';
+import {validateDispatch} from '../core/dispatch.ts';
 import {programInstructions} from '../core/instructions.ts';
 import {pairLoops} from '../core/loops.ts';
-import type {Dialect, ParsedLine} from '../core/types.ts';
+import type {Dialect, NodeOf, ParsedLine} from '../core/types.ts';
 import {freezeTree} from './program_validation.ts';
 import {parseBasicPlusMa2Candidate} from './parser.ts';
 import {sameTree} from './canonical_tree.ts';
@@ -33,18 +34,23 @@ export function validateBasicPlusMa2Candidate(
   }
   const instructions = programInstructions(lines, {ma2StatementModifiers: true});
   for (const {statement} of instructions) {
-    const targets =
+    let targets: readonly NodeOf<'NumberLiteral'>[] = [];
+    if (statement.type === 'OnStatement') {
+      validateDispatch(statement);
+      targets = statement.targets;
+    } else if (
       statement.type === 'GotoStatement' ||
       statement.type === 'GosubStatement' ||
       statement.type === 'IfStatement'
-        ? [statement.target]
-        : statement.type === 'InlineIfStatement'
-          ? [statement.consequent, statement.alternate].filter(
-              (node) => node?.type === 'NumberLiteral',
-            )
-          : [];
+    ) {
+      targets = [statement.target];
+    } else if (statement.type === 'InlineIfStatement') {
+      targets = [statement.consequent, statement.alternate].filter(
+        (node) => node?.type === 'NumberLiteral',
+      );
+    }
     for (const target of targets) {
-      if (target?.type === 'NumberLiteral' && !labels.has(target.value))
+      if (!labels.has(target.value))
         throw new BasicSyntaxError(
           'MISSING_TARGET',
           `No line label ${target.value}`,

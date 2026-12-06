@@ -40,9 +40,10 @@ effects. An executed header, including one whose initial bounds skip the body,
 continues to use the documented persistent lexical state. The complete CHECKR
 path uses executed headers and does not rely on this unsupported boundary.
 
-Computed GOSUB targets, ON GOSUB and broader statement modifiers remain outside
-this selected subset. Missing literal targets, including dead source, fail
-whole-source validation before replacement or execution effects.
+Selected MA2 also supports [computed ON GOSUB lists](selected-ma2-dispatch.md).
+Each list entry is a literal label. Both call forms require every target to
+resolve during whole-source validation before replacement or execution effects,
+including targets in unreachable statements.
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/research/capture-ma2-subroutines.py \
