@@ -52,6 +52,7 @@ import {runDiceAcceptance} from './dice-acceptance.ts';
 import {runTrainAcceptance} from './train-acceptance.ts';
 import {runZoopAcceptance} from './zoop-acceptance.ts';
 import {runWar2Acceptance} from './war2-acceptance.ts';
+import {runWarAcceptance} from './war-acceptance.ts';
 import {runNicomaAcceptance} from './nicoma-acceptance.ts';
 import {runBaseballAcceptance} from './baseball-acceptance.ts';
 import {runAmazinAcceptance} from './amazin-acceptance.ts';
@@ -126,6 +127,7 @@ export const libraryAcceptanceCases = [
   'adapted CRAPS matches archived wagers, shooter changes and endings',
   'adapted SYNONM matches archived ten-question drill, help and completion',
   'reviewed CHECKR matches archived captures, kinging and complete win',
+  'adapted WAR matches the archived complete deck, retries and fresh RUN',
   'adapted BULEYE matches archived named-player rounds and replay',
   'adapted GUNNER matches archived target hits, defeat and replay',
   'adapted RUSROU matches archived outcomes and next rounds',
@@ -512,6 +514,9 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
   );
   await check('reviewed CHECKR matches archived captures, kinging and complete win', () =>
     runCheckrAcceptance(api),
+  );
+  await check('adapted WAR matches the archived complete deck, retries and fresh RUN', () =>
+    runWarAcceptance(api),
   );
   await check('adapted BULEYE matches archived named-player rounds and replay', () =>
     runBuleyeAcceptance(api),

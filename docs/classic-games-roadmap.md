@@ -8,7 +8,7 @@ original interpreter still needs verification. [Release tracker #109](https://gi
 
 | Measure                                                                |  Progress |
 | ---------------------------------------------------------------------- | --------: |
-| Runnable through the library, CLI/editor and browser                   | 59 of 108 |
+| Runnable through the library, CLI/editor and browser                   | 60 of 108 |
 | Source reviewed against primary evidence                               | 61 of 108 |
 | Printed system identified                                              | 27 of 108 |
 | Raw listings certified through a complete game on the original dialect |  0 of 108 |
@@ -19,6 +19,7 @@ runnable adaptations. These measures overlap.
 
 | Merged batch                                                                                                                              | Added runnable listings                                       | Running total |
 | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------: |
+| [WAR](war-source-review.md)                                                                                                               | WAR                                                           |            60 |
 | [CHECKR](checkr-rsts-review.md), [SYNONM](synonm-rsts-review.md)                                                                          | CHECKR, SYNONM                                                |            59 |
 | [GUNNER](gunner-rsts-review.md), [BULEYE](buleye-rsts-review.md)                                                                          | GUNNER, BULEYE                                                |            57 |
 | [RUSROU](rusrou-edusystem30.md)                                                                                                           | RUSROU                                                        |            55 |
@@ -35,12 +36,6 @@ runnable adaptations. These measures overlap.
 
 ## Next compatibility targets
 
-- [WAR's reviewed source](war-source-review.md) matches a complete candidate
-  RSTS session through all 26 card pairs. The selected MA2 library reproduces
-  the transcript with ordinary PRINT wrapping and the explicit `RANDOMIZE`
-  spelling. Public example integration and installed CLI/editor and browser
-  acceptance remain open. The printed system is DECsystem-10, and its original
-  version remains unverified.
 - Extend selected MA2 statement modifiers and other forms required by remaining
   listings. SYNONM's playable adaptation expands its assignment FOR and STOP;
   the reviewed source retains those forms separately.
@@ -235,6 +230,12 @@ The [SYNONM adaptation](synonm-rsts-review.md) matches a complete ten-word drill
 incorrect-answer retries and two HELP hints. Choose **SYNONM · BASIC-PLUS
 adaptation** and type uppercase synonyms or HELP. Both games run through the
 library, installed CLI/editor and browser and start fresh on another RUN.
+
+The [WAR adaptation](war-source-review.md) matches a full archived deck across
+the library, installed CLI/editor and browser. Choose **WAR · BASIC-PLUS
+adaptation** and answer the prompts. The replay covers 26 card pairs, two
+invalid-answer retries, two ties, final scores, deck exhaustion and a fresh RUN.
+The original DECsystem-10 interpreter version remains unverified.
 
 The [GUNNER adaptation](gunner-rsts-review.md) matches five destroyed targets,
 automatic replay and defeat. Its output retains archived bell characters and

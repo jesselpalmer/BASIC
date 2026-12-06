@@ -10,6 +10,7 @@ import {checkFipfopRandomCli} from './check-fipfop-random.ts';
 import {checkFipfopCli} from './check-fipfop.ts';
 import {checkWekdayCli} from './check-wekday.ts';
 import {checkSynonmCli} from './check-synonm.ts';
+import {checkWarCli} from './check-war.ts';
 import {checkCheckrCli} from './check-checkr.ts';
 import {checkBuleyeCli} from './check-buleye.ts';
 import {checkGunnerCli} from './check-gunner.ts';
@@ -803,6 +804,7 @@ export async function checkLocalCli(consumer: string, installed: string): Promis
   checkBuleyeCli(executable, consumer);
   checkCheckrCli(executable, consumer);
   checkSynonmCli(executable, consumer);
+  checkWarCli(executable, consumer);
   await checkWekdayCli(executable, consumer);
   checkFipfopCli(executable, consumer);
   checkFipfopRandomCli(executable, consumer);
