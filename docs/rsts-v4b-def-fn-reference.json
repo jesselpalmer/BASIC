@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V04B-17 RSTSV4B",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "653dca363a376ba6a99a434cbacac7cd6ef050993db70184430544062802343f",
+  "probes": [
+    {
+      "name": "forwardExpression",
+      "source": [
+        "10 A=8",
+        "20 PRINT FNA(A+.5);A",
+        "30 GOTO 50",
+        "40 DEF FNA(X)=2*X+1",
+        "50 PRINT FNA(2.5);A",
+        "60 END"
+      ],
+      "listing": "10 A=8\n20 PRINT FNA(A+.5);A\n30 GOTO 50\n40 DEF FNA(X)=2*X+1\n50 PRINT FNA(2.5);A\n60 END\n",
+      "output": " 18  8 \n 6  8 \n"
+    },
+    {
+      "name": "parameterShadow",
+      "source": [
+        "10 DEF FNB(X)=X+1",
+        "20 X=12",
+        "30 PRINT FNB(3);X",
+        "40 PRINT FNB(X+2);X",
+        "50 END"
+      ],
+      "listing": "10 DEF FNB(X)=X+1\n20 X=12\n30 PRINT FNB(3);X\n40 PRINT FNB(X+2);X\n50 END\n",
+      "output": " 4  12 \n 15  12 \n"
+    },
+    {
+      "name": "readCurrentGlobal",
+      "source": [
+        "10 DEF FNC(X)=X+B",
+        "20 B=4",
+        "30 PRINT FNC(3);B",
+        "40 B=9",
+        "50 PRINT FNC(3);B",
+        "60 END"
+      ],
+      "listing": "10 DEF FNC(X)=X+B\n20 B=4\n30 PRINT FNC(3);B\n40 B=9\n50 PRINT FNC(3);B\n60 END\n",
+      "output": " 7  4 \n 12  9 \n"
+    },
+    {
+      "name": "multilineBody",
+      "source": [
+        "10 X=40",
+        "20 B=3",
+        "30 DEF FND(X)",
+        "40 X=X+4",
+        "50 B=B+10",
+        "60 FND=X+B",
+        "70 FNEND",
+        "80 PRINT X;B",
+        "90 PRINT FND(2);X;B",
+        "100 PRINT FND(5);X;B",
+        "110 END"
+      ],
+      "listing": "10 X=40\n20 B=3\n30 DEF FND(X)\n40 X=X+4\n50 B=B+10\n60 FND=X+B\n70 FNEND\n80 PRINT X;B\n90 PRINT FND(2);X;B\n100 PRINT FND(5);X;B\n110 END\n",
+      "output": " 40  3 \n 19  40  13 \n 32  40  23 \n"
+    },
+    {
+      "name": "undefinedCall",
+      "source": ["10 PRINT \"BEFORE\"", "20 PRINT FNE(2)", "30 PRINT \"AFTER\"", "40 END"],
+      "listing": "10 PRINT \"BEFORE\"\n20 PRINT FNE(2)\n30 PRINT \"AFTER\"\n40 END\n",
+      "output": "BEFORE\nUNDEFINED FUNCTION CALLED at line 20 \n"
+    }
+  ]
+}
