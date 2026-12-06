@@ -4,7 +4,7 @@ import {
   sliceSelectedMa2String,
 } from './basic_plus_strings.ts';
 import {compareBasicPlusStringRelation} from './comparison.ts';
-import {BasicSyntaxError} from './diagnostic.ts';
+import {BasicRuntimeError, BasicSyntaxError} from './diagnostic.ts';
 import {selectedMa2StringSlice} from './intrinsics.ts';
 import type {readSelectedMa2Input} from './ma2_statement_input.ts';
 import type {Comparison, Expression, Location, NodeOf} from './types.ts';
@@ -26,6 +26,21 @@ interface StringArrayAccess {
 interface StringSliceIndices {
   validate(expression: Expression): void;
   evaluate(expression: Expression): number;
+}
+
+type StringStep = Expression | {combine: NodeOf<'BinaryExpression'>};
+
+/** Visit operands before their + operation without recursing through a long chain. */
+function* stringSteps(expression: Expression): Generator<StringStep> {
+  const pending: StringStep[] = [expression];
+  while (pending.length) {
+    const node = pending.pop()!;
+    if ('combine' in node) yield node;
+    else if (node.type === 'BinaryExpression' && node.operator === '+')
+      pending.push({combine: node}, node.right, node.left);
+    else if (node.type === 'GroupExpression') pending.push(node.expression);
+    else yield node;
+  }
 }
 
 /** Execution-owned bounded strings for the selected source subset. */
@@ -78,13 +93,17 @@ export class SelectedMa2StringState {
   }
 
   validateOperand(expression: Expression): void {
+    for (const step of stringSteps(expression)) if (!('combine' in step)) this.validateTerm(step);
+  }
+
+  private validateTerm(expression: Expression): void {
     if (expression.type === 'CallExpression' && this.sliceIndices) {
       const slice = selectedMa2StringSlice(expression.name);
       if (slice) {
         if (expression.arguments.length !== slice.arity)
           unsupported(`${slice.name} requires ${slice.arity} arguments`, expression.nameLocation);
         const [source, ...indices] = expression.arguments;
-        this.validateAtom(source);
+        for (const step of stringSteps(source)) if (!('combine' in step)) this.validateAtom(step);
         for (const index of indices) this.sliceIndices.validate(index);
         return;
       }
@@ -111,9 +130,38 @@ export class SelectedMa2StringState {
 
   resolve(expression: Expression): string {
     this.validateOperand(expression);
+    return this.joinTerms(expression);
+  }
+
+  private joinTerms(expression: Expression): string {
+    const chunks: string[] = [];
+    const lengths: number[] = [];
+    for (const step of stringSteps(expression)) {
+      if ('combine' in step) {
+        const length = lengths.pop()! + lengths.pop()!;
+        if (length > BASIC_PLUS_STRING_LIMIT) {
+          const {location} = step.combine;
+          throw new BasicRuntimeError(
+            'MA2_STRING_LIMIT',
+            'Selected MA2 concatenation exceeds the byte-string limit',
+            location.start,
+            location.label,
+          );
+        }
+        lengths.push(length);
+      } else {
+        const value = this.resolveTerm(step);
+        chunks.push(value);
+        lengths.push(value.length);
+      }
+    }
+    return chunks.join('');
+  }
+
+  private resolveTerm(expression: Expression): string {
     if (expression.type === 'CallExpression') {
       const [source, first, count] = expression.arguments;
-      const text = this.resolveAtom(source);
+      const text = this.joinTerms(source);
       const index = this.sliceIndices!.evaluate(first);
       const start = expression.name === 'LEFT' ? 1 : index;
       const defaultLength = expression.name === 'LEFT' ? index : BASIC_PLUS_STRING_LIMIT;
