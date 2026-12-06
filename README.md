@@ -82,7 +82,7 @@ records the review findings and their verification.
 
 ## Browser playground
 
-Try the [hosted BASIC playground](https://basic-playground-rho.vercel.app/).
+Try the [hosted BASIC playground](https://basiclang.dev/).
 The editor starts in native BASIC. Choose **1CHECK · BASIC-PLUS selected profile**
 to load the reviewed checker source or **23MTCH · EDUSYSTEM-30 selected profile**
 to load the reviewed match game. Both retain their profile when you edit or
