@@ -48,6 +48,11 @@ unknown. [Listing][listing] · [Manual §2.3.2][manual-continuation] ·
 | 2200                               | The assignment for the new animal omits the printed `\A` prefix that the listing uses to recognize an animal entry at 1320. |
 | 2300                               | The pinned listing numbers the restart branch 12400, after 9999 in numeric label order. Both versions target 1300.          |
 
+Authored probes on `RSTS V4A-12 V4A12MA2` and `RSTS V04B-17 RSTSV4B`
+execute the printed bare `LEFT`, `RIGHT` and `MID` spellings. Each tested
+dollar-suffixed spelling produces `ILLEGAL SYMBOL` at numbered-line entry.
+[String-slice captures](rsts-string-slices.md)
+
 The colon-prefixed assignment to `Z9$` inside the function at 3000 uses
 the same trailing string-comparison `IF` in both copies. The manual
 documents the statement modifier in §8.7.1. Existing selected-profile

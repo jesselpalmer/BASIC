@@ -60,8 +60,10 @@ from a numeric function table.
 The [string conformance contract](string-conformance.md) records table 5-3
 evidence and an internal pure-helper implementation of the settled byte-string
 subset. These helpers do not resolve calls or activate a historical profile;
-index conversion, continued errors, numeric conversion and runtime integration
-remain separately gated.
+continued errors, complete index and numeric conversion rules, and runtime
+integration remain gated. Terminal captures on V4A-12 MA2 and V04B-17 confirm
+bare-name acceptance, dollar-suffixed entry errors, one-based positions and
+selected boundary cases. [RSTS string-slice captures](rsts-string-slices.md)
 
 The [RSTS V04B-17 `DEF FN` capture](rsts-v4b-def-fn.md) records forward binding,
 parameter scope, global accesses, one multiline body, and an undefined call
