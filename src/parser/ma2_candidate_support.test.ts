@@ -11,7 +11,7 @@ const fixture = readFileSync(
 );
 
 describe('selected MA2 candidate statement-form preflight', () => {
-  test('admits only the reviewed first-game statement forms as immutable syntax', () => {
+  test('prepares the reviewed first-game statements as immutable syntax', () => {
     const candidate = preflight(fixture);
     expect(candidate.kind).toBe('ma2-candidate-syntax');
     expect(candidate.instructions).toHaveLength(85);
@@ -21,12 +21,8 @@ describe('selected MA2 candidate statement-form preflight', () => {
     ).toThrow(TypeError);
   });
 
-  test('rejects unsupported forms even after END or in a dead branch', () => {
-    for (const source of [
-      '10 END\n20 CHANGE A TO B$',
-      '10 IF 1=0 THEN PRINT 1\n20 END',
-      '10 CHANGE C TO D$\n20 END',
-    ]) {
+  test('rejects unsupported forms even after END', () => {
+    for (const source of ['10 END\n20 CHANGE A TO B$', '10 CHANGE C TO D$\n20 END']) {
       try {
         preflight(source);
         throw Error('Expected unsupported statement');

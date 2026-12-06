@@ -505,6 +505,12 @@ to 4096 per physical line. ELSE remains a contextual name; parenthesize ambiguou
 ELSE values in PRINT/USING branch expressions. See the
 [conditional contract](inline-conditionals.md) for source/loop/call rules.
 
+The selected BASIC-PLUS profile uses the same numbered-line branch scope and
+treats explicit LF CR continuation rows as parts of their numbered line. Its
+inline branches accept literal targets, assignments, ordinary `PRINT`, nested
+`IF`, `GOTO`, `GOSUB` and `RETURN`. Both branches are checked before execution.
+Statement modifiers require a top-level statement. [Selected profile and archive evidence](rsts-v4a-ma2-inline-if.md#selected-profile)
+
 `GOTO` and the spaced spelling `GO TO` always jump. Complete-program validation checks every literal target,
 including those in unreachable lines, before executing any statements.
 
@@ -638,7 +644,7 @@ An example presentation is `Line 20, column 10: Undefined variable SCORE`.
 | `10 LET A = "text"`                             | Numeric/string type error.                                 |
 | `10 PRINT UNKNOWN`                              | Undefined-variable error when executed.                    |
 | `10 PRINT 1 / 0`                                | Division-by-zero error.                                    |
-| `10 IF A < 1 THEN PRINT "x"`                    | Unsupported inline `THEN` syntax.                          |
+| `10 IF A < 1 THEN 20:ELSE 30`                   | Misplaced ELSE after a colon.                              |
 | `10 GOTO 999` with no label 999                 | Missing target during full validation.                     |
 | Unpaired `FOR` in an edit                       | Edit accepted; `RUN`/`LOAD` reject the incomplete program. |
 | `10 FOR I = 1 TO 3 STEP 0` with matching `NEXT` | Zero-step error on execution.                              |

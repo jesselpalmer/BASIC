@@ -1,6 +1,6 @@
 # Inline conditionals on RSTS V4A-12 MA2
 
-Seventeen authored BASIC-PLUS programs exercised inline `IF`, logical line
+Nineteen authored BASIC-PLUS programs exercised inline `IF`, logical line
 scope, `ELSE`, and the backslash spelling on `RSTS V4A-12 V4A12MA2`. The
 reference preserves the exact terminal keys, entry responses, LIST bodies, and
 two RUN bodies per program. Both RUNs agreed within every probe.
@@ -23,6 +23,7 @@ two RUN bodies per program. Both RUNs agreed within every probe.
 | Probe              | Archive observation                                                                                                                                                                                                      |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `IFELSE`, `IFELNO` | ELSE is accepted after an inline statement and after a literal line target. The statement form takes its true branch and the numbered form takes its false target.                                                       |
+| `GTELSE`, `GSEARL` | Direct `IF … GOTO` can take an `ELSE` statement. A `GOSUB` in the earlier THEN clause returns to the next numbered line and skips the ELSE clause and its colon successor.                                               |
 | `IFELTL`           | A completed true THEN branch moves to the next numbered line. The ELSE branch can run the colon successor that follows it.                                                                                               |
 | `IFELNS`, `IFELDB` | A lone ELSE associates with the inner unmatched IF. An ELSE after the inner THEN/ELSE pair can serve the outer IF. The three double-ELSE paths print `A`, `E`, and `I`, followed by the next numbered output.            |
 | `IFELLF`           | ELSE itself can begin a row continued with LINE FEED. The false branch prints its colon successor. The true branch advances to the next numbered line.                                                                   |
@@ -44,12 +45,19 @@ what this reconstruction accepts and leaves the book listing's exact interpreter
 revision open. [AWARI description][awari-description] ·
 [AWARI listing][awari-listing]
 
-The repository’s selected `basic-plus-v4a12-ma2` profile reports
-`UNSUPPORTED_MA2_STATEMENT` during preparation for the tested inline statement
-branches without `ELSE`. The six archive-accepted `ELSE` probes report
-`UNEXPECTED_TOKEN` during parsing. The backslash probes report
-`UNSUPPORTED_LEXICAL_FORM` during scanning. The native inline conditional runtime
-has its own support contract. [Native inline conditionals](inline-conditionals.md) ·
+## Selected profile
+
+The selected `basic-plus-v4a12-ma2` profile accepts the 16 archive-accepted
+listings above, including explicit LF CR continued rows. Inline branches can
+contain a literal target, assignment, ordinary `PRINT`, another `IF`, `GOTO`,
+`GOSUB` or `RETURN`. The condition and its chosen statement each count as one
+Step and one instruction. A literal target transfers within the condition's
+instruction. The profile preflights both arms before running any statement.
+
+A colon before `ELSE` or a backslash between statements reports
+`UNSUPPORTED_LEXICAL_FORM` before execution. The selected profile retains its
+existing expression and PRINT rules in each branch. [Language reference](language-v1.md#if-and-goto) ·
+[Native inline conditionals](inline-conditionals.md) ·
 [Archive continuation evidence](rsts-v4a-ma2-continuation.md)
 
 ## Replay

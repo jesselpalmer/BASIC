@@ -49,6 +49,17 @@ import {tokenize} from './tokenizer.ts';
 const maxNesting = 256;
 const comparisonOperators = new Set(['=', '<>', '<', '<=', '>', '>=']);
 
+// Selected inline branches cover the statement forms verified in the V4A capture.
+const selectedMa2InlineBodies = new Set<SimpleStatement['type']>([
+  'LetStatement',
+  'PrintStatement',
+  'IfStatement',
+  'InlineIfStatement',
+  'GotoStatement',
+  'GosubStatement',
+  'ReturnStatement',
+]);
+
 export function parseLine(source: string, options: SourceOptions = {}): ParsedLine | null {
   const dialect = validateDialect(options.dialect);
   const selectedMa2 = dialect === 'basic-plus-v4a12-ma2';
@@ -218,6 +229,7 @@ class Parser {
   }
 
   atElse() {
+    if (this.candidate) return this.at('KEYWORD', 'ELSE');
     const following = this.tokens[this.index + 1];
     return (
       this.at('IDENTIFIER', 'ELSE') &&
@@ -610,6 +622,7 @@ class Parser {
 
   conditionalBranch(): NodeFields['InlineIfStatement']['consequent'] {
     if (this.at('NUMBER') || (this.candidate && this.at('RAW_NUMBER'))) return this.jumpTarget();
+    const first = this.peek();
     this.branchDepth++;
     try {
       const statement = this.statement();
@@ -619,6 +632,8 @@ class Parser {
           'DIM, DATA, FOR and NEXT are unsupported as inline branch bodies',
           this.tokens[this.index - 1],
         );
+      if (this.candidate && !selectedMa2InlineBodies.has(statement.type))
+        this.fail('UNSUPPORTED_BRANCH', 'Unsupported selected MA2 inline branch body', first);
       return statement;
     } finally {
       this.branchDepth--;
@@ -1042,6 +1057,8 @@ class Parser {
 
   forModifier(first: Token, last: Token | Expression) {
     if (!this.candidate || !this.at('KEYWORD', 'FOR')) return undefined;
+    if (this.branchDepth > 0)
+      this.fail('UNSUPPORTED_BRANCH', 'FOR modifiers require a top-level statement');
     return {header: this.forStatement(this.take()), bodyLocation: this.location(first, last)};
   }
 

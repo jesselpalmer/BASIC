@@ -97,6 +97,32 @@
       "runs": ["SUB\r\nBACK\r\n", "SUB\r\nBACK\r\n"]
     },
     {
+      "name": "GTELSE",
+      "keys": [
+        "10 IF 1=1 GOTO 40 ELSE PRINT \"WRONG\"\r",
+        "20 END\r",
+        "40 PRINT \"TRUE\"\r",
+        "50 IF 1=0 GOTO 70 ELSE PRINT \"FALSE\"\r",
+        "60 END\r",
+        "70 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 GOTO 40 ELSE PRINT \"WRONG\"\r\n20 END\r\n40 PRINT \"TRUE\"\r\n50 IF 1=0 GOTO 70 ELSE PRINT \"FALSE\"\r\n60 END\r\n70 END\r\n",
+      "runs": ["TRUE\r\nFALSE\r\n", "TRUE\r\nFALSE\r\n"]
+    },
+    {
+      "name": "GSEARL",
+      "keys": [
+        "10 IF 1=1 THEN GOSUB 50 ELSE PRINT \"WRONG\":PRINT \"TAIL\"\r",
+        "20 PRINT \"NEXT\"\r",
+        "30 END\r",
+        "50 PRINT \"SUB\":RETURN\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 THEN GOSUB 50 ELSE PRINT \"WRONG\":PRINT \"TAIL\"\r\n20 PRINT \"NEXT\"\r\n30 END\r\n50 PRINT \"SUB\":RETURN\r\n",
+      "runs": ["SUB\r\nNEXT\r\n", "SUB\r\nNEXT\r\n"]
+    },
+    {
       "name": "IFELSE",
       "keys": [
         "10 PRINT \"START\"\r",
