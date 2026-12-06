@@ -70,8 +70,12 @@ references are at 1220, 2060 and 3350.
 
 The [archived RSTS V04B-17 probes](rsts-v4b-matrix.md) verify initialization,
 zero-index preservation, vector bounds, same-array scaling, and non-square
-transpose and output on an installation with MAT enabled. Each listing still
-needs a link to its interpreter and evidence for partial effects and diagnostics.
+transpose and output on an installation with MAT enabled. The
+[V04B-17 `MAT READ` probes](rsts-v4b-matrix.md#mat-read) verify numeric fill
+order, a shared position with scalar `READ`, partial vector updates on
+exhaustion, and admission of a small string vector. The corpus listings still
+need interpreter-specific evidence for their forms, including mixed-type cursor
+behavior for CAN-AM and BINGO's five-element string vector.
 
 [issue]: https://github.com/jesselpalmer/BASIC/issues/127
 [battle]: https://github.com/maurymarkowitz/101-BASIC-Computer-Games/blob/45f75052be3f436f2e575f58d4aa611484268227/battle.bas#L4

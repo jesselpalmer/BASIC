@@ -1,6 +1,6 @@
 # Matrix probes on archived RSTS V04B-17
 
-Seventeen authored BASIC-PLUS programs ran on the archived RSTS V04B-17 RK05
+Twenty-one authored BASIC-PLUS programs ran on the archived RSTS V04B-17 RK05
 installation. Its build log selects standard two-word math, links MA2 and MX,
 and enables MAT. The checked capture records each submitted program and its
 terminal output. [Installation log][install] · [Probe reference](rsts-v4b-matrix-reference.json)
@@ -64,8 +64,40 @@ shape. On `DIM A(8)`, `CON(2,2)` makes `MAT PRINT A` emit four values.
 The subsequent single-subscript reads of `A(0)`, `A(1)` and `A(2)` yield
 20, 23 and 0, with the value 23 previously assigned to `A(3)`.
 
-Typed MAT READ and INPUT remain open. BATTLE's six-across printed result still
-needs an interpreter that reproduces that layout. [Matrix inventory](classic-mat-inventory.md)
+## MAT READ
+
+The October 1972 BASIC-PLUS manual describes reading `DATA` into a matrix
+row by row, with the second subscript advancing fastest. An operand without
+bounds uses the entire current shape. Explicit bounds redimension the
+operand within its dimensioned size, and a statement can list multiple
+operands. The manual identifies error 57 as `OUT OF DATA`. The PDF scan has SHA-256
+`684b54d7218a2fb581bf324b175c1e37dc609e718218a81a51b22c31a1e936bd`.
+[Printed pp. 7-2–7-3][mat-read] · [Printed p. 8-9][out-of-data]
+
+- **Numeric vector and shared `DATA` position.** With `DIM A(3)`, a scalar
+  `READ` takes `101`, `MAT READ A` fills positions 1–3 with `11`, `22`, and
+  `33` across two `DATA` statements, and the next scalar `READ` takes `202`.
+  `A(0)` retains `91`.
+- **Numeric matrix order.** `MAT READ M` on `DIM M(2,3)` fills row one with
+  `11`, `12`, `13` and row two with `21`, `22`, `23`. The sampled zero-index
+  cells `M(0,0)`, `M(0,3)`, and `M(2,0)` retain their sentinels.
+- **Numeric vector shortage.** `MAT READ A` on `DIM A(4)` with two available
+  values transfers to `ON ERROR GOTO` with `ERR=57` and `ERL=50`. The handler
+  sees `A(0)` through `A(4)` as `90`, `11`, `22`, `93`, and `94`. `RESUME 70`
+  reaches a scalar `READ`, which also raises error 57, and a second `RESUME`
+  reaches the final `PRINT`.
+- **String vector admission.** With `DATA "MINT","PLUM"`, `MAT READ S$(2)`
+  fills both positions without a `DIM` statement. The two indexed reads print
+  `MINT/PLUM`.
+
+These four probes establish behavior for the tested inputs on V04B-17. Numeric
+redimensioning, comma-separated operands, `%` destinations, matrix and string
+shortages, mixed-type `DATA` positions, and `RESTORE` interactions remain
+untested. The string probe checks one quoted form only. BINGO and CAN-AM need
+evidence from their own interpreters. [Matrix inventory](classic-mat-inventory.md)
+
+`MAT INPUT` and `NUM` still need archive probes. BATTLE's six-across printed
+result still needs an interpreter that reproduces that layout.
 
 ## Reproduce
 
@@ -89,11 +121,12 @@ python3 scripts/research/capture-rsts-v4b-matrix.py \
   --disk /path/to/RSTS11v4B.DSK
 ```
 
-The runner checks the disk digest and boot identifiers, isolates SIMH's startup
-configuration, disables guest Ethernet devices, and uses a temporary disk copy.
-It checks LIST against the complete submitted program before each RUN and
-compares exact output after removing the monitor title and final separator.
-Terminal columns and trailing spaces are preserved. Use
+The runner checks the disk digest, SIMH commit in the banner, and RSTS boot
+identity. It isolates SIMH's startup configuration, disables guest Ethernet
+devices, and uses a temporary disk copy. It checks LIST against the complete
+submitted program before each RUN and compares exact output after removing the
+monitor title and final separator. Terminal columns and trailing spaces are
+preserved. Use
 `--output /path/to/new-reference.json` to save a separate observation for review.
 The output path must be new.
 
@@ -101,3 +134,5 @@ The output path must be new.
 [matrix]: https://github.com/jesselpalmer/BASIC/issues/127
 [disk]: https://iamvirtual.ca/PDP-11/RSTS-11/RSTS11v4B.DSK
 [simh]: https://codeload.github.com/simh/simh/tar.gz/698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6
+[mat-read]: https://www.bitsavers.org/pdf/dec/pdp11/rsts-11/V004/DEC-11-ORBPA-A-D_BASIC-PLUS_LangMan_Oct72.pdf#page=87
+[out-of-data]: https://www.bitsavers.org/pdf/dec/pdp11/rsts-11/V004/DEC-11-ORBPA-A-D_BASIC-PLUS_LangMan_Oct72.pdf#page=101
