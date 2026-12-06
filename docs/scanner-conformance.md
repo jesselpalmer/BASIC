@@ -50,35 +50,31 @@ the complete header before producing a Program.
 
 Numeric scanning stops at a recognized following word, so `0TO12`, `1STEP-1`
 and `6THEN105` retain correct boundaries. E followed by an exponent belongs to
-the number; bare E/E3 at name position remains a short variable. Invalid E
-forms fail, rather than accepting a numeric prefix. Historical numeric expressions now retain distinct RAW_NUMBER tokens with null
-values; labels keep their bounded integer values. The raw spelling reaches the
-separate converter without host-number decoding. See [raw numeric tokens](historical-raw-numbers.md).
-The selected profile binds those tokens through its numeric representation
-policy before execution.
+the number. Bare E/E3 at name position remains a short variable. Invalid E
+forms fail the whole number. Historical numeric expressions retain `RAW_NUMBER`
+tokens with null values, and labels keep their bounded integer values. The
+selected profile binds the raw spelling through its numeric representation
+policy before execution. See [raw numeric tokens](historical-raw-numbers.md).
 
 Single- and double-delimited strings protect their literal payload; adjacent
 quoted strings are separate tokens in this internal policy rather than native
 doubled-quote escaping. REM and `!` protect the complete physical remainder.
 The [quote/comment contract](historical-quotes-comments.md) records the primary
-evidence, token spans and unchanged native boundary. The separately reviewed
-[DATA source mode](historical-data-scanner.md) preserves DATA fields as text
-tokens for eventual READ conversion. IMAGE payloads are rejected before scanning
-them as expressions. Outside protected payloads, backslashes, unsupported percent forms and lowercase
-historical spellings report
-an explicit unsupported lexical form. Appendix A.2's approximate equality `==`
-also fails explicitly rather than becoming two native equals tokens.
-Unknown long names never become native-style
-identifiers; unsupported adjacent names are rejected. Short-name/delimiter
-composition is admitted only in the lexical clause context described above.
+evidence, token spans and unchanged native boundary. The
+[DATA source mode](historical-data-scanner.md) preserves raw field text in the
+selected parser's AST for bounded READ conversion and RESTORE. See the
+[selected DATA contract](ma2-data.md) for the admitted forms and runtime behavior.
+The scanner rejects unsupported IMAGE payloads before expression scanning.
+Outside protected payloads, it rejects backslashes, unsupported percent forms,
+lowercase historical spellings and Appendix A.2's approximate equality `==`.
+It also rejects unknown long names and unsupported adjacent names. Short-name
+and delimiter composition follows the lexical clause context above.
 
 Whitespace inside a lexical word, quote-escape forms, historical terminal
-continuation encoding, further vocabulary/abbreviations, integer AST integration and
-IMAGE mode and historical DATA AST/runtime integration still require evidence
-and implementation. LF/CRLF retain
-physical line boundaries; no joining or source rewriting is introduced. This
-subset must not be offered as a runnable historical selection merely because a
-conformance fixture tokenizes.
+continuation encoding, further vocabulary and abbreviations, and broader
+integer, IMAGE and DATA forms require more evidence. LF/CRLF retain physical
+line boundaries. Tokenization verifies the lexical contract. The selected
+parser and runtime verify the forms that execute.
 
 ## Verification
 
