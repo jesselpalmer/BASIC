@@ -175,6 +175,12 @@ export type TokenOf<K extends TokenType> = {
   readonly end: Position;
 };
 export type Token = {[K in TokenType]: TokenOf<K>}[TokenType];
+/** Selected MA2 suffix lowered into a header, body and implicit NEXT. */
+interface ForModifier {
+  readonly header: NodeOf<'ForStatement'>;
+  readonly bodyLocation: Location;
+}
+
 export interface NodeFields {
   NumberLiteral: {readonly value: number; readonly raw: string};
   /** Prepared selected-MA2 expression literal; native execution rejects this case. */
@@ -250,7 +256,11 @@ export interface NodeFields {
     readonly step: Expression | null;
   };
   NextStatement: {readonly variable: NodeOf<'Variable'>};
-  LetStatement: {readonly target: AssignmentTarget; readonly expression: Expression};
+  LetStatement: {
+    readonly target: AssignmentTarget;
+    readonly expression: Expression;
+    readonly forModifier?: ForModifier;
+  };
   InputStatement: {
     readonly prompt: NodeOf<'StringLiteral'> | null;
     readonly target: NodeOf<'Variable'>;
@@ -274,11 +284,7 @@ export interface NodeFields {
     readonly candidateSeparators?: readonly ('comma' | 'semicolon' | null)[];
     /** Extra consecutive commas after each candidate item's first comma. */
     readonly candidateCommaSkips?: readonly number[];
-    /** Selected MA2 PRINT suffix; preparation budgets header, body and implicit NEXT. */
-    readonly forModifier?: {
-      readonly header: NodeOf<'ForStatement'>;
-      readonly bodyLocation: Location;
-    };
+    readonly forModifier?: ForModifier;
   };
   PrintUsingStatement: {
     readonly format: Expression;

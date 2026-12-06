@@ -13,8 +13,9 @@ The word sets, random draws, HELP table and responses retain the printed source.
 The [public adaptation](../scripts/package/fixtures/classic/synonm-ma2.bas)
 expands the assignment modifier at 232 into an ordinary FOR/assignment/NEXT
 at 231–233. Its final STOP becomes END at 420. The archived comparison treats
-STOP's monitor diagnostic separately from program output. These adaptations
-avoid requiring general assignment modifiers or historical STOP diagnostics.
+STOP's monitor diagnostic separately from program output. The selected profile
+now supports the original [assignment FOR form](selected-ma2-loops.md#for-modifiers).
+The public adaptation still uses its existing expansion and END.
 
 ## Complete archived drill
 

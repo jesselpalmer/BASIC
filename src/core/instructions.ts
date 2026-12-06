@@ -150,7 +150,7 @@ function statementsFromRoots(
 /** Positions belong to the prepared snapshot, never to invented BASIC labels. */
 export function programInstructions(
   lines: readonly ParsedLine[],
-  options: {readonly ma2PrintModifiers?: true} = {},
+  options: {readonly ma2ForModifiers?: true} = {},
 ): readonly Instruction[] {
   const instructions: Instruction[] = [];
   for (const line of lines) {
@@ -165,13 +165,13 @@ export function programInstructions(
     for (const statement of statementsFromRoots(line, originalRoots)) {
       if (!Object.hasOwn(statement, 'forModifier')) continue;
       if (
-        !options.ma2PrintModifiers ||
-        statement.type !== 'PrintStatement' ||
+        !options.ma2ForModifiers ||
+        (statement.type !== 'PrintStatement' && statement.type !== 'LetStatement') ||
         !originalRoots.includes(statement)
       )
         throw new BasicSyntaxError(
           'UNSUPPORTED_STATEMENT',
-          'PRINT FOR requires the selected BASIC-PLUS profile',
+          'FOR modifiers require a top-level PRINT or assignment in the selected BASIC-PLUS profile',
           statement.location.start,
           line.label,
         );
@@ -182,13 +182,18 @@ export function programInstructions(
       )
         throw new BasicSyntaxError(
           'INVALID_MODIFIER',
-          'Expected a PRINT FOR header and body location',
+          'Expected a FOR modifier header and body location',
           statement.location.start,
           line.label,
         );
     }
     const roots = originalRoots.flatMap((statement): SimpleStatement[] => {
-      if (statement.type !== 'PrintStatement' || !statement.forModifier) return [statement];
+      if (
+        (statement.type !== 'PrintStatement' && statement.type !== 'LetStatement') ||
+        !Object.hasOwn(statement, 'forModifier') ||
+        !statement.forModifier
+      )
+        return [statement];
       const {forModifier, ...body} = statement;
       return [
         forModifier.header,

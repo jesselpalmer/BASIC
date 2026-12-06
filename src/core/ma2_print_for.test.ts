@@ -67,8 +67,8 @@ describe('selected MA2 PRINT FOR modifier', () => {
     ]) {
       const lines = structuredClone(parseProgram('10 PRINT "NO"').lines);
       Object.assign(lines[0].statement, {forModifier});
-      expect(() => programInstructions(lines, {ma2PrintModifiers: true})).toThrow(
-        'Expected a PRINT FOR header and body location',
+      expect(() => programInstructions(lines, {ma2ForModifiers: true})).toThrow(
+        'Expected a FOR modifier header and body location',
       );
     }
   });
@@ -109,7 +109,7 @@ describe('selected MA2 PRINT FOR modifier', () => {
       '10 PRINT "EARLY"\n20 END\n30 IF 1=1 THEN PRINT I;FOR I=1 TO 2',
       '10 PRINT "EARLY"\n20 END\n30 PRINT I;FOR I=1 TO 2 FOR J=1 TO 2',
       '10 PRINT "EARLY"\n20 END\n30 PRINT USING "#",I FOR I=1 TO 2',
-      '10 PRINT "EARLY"\n20 END\n30 A=1 FOR I=1 TO 2',
+      '10 PRINT "EARLY"\n20 END\n30 READ A FOR I=1 TO 2',
     ]) {
       let output = '';
       const basic = new Basic(

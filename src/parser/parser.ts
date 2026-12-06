@@ -628,7 +628,12 @@ class Parser {
     const target = this.reference(name);
     this.expect('OPERATOR', '=', 'Expected = after the variable name');
     const expression = this.expression();
-    return this.node('LetStatement', command, expression, {target, expression});
+    const forModifier = this.forModifier(command, expression);
+    return this.node('LetStatement', command, forModifier?.header ?? expression, {
+      target,
+      expression,
+      ...(forModifier ? {forModifier} : {}),
+    });
   }
 
   data(command: Token): NodeOf<'DataStatement'> {
@@ -897,11 +902,7 @@ class Parser {
         }
       }
     }
-    const bodyLocation = this.location(command, last);
-    const forModifier =
-      this.candidate && this.at('KEYWORD', 'FOR')
-        ? {header: this.forStatement(this.take()), bodyLocation}
-        : undefined;
+    const forModifier = this.forModifier(command, last);
     return this.node('PrintStatement', command, forModifier?.header ?? last, {
       items,
       ...(forModifier ? {forModifier} : {}),
@@ -990,6 +991,11 @@ class Parser {
     }
     this.take();
     return this.node('NumberLiteral', token, token, {value: Number(token.raw), raw: token.raw});
+  }
+
+  forModifier(first: Token, last: Token | Expression) {
+    if (!this.candidate || !this.at('KEYWORD', 'FOR')) return undefined;
+    return {header: this.forStatement(this.take()), bodyLocation: this.location(first, last)};
   }
 
   forStatement(command: Token): NodeOf<'ForStatement'> {
