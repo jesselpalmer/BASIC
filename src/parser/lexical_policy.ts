@@ -47,8 +47,8 @@ interface HistoricalWord {
   readonly role: 'statement' | 'function' | 'delimiter' | 'unsupported';
 }
 
-// Appendix A.4 identifies unsupported statement words too: recognizing STOP
-// must fail before a fallback could split it into the short name S, TO and P.
+// Appendix A.4 identifies unsupported statement words too. Reject them as
+// complete words before trying to split them into compact names and keywords.
 const words: readonly HistoricalWord[] = Object.freeze([
   ...[
     'LET',
@@ -68,6 +68,7 @@ const words: readonly HistoricalWord[] = Object.freeze([
     'RESTORE',
     'SLEEP',
     'RANDOMIZE',
+    'STOP',
     'END',
     'REM',
   ].map((word) => Object.freeze({word, role: 'statement' as const})),
@@ -80,7 +81,6 @@ const words: readonly HistoricalWord[] = Object.freeze([
   Object.freeze({word: 'TAB', role: 'function' as const}),
   ...[
     'IMAGE',
-    'STOP',
     'MAT',
     'DEF',
     'FNEND',
@@ -121,6 +121,7 @@ const altairExtraWords: readonly HistoricalWord[] = [
   {word: 'CHR$', role: 'function'},
   {word: 'RUN', role: 'statement'},
   {word: 'CHANGE', role: 'unsupported'},
+  {word: 'STOP', role: 'unsupported'},
 ];
 
 function altairWord(source: string, index: number): HistoricalWord | undefined {

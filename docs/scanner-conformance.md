@@ -25,9 +25,9 @@ Basic/Evaluator configuration cannot select it. Do not export a new package API.
 
 The historical conformance subset recognizes contiguous uppercase documented
 verbs/delimiters used by the elementary statements: LET, PRINT, INPUT, IF, THEN,
-ELSE, GOTO, GOSUB, RETURN, ON, FOR, TO, STEP, NEXT, DIM, DATA, READ, RESTORE, END and
-REM. The reviewed numeric expression vocabulary is ABS, SGN, INT, FIX, COS, SIN,
-TAN, ATN, SQR, EXP, LOG, LOG10, PI and RND. LOG10 is matched before LOG. These
+ELSE, GOTO, GOSUB, RETURN, ON, FOR, TO, STEP, NEXT, DIM, DATA, READ, RESTORE,
+STOP, END and REM. The reviewed numeric expression vocabulary is ABS, SGN, INT,
+FIX, COS, SIN, TAN, ATN, SQR, EXP, LOG, LOG10, PI and RND. LOG10 is matched before LOG. These
 function tokens are an immutable inventory only: recognition does not enable
 historical parsing or evaluation. A matched documented word has a distinct token
 span even when adjacent to its operand. This vocabulary is closed and not an
@@ -39,8 +39,9 @@ integer literal subset and explicit range limitations.
 The scanner retains only lexical clause context: statement starts at labels,
 colons and THEN/ELSE; FOR-header TO/STEP; IF THEN and IF/ON transfers; and open
 IF clauses for ELSE. A bare short name at statement start must look like an
-assignment target. Unsupported known statement words from appendix A.4, such as
-STOP, are recognized before fallback: STOP must not become S/TO/P. LINPUT-like
+assignment target. The scanner recognizes `STOP` at statement boundaries and
+rejects it in expressions. Known unsupported statement words from Appendix A.4,
+such as `MAT`, are rejected before they can split into shorter tokens. `LINPUT`-like
 unknown prefixes and misplaced delimiters are rejected. Clause context resets
 at physical lines and colons. This is not a second grammar parser: it does not
 validate expression shape, list arity, complete headers or every syntax rule.

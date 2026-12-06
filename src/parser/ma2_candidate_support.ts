@@ -25,6 +25,7 @@ const candidateStatements = new Set<SimpleStatement['type']>([
   'PrintStatement',
   'PrintUsingStatement',
   'RemStatement',
+  'StopStatement',
   'EndStatement',
 ]);
 

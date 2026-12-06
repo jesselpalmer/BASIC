@@ -213,8 +213,16 @@ describe('internal BASIC-PLUS1972 scanner conformance', () => {
     });
   });
 
+  it('recognizes STOP at the start of a colon-separated statement', () => {
+    expect(scan('10PRINT"READY":STOP')[4]).toMatchObject({
+      type: 'KEYWORD',
+      raw: 'STOP',
+      start: {column: 16},
+      end: {column: 20},
+    });
+  });
+
   it.each([
-    'STOP',
     'PRINTSTOP',
     'FORI=STOP',
     'LINPUTA$',
@@ -240,7 +248,6 @@ describe('internal BASIC-PLUS1972 scanner conformance', () => {
 
   it.each([
     'IMAGE',
-    'STOP',
     'MAT',
     'DEF',
     'FNEND',

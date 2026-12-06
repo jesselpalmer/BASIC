@@ -583,6 +583,9 @@ class Parser {
       case 'RANDOMIZE':
         if (!this.eduSystem30 && !this.candidate) break;
         return this.node('RandomizeStatement', command, command, {});
+      case 'STOP':
+        if (!this.candidate) break;
+        return this.node('StopStatement', command, command, {});
       case 'END':
         return this.node('EndStatement', command, command, {});
       default:

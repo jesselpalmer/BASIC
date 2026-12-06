@@ -36,9 +36,11 @@ runnable adaptations. These measures overlap.
 
 ## Next compatibility targets
 
-- Extend selected MA2 statement modifiers and other forms required by remaining
-  listings. SYNONM's playable adaptation expands its assignment FOR and STOP;
-  the reviewed source retains those forms separately.
+- Validate the reviewed SYNONM source in the installed CLI/editor and browser.
+  The selected MA2 library now runs its original assignment FOR modifier and
+  STOP. The bundled example still uses the earlier adaptation.
+- Extend selected MA2 statement modifiers and other forms required by the
+  remaining listings.
 
 ## Verified playthroughs
 
