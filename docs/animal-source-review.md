@@ -70,14 +70,16 @@ execution. [Printed listing][listing] · [Manual §8.7.1][manual-if] ·
 The description identifies the shared `ANIMAL.GME` data file. Labels
 525–1100 use channel input, error handling, a retry with a `$`-prefixed
 filename and a fallback to built-in `DATA`. Label 1310 writes the file and
-prints `CHR$(26%)` to the output channel. The printed sample shows learning
-new entries, `LIST`, `SAVE` and a terminal Control-C. Reload, historical
-file and channel behavior, error handling, execution of the printed
-continuation at 2050 and whole-game acceptance remain open. The ledger records
-reviewed differences and a printed-system identification, with
-`verifiedDialect` set to `null`
-and game behavior `not-run`. [Description][description] ·
-[Listing and sample][listing]
+prints `CHR$(26%)` to the output channel. Authored V4A-12 MA2 programs
+exercise the corresponding channel operations, missing-file traps, `$`-prefixed
+retry and fallback, and end-of-file detection with and without an explicit
+Control-Z record. The printed sample shows learning new entries, `LIST`,
+`SAVE` and a terminal Control-C. The full source's save, reload and fallback
+paths, the continuation at 2050 and whole-game acceptance remain open. The
+ledger records reviewed differences and a printed-system identification, with
+`verifiedDialect` set to `null` and game behavior `not-run`.
+[Description][description] · [Listing and sample][listing] ·
+[V4A-12 file and channel probes](rsts-v4a-ma2-file-channels.md)
 
 [description]: https://archive.decromancer.ca/bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=17
 [listing]: https://archive.decromancer.ca/bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=18
