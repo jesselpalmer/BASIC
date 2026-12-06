@@ -503,7 +503,7 @@ class Scanner {
         ? historicalKeyword && value !== 'USING' && !altairContextual
         : reservedWords.has(value) ||
           (this.policy.eduSystem30 &&
-            ['RANDOMIZE', 'CHR$', 'TAB', 'SQR', 'EXP', 'LOG'].includes(value))
+            ['RANDOMIZE', 'CHR$', 'TAB', 'SQR', 'EXP', 'LOG', 'SGN'].includes(value))
     )
       ? 'KEYWORD'
       : 'IDENTIFIER';

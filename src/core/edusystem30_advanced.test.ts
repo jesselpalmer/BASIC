@@ -182,3 +182,47 @@ test('LOG requires one selected argument and remains a native variable name', ()
   basic.run('10 LOG=2\n20 END');
   expect(basic.variables).toEqual([{name: 'LOG', value: 2}]);
 });
+
+test.each(['edusystem-30', 'edusystem-30-mark'] as const)(
+  '%s SGN matches the archived negative, zero and positive output',
+  (dialect) => {
+    const source = '10 PRINT SGN(-.5);SGN(0);SGN(.5)\n20 END';
+    const writes: string[] = [];
+    const basic = new Basic({write: (text) => writes.push(text)}, {dialect});
+    basic.run(parseProgram(source, {dialect}));
+    expect(writes.join('')).toBe('-1  0  1 \n');
+  },
+);
+
+test('EDUSYSTEM-30 SGN uses the stored sign before host-number observation', () => {
+  const source =
+    '10 A=SGN(1E-400)\n20 B=SGN(-1E-400)\n30 C=SGN(1-1)\n' + '40 PRINT "S=" SGN(A+B+C)\n50 END';
+  const writes: string[] = [];
+  const basic = new Basic({write: (text) => writes.push(text)}, options);
+  basic.run(source);
+  expect(basic.variables).toEqual([
+    {name: 'A', value: 1},
+    {name: 'B', value: -1},
+    {name: 'C', value: 0},
+  ]);
+  expect(writes.join('')).toBe('S= 0 \n');
+});
+
+test.each(['SGN', 'SGN()', 'SGN(1,2)', 'SGN("1")'])(
+  'EDUSYSTEM-30 rejects %s even on an unreachable line',
+  (expression) => {
+    expect(() => parseProgram(`10 END\n20 PRINT ${expression}\n30 END`, options)).toThrow(
+      BasicSyntaxError,
+    );
+  },
+);
+
+test('SGN preserves native scalar and array names and remains unavailable to other profiles', () => {
+  const source = '10 DIM SGN(1)\n20 SGN=3\n30 SGN(1)=4\n40 PRINT SGN;SGN(1)\n50 END';
+  const writes: string[] = [];
+  new Basic({write: (text) => writes.push(text)}).run(source);
+  expect(writes.join('')).toBe('34\n');
+
+  for (const dialect of ['basic-plus-v4a12-ma2', 'altair-8k-4.0'] as const)
+    expect(() => parseProgram('10 PRINT SGN(1)\n20 END', {dialect})).toThrow(BasicSyntaxError);
+});
