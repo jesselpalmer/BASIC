@@ -7,6 +7,7 @@ import type {ArrayDeclaration, Location, NodeOf, ParsedLine} from './types.ts';
 const maxArrays = 256;
 const maxArrayCells = 65_536;
 const maxProgramCells = 262_144;
+const selectedMa2ArrayName = /^[A-Z][0-9]?\$?$/;
 
 export interface ArrayShape {
   readonly name: string;
@@ -81,10 +82,20 @@ function arrayDeclarationsWithDefaults(
   mode: 'ma2' | 'edu30',
 ): readonly ArrayDeclaration[] {
   const declarations = [...arrayDeclarations(lines)];
+  if (mode === 'ma2') {
+    for (const declaration of declarations) {
+      if (!selectedMa2ArrayName.test(declaration.name))
+        fail(
+          'UNSUPPORTED_MA2_ARRAY_DECLARATION',
+          'Selected MA2 DIM requires short numeric or string names',
+          declaration.nameLocation,
+        );
+    }
+  }
   const declared = new Set(declarations.map((declaration) => declaration.name.toUpperCase()));
   function declareDefault(name: string, rank: number, location: Location, nameLocation: Location) {
     if (declared.has(name)) return;
-    if (mode === 'ma2' && !/^[A-Z][0-9]?\$?$/.test(name))
+    if (mode === 'ma2' && !selectedMa2ArrayName.test(name))
       fail(
         'UNSUPPORTED_MA2_ARRAY_DEFAULT',
         'Selected MA2 implicit arrays require short numeric or string names',
