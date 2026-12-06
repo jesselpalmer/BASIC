@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "probes": [
+    {
+      "name": "BALADJ",
+      "keys": ["10 LET A$=\"MIDDLE\"\r", "20 PRINT \"LEFT-\"\n", "A$ \"-RIGHT\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 LET A$=\"MIDDLE\"\r\n20 PRINT \"LEFT-\"\n\rA$ \"-RIGHT\"\r\n30 END\r\n",
+      "runs": ["LEFT-MIDDLE-RIGHT\r\n", "LEFT-MIDDLE-RIGHT\r\n"]
+    },
+    {
+      "name": "OPNADJ",
+      "keys": ["10 LET A$=\"MIDDLE\"\r", "20 PRINT \"LEFT-\n", "A$ \"-RIGHT\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 LET A$=\"MIDDLE\"\r\n20 PRINT \"LEFT-\n\rA$ \"-RIGHT\"\r\n30 END\r\n",
+      "runs": ["LEFT-MIDDLE-RIGHT\r\n", "LEFT-MIDDLE-RIGHT\r\n"]
+    },
+    {
+      "name": "BALCOL",
+      "keys": ["10 PRINT \"ONE\"\n", ": PRINT \"TWO\"\r", "20 PRINT \"THREE\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"ONE\"\n\r: PRINT \"TWO\"\r\n20 PRINT \"THREE\"\r\n30 END\r\n",
+      "runs": ["ONE\r\nTWO\r\nTHREE\r\n", "ONE\r\nTWO\r\nTHREE\r\n"]
+    },
+    {
+      "name": "OPENON",
+      "keys": [
+        "10 PRINT \"HEAD\n",
+        ":ON 2 GOTO 30,40\r",
+        "20 PRINT \"EARLY\":END\r",
+        "30 PRINT \"FIRST\":END\r",
+        "40 PRINT \"SECOND\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT \"HEAD\n\r:ON 2 GOTO 30,40\r\n20 PRINT \"EARLY\":END\r\n30 PRINT \"FIRST\":END\r\n40 PRINT \"SECOND\"\r\n50 END\r\n",
+      "runs": ["HEAD\r\nSECOND\r\n", "HEAD\r\nSECOND\r\n"]
+    },
+    {
+      "name": "RETROW",
+      "keys": ["10 PRINT \"ONE\"\r", ": PRINT \"TWO\"\r", "20 PRINT \"THREE\"\r", "30 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "ILLEGAL VERB\r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 PRINT \"ONE\"\r\n20 PRINT \"THREE\"\r\n30 END\r\n",
+      "runs": ["ONE\r\nTHREE\r\n", "ONE\r\nTHREE\r\n"]
+    },
+    {
+      "name": "SPANN",
+      "keys": ["10 PRINT \"ALPHA\n", "BETA\"\r", "20 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "SYNTAX ERROR at line 10 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "?10 PRINT \"ALPHA\n\rBETA\"\r\n20 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 10 \r\n", "ILLEGAL STATEMENT at line 10 \r\n"]
+    }
+  ]
+}
