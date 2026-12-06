@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "probes": [
+    {
+      "name": "WRITE",
+      "keys": [
+        "10 OPEN \"QA1.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "20 PRINT #1%,2%\r",
+        "30 PRINT #1%,\"RED\"\r",
+        "40 PRINT #1%,\"BLUE\"\r",
+        "50 PRINT #1%,CHR$(26%)\r",
+        "60 CLOSE 1%\r",
+        "70 PRINT \"WROTE\"\r",
+        "80 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 OPEN \"QA1.DAT\" FOR OUTPUT AS FILE 1%\r\n20 PRINT #1%,2%\r\n30 PRINT #1%,\"RED\"\r\n40 PRINT #1%,\"BLUE\"\r\n50 PRINT #1%,CHR$(26%)\r\n60 CLOSE 1%\r\n70 PRINT \"WROTE\"\r\n80 END\r\n",
+      "runs": ["WROTE\r\n", "WROTE\r\n"]
+    },
+    {
+      "name": "READ",
+      "keys": [
+        "10 OPEN \"QA1.DAT\" FOR INPUT AS FILE 1%\r",
+        "20 INPUT #1%,N%\r",
+        "30 INPUT #1%,A$\r",
+        "40 INPUT #1%,B$\r",
+        "50 CLOSE 1%\r",
+        "60 PRINT N%;A$;\"/\";B$\r",
+        "70 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 OPEN \"QA1.DAT\" FOR INPUT AS FILE 1%\r\n20 INPUT #1%,N%\r\n30 INPUT #1%,A$\r\n40 INPUT #1%,B$\r\n50 CLOSE 1%\r\n60 PRINT N%;A$;\"/\";B$\r\n70 END\r\n",
+      "runs": [" 2 RED/BLUE\r\n", " 2 RED/BLUE\r\n"]
+    },
+    {
+      "name": "EOF",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 OPEN \"QA1.DAT\" FOR INPUT AS FILE 1\r",
+        "30 INPUT #1,N%\r",
+        "40 INPUT #1,A$\r",
+        "50 INPUT #1,B$\r",
+        "60 INPUT #1,C$\r",
+        "70 PRINT \"EXTRA\";LEN(C$)\r",
+        "80 END\r",
+        "100 PRINT \"TRAP\";ERR;ERL\r",
+        "110 CLOSE 1\r",
+        "120 RESUME 80\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 OPEN \"QA1.DAT\" FOR INPUT AS FILE 1\r\n30 INPUT #1,N%\r\n40 INPUT #1,A$\r\n50 INPUT #1,B$\r\n60 INPUT #1,C$\r\n70 PRINT \"EXTRA\";LEN(C$)\r\n80 END\r\n100 PRINT \"TRAP\";ERR;ERL\r\n110 CLOSE 1\r\n120 RESUME 80\r\n",
+      "runs": ["TRAP 11  60 \r\n", "TRAP 11  60 \r\n"]
+    },
+    {
+      "name": "MISS",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 F$=\"ZZZZZZ.DT1\"\r",
+        "30 OPEN F$ FOR INPUT AS FILE 1%\r",
+        "40 PRINT \"OPENED\"\r",
+        "50 END\r",
+        "100 PRINT \"TRAP\";ERR;ERL\r",
+        "110 RESUME 50\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 F$=\"ZZZZZZ.DT1\"\r\n30 OPEN F$ FOR INPUT AS FILE 1%\r\n40 PRINT \"OPENED\"\r\n50 END\r\n100 PRINT \"TRAP\";ERR;ERL\r\n110 RESUME 50\r\n",
+      "runs": ["TRAP 5  30 \r\n", "TRAP 5  30 \r\n"]
+    },
+    {
+      "name": "UNOPEN",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 INPUT #1,A$\r",
+        "30 PRINT \"INPUT\"\r",
+        "40 END\r",
+        "100 PRINT \"TRAP\";ERR;ERL\r",
+        "110 RESUME 40\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 INPUT #1,A$\r\n30 PRINT \"INPUT\"\r\n40 END\r\n100 PRINT \"TRAP\";ERR;ERL\r\n110 RESUME 40\r\n",
+      "runs": ["TRAP 9  20 \r\n", "TRAP 9  20 \r\n"]
+    },
+    {
+      "name": "CLOSED",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 OPEN \"QA1.DAT\" FOR INPUT AS FILE 1%\r",
+        "30 CLOSE 1\r",
+        "40 INPUT #1,A$\r",
+        "50 END\r",
+        "100 PRINT \"TRAP\";ERR;ERL\r",
+        "110 RESUME 50\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 OPEN \"QA1.DAT\" FOR INPUT AS FILE 1%\r\n30 CLOSE 1\r\n40 INPUT #1,A$\r\n50 END\r\n100 PRINT \"TRAP\";ERR;ERL\r\n110 RESUME 50\r\n",
+      "runs": ["TRAP 9  40 \r\n", "TRAP 9  40 \r\n"]
+    },
+    {
+      "name": "RETRY",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 F$=\"ZZZZZZ.DT1\"\r",
+        "30 OPEN F$ FOR INPUT AS FILE 1%\r",
+        "40 INPUT #1%,N%\r",
+        "50 INPUT #1%,A$\r",
+        "60 CLOSE 1%\r",
+        "70 PRINT \"READ\";N%;A$\r",
+        "80 END\r",
+        "100 PRINT \"FIRST\";ERR;ERL\r",
+        "110 F$=\"QA1.DAT\"\r",
+        "120 RESUME 30\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 F$=\"ZZZZZZ.DT1\"\r\n30 OPEN F$ FOR INPUT AS FILE 1%\r\n40 INPUT #1%,N%\r\n50 INPUT #1%,A$\r\n60 CLOSE 1%\r\n70 PRINT \"READ\";N%;A$\r\n80 END\r\n100 PRINT \"FIRST\";ERR;ERL\r\n110 F$=\"QA1.DAT\"\r\n120 RESUME 30\r\n",
+      "runs": ["FIRST 5  30 \r\nREAD 2 RED\r\n", "FIRST 5  30 \r\nREAD 2 RED\r\n"]
+    },
+    {
+      "name": "DOLR",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 F$=\"ZZZZZZ.DT1\"\r",
+        "30 OPEN F$ FOR INPUT AS FILE 1%\r",
+        "40 INPUT #1%,N%\r",
+        "50 CLOSE 1%\r",
+        "60 PRINT \"READ\";N%\r",
+        "70 END\r",
+        "100 PRINT \"FIRST\";ERR;ERL\r",
+        "110 F$=\"$QA1.DAT\"\r",
+        "120 RESUME 30\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 F$=\"ZZZZZZ.DT1\"\r\n30 OPEN F$ FOR INPUT AS FILE 1%\r\n40 INPUT #1%,N%\r\n50 CLOSE 1%\r\n60 PRINT \"READ\";N%\r\n70 END\r\n100 PRINT \"FIRST\";ERR;ERL\r\n110 F$=\"$QA1.DAT\"\r\n120 RESUME 30\r\n",
+      "runs": ["FIRST 5  30 \r\nREAD 2 \r\n", "FIRST 5  30 \r\nREAD 2 \r\n"]
+    },
+    {
+      "name": "UNMARK",
+      "keys": [
+        "10 ON ERROR GOTO 1000\r",
+        "20 OPEN \"QA2.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "30 PRINT #1%,\"RED\"\r",
+        "40 PRINT #1%,\"BLUE\"\r",
+        "50 CLOSE 1%\r",
+        "60 OPEN \"QA2.DAT\" FOR INPUT AS FILE 1%\r",
+        "70 INPUT #1%,A$\r",
+        "80 PRINT A$\r",
+        "90 INPUT #1%,A$\r",
+        "100 PRINT A$\r",
+        "110 INPUT #1%,A$\r",
+        "120 PRINT \"EXTRA\";LEN(A$)\r",
+        "130 END\r",
+        "1000 PRINT \"TRAP\";ERR;ERL\r",
+        "1010 CLOSE 1%\r",
+        "1020 RESUME 130\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 1000\r\n20 OPEN \"QA2.DAT\" FOR OUTPUT AS FILE 1%\r\n30 PRINT #1%,\"RED\"\r\n40 PRINT #1%,\"BLUE\"\r\n50 CLOSE 1%\r\n60 OPEN \"QA2.DAT\" FOR INPUT AS FILE 1%\r\n70 INPUT #1%,A$\r\n80 PRINT A$\r\n90 INPUT #1%,A$\r\n100 PRINT A$\r\n110 INPUT #1%,A$\r\n120 PRINT \"EXTRA\";LEN(A$)\r\n130 END\r\n1000 PRINT \"TRAP\";ERR;ERL\r\n1010 CLOSE 1%\r\n1020 RESUME 130\r\n",
+      "runs": ["RED\r\nBLUE\r\nTRAP 11  110 \r\n", "RED\r\nBLUE\r\nTRAP 11  110 \r\n"]
+    },
+    {
+      "name": "MIDCZ",
+      "keys": [
+        "10 ON ERROR GOTO 1000\r",
+        "20 OPEN \"QA3.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "30 PRINT #1%,\"RED\"\r",
+        "40 PRINT #1%,CHR$(26%)\r",
+        "50 PRINT #1%,\"BLUE\"\r",
+        "60 CLOSE 1%\r",
+        "70 OPEN \"QA3.DAT\" FOR INPUT AS FILE 1%\r",
+        "80 INPUT #1%,A$\r",
+        "90 PRINT A$\r",
+        "100 INPUT #1%,A$\r",
+        "110 PRINT \"SECOND\";A$\r",
+        "120 END\r",
+        "1000 PRINT \"TRAP\";ERR;ERL\r",
+        "1010 CLOSE 1%\r",
+        "1020 RESUME 120\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 1000\r\n20 OPEN \"QA3.DAT\" FOR OUTPUT AS FILE 1%\r\n30 PRINT #1%,\"RED\"\r\n40 PRINT #1%,CHR$(26%)\r\n50 PRINT #1%,\"BLUE\"\r\n60 CLOSE 1%\r\n70 OPEN \"QA3.DAT\" FOR INPUT AS FILE 1%\r\n80 INPUT #1%,A$\r\n90 PRINT A$\r\n100 INPUT #1%,A$\r\n110 PRINT \"SECOND\";A$\r\n120 END\r\n1000 PRINT \"TRAP\";ERR;ERL\r\n1010 CLOSE 1%\r\n1020 RESUME 120\r\n",
+      "runs": ["RED\r\nTRAP 11  100 \r\n", "RED\r\nTRAP 11  100 \r\n"]
+    },
+    {
+      "name": "FALLBK",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 F$=\"ZZZZZZ.DT1\"\r",
+        "30 OPEN F$ FOR INPUT AS FILE 1%\r",
+        "40 CLOSE 1%\r",
+        "50 PRINT \"FOUND\"\r",
+        "60 END\r",
+        "100 PRINT \"TRAP\";ERR;ERL\r",
+        "110 IF F$=\"$ZZZZZZ.DT1\" THEN 140\r",
+        "120 F$=\"$ZZZZZZ.DT1\"\r",
+        "130 RESUME 30\r",
+        "140 RESUME 160\r",
+        "160 PRINT \"FALLBACK\"\r",
+        "170 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 F$=\"ZZZZZZ.DT1\"\r\n30 OPEN F$ FOR INPUT AS FILE 1%\r\n40 CLOSE 1%\r\n50 PRINT \"FOUND\"\r\n60 END\r\n100 PRINT \"TRAP\";ERR;ERL\r\n110 IF F$=\"$ZZZZZZ.DT1\" THEN 140\r\n120 F$=\"$ZZZZZZ.DT1\"\r\n130 RESUME 30\r\n140 RESUME 160\r\n160 PRINT \"FALLBACK\"\r\n170 END\r\n",
+      "runs": [
+        "TRAP 5  30 \r\nTRAP 5  30 \r\nFALLBACK\r\n",
+        "TRAP 5  30 \r\nTRAP 5  30 \r\nFALLBACK\r\n"
+      ]
+    }
+  ]
+}
