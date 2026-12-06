@@ -181,6 +181,14 @@ interface ForModifier {
   readonly bodyLocation: Location;
 }
 
+/** Selected MA2 conditional suffix retained on one ordinary PRINT instruction. */
+interface PrintConditionModifier {
+  readonly kind: 'if' | 'unless';
+  readonly condition: Comparison;
+  readonly keywordLocation: Location;
+  readonly bodyLocation: Location;
+}
+
 export interface NodeFields {
   NumberLiteral: {readonly value: number; readonly raw: string};
   /** Prepared selected-MA2 expression literal; native execution rejects this case. */
@@ -286,6 +294,7 @@ export interface NodeFields {
     /** Extra consecutive commas after each candidate item's first comma. */
     readonly candidateCommaSkips?: readonly number[];
     readonly forModifier?: ForModifier;
+    readonly conditionModifier?: PrintConditionModifier;
   };
   PrintUsingStatement: {
     readonly format: Expression;

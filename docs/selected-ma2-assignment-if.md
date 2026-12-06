@@ -11,8 +11,9 @@ existing selected equality and inequality rules.
 The guard and its assignment form one step and use one unit of the instruction
 budget. Preparation checks both parts before execution, including in
 unreachable source. It preserves the exact source and physical locations.
-Bare truth values, `UNLESS`, stacked modifiers, `PRINT IF` and modifiers inside
-an inline conditional remain outside this slice.
+Assignments require a comparison and permit only a single `IF` modifier on a
+top-level statement. Ordinary PRINT has its own conditional modifier support.
+[Selected PRINT IF and UNLESS](rsts-print-condition.md#selected-ma2-profile)
 
 Section 8.7.1 of the October 1972 BASIC-PLUS manual describes suffix `IF` and
 its statement scope. The printed and pinned ANIMAL listings use a

@@ -96,7 +96,6 @@ test('selected assignment IF preflights both the condition and attached assignme
     'A=2 FOR I=1 TO 2 IF 1=0',
     'A=2 UNLESS 1=0',
     'IF 1=1 THEN A=2 IF 1=0',
-    'PRINT A IF A=0',
   ]) {
     expect(() => basic.run(`10 PRINT "EARLY"\n20 END\n30 ${statement}`)).toThrow();
     expect(output).toEqual([]);

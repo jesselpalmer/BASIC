@@ -220,6 +220,8 @@ function prepareSelectedMa2Program(
       opening &&
       (statement.type === 'PrintStatement' || statement.type === 'PrintUsingStatement')
     ) {
+      if (statement.type === 'PrintStatement' && statement.conditionModifier)
+        validateComparison(statement.conditionModifier.condition);
       const expressions =
         statement.type === 'PrintUsingStatement'
           ? [statement.format, ...statement.items]
@@ -404,6 +406,10 @@ function prepareSelectedMa2Program(
         break;
       case 'PrintStatement':
       case 'PrintUsingStatement': {
+        if (statement.type === 'PrintStatement' && statement.conditionModifier) {
+          const {condition, kind} = statement.conditionModifier;
+          if (matchesCondition(condition) !== (kind === 'if')) break;
+        }
         outputLocation = statement.location;
         const result = output.execute(statement, resolve);
         if (result.kind !== 'value') fail(result, statement.location);

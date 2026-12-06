@@ -189,6 +189,12 @@ class Scanner {
         (word === 'IF' && this.statementWord === 'LET'))
     )
       return true;
+    if (
+      this.policy.conditionalPrint &&
+      this.statementWord === 'PRINT' &&
+      (word === 'IF' || word === 'UNLESS')
+    )
+      return true;
     if (word === 'USING' && this.statementWord === 'PRINT') return true;
     if (entry.role === 'unsupported') return false;
     if (word === 'ELSE') return this.openConditionals > 0;
