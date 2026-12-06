@@ -269,7 +269,7 @@ outside this selected subset. [V4A-12 archive observations and implementation sc
 `SQR(X)` takes one numeric expression. It returns zero for zero and rounds a
 positive input's square root to the nearest stored 24-bit MA2 value. A negative
 argument stops execution with `MA2_NUMERIC_EVENT` (54) at the function name.
-`PRINT INT(SQR(2))` uses the selected integer output format.
+`PRINT SQR(2)` displays `1.41421` in the selected numeric format.
 [Square-root behavior and archive observations](rsts-v4a-ma2-sqr.md#selected-interpreter-behavior)
 
 ### Selected BASIC-PLUS string slices
@@ -367,6 +367,17 @@ Branches and instruction limits operate on the existing statements, and line
 source, complete Program source and portable documents retain the marker.
 A run of LF CR pairs followed immediately by another LF is read as ordinary LF
 followed by blank CRLF rows. See [V4A-12 LIST continuation probes](rsts-v4a-ma2-continuation.md).
+
+Ordinary `PRINT` in the selected profile formats stored MA2 numbers with up to
+six significant digits. Each numeric field starts with a blank or minus and
+ends with a blank. After rounding and dropping redundant fractional zeros,
+fixed form fits within six digit positions. Leading zeros after the decimal
+point count toward those positions. Larger fields use a mantissa with a leading
+decimal point and uppercase `E`, with a blank for a nonnegative exponent or a
+minus for a negative one. For example, `PRINT 1/3;1000000` writes
+`" .333333  .1E 7 "` followed by a newline. Commas and `TAB` use the selected
+terminal layout. [Archived numeric output](rsts-v4a-ma2-float-print.md) ·
+[Selected terminal layout](print-layout-conformance.md)
 
 `PRINT USING` uses the [bounded native format contract](print-using.md):
 a string template, comma-separated values and optional final semicolon. Each

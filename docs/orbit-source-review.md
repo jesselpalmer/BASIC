@@ -42,13 +42,14 @@ ends that probe with `AbortError`. In a fresh run with the same host random
 value, resolve the two `readLine` calls at labels 340 and 360 with strings `0`
 and `200`. Execution passes the `SQR`/`COS` assignment at 430 and the `PRINT`
 at 440 raises `UNSUPPORTED_MA2_VALUE` (`integer-domain`) at physical line 85,
-column 5. These runs exercise the opening and first distance calculation with
-a controlled host. The printed sample reports fractional distances, starting
-with `357.237` for the same input pair. A revision-matched random stream and
-fractional `PRINT` formatting remain necessary to reproduce the sample. The
-ledger records the source differences and leaves dialect and behavioral
-certification open. [Printed sample][listing] ·
-[Selected PRINT limits](print-layout-conformance.md#closed-implementation-subset)
+column 5.
+
+With selected numeric `PRINT`, the same host and responses produce `226.434`
+at label 440 and reach the next `INPUT` at label 340. The printed sample
+reports `357.237` for its first input pair. A revision-matched random stream
+and whole-game verification remain open, along with original interpreter
+certification. [Printed sample][listing] ·
+[Selected numeric PRINT evidence](rsts-v4a-ma2-float-print.md#earlier-selected-profile-boundary)
 
 [imprint]: https://archive.decromancer.ca/bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=2
 [credit]: https://archive.decromancer.ca/bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=165

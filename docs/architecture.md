@@ -52,7 +52,7 @@ on either outcome.
 | `core/basic_plus_words.ts`            | Internal pure signed-word conversion, arithmetic and logical conformance; it does not activate a public profile.                           |
 | `core/basic_plus_floating_words.ts`   | Internal exact floating-word decoding; unsupported encodings stay explicit and no public profile is activated.                             |
 | `core/basic_plus_ma2.ts`              | Internal MA2 arithmetic and range words; diagnostic/trap flow and public activation are separate.                                          |
-| `core/basic_plus_ma2_decimal.ts`      | Internal selected-MA2 source-literal conversion; caller error policy and activation remain separate.                                       |
+| `core/basic_plus_ma2_decimal.ts`      | MA2 source-literal conversion and ordinary numeric PRINT spelling; terminal layout and caller errors stay separate.                        |
 | `core/basic_plus_ma2_literal.ts`      | Internal raw-token MA2 literal binding and supplied raw/word validation; historical parser activation remains gated.                       |
 | `core/foreign_literal.ts`             | Iterative cycle-safe foreign literal search for native Program/Evaluator pre-effect rejection.                                             |
 | `core/basic_plus_ma2_conversion.ts`   | Internal bounded selected-MA2 VAL/numeric READ conversion facts; execution owns diagnostics, targets and cursor commits.                   |

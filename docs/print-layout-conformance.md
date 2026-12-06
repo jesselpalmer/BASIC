@@ -31,13 +31,13 @@ host adapters own terminal CR/LF encoding.
 
 ## Closed implementation subset
 
-Use decoded operations for printable ASCII strings, BEL, already-selected
-integers, comma, semicolon and bounded TAB positions. Integers must be in
--46500..46500. Floating-point output, nonfinite values, other controls, high-bit
-characters and terminal movement sequences remain unsupported. Integer zero has
+The layout accepts printable ASCII and BEL text, comma, semicolon, bounded TAB
+positions and an internal integer operation limited to -46500..46500. The
+selected formatter supplies ordinary numeric fields as text. Integer zero has
 no negative-zero encoding. TAB positions are accepted only as integral 0..71
 values. Fractional and out-of-range arguments require a later profile event
-policy.
+policy. Other controls, high-bit characters and terminal movement sequences
+remain unsupported.
 
 The operation list permits consecutive separators so the manual's skipped-zone
 behavior can be checked. The selected source candidate accepts consecutive commas
@@ -92,10 +92,9 @@ Test selected margin splits, exact fits, BEL, cursor carry and wrap-induced
 output limits. Run the full quality/package gate plus Linux/macOS
 browser/archive validation.
 
-The selected candidate also executes [bounded integer PRINT USING images](selected-ma2-print-using.md)
-through this layout. Arbitrary terminal widths, floating output, other terminal
-controls, other historical PRINT USING forms and complete corpus outcomes
-remain open under the #109 release gate.
-
-[Archived V4A floating-point PRINT probes](rsts-v4a-ma2-float-print.md)
-record numeric formatting evidence for that remaining output work.
+Selected ordinary `PRINT` formats stored MA2 numbers before submitting their
+text and punctuation to this layout. [Archived V4A floating-point PRINT probes](rsts-v4a-ma2-float-print.md)
+record the decimal formatting and numeric fields at comma boundaries. Selected
+[bounded integer PRINT USING images](selected-ma2-print-using.md) also use this
+layout. Arbitrary terminal widths, other terminal controls, other `PRINT USING`
+forms and complete corpus outcomes remain open under the #109 release gate.

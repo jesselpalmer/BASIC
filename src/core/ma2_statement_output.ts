@@ -3,7 +3,7 @@ import {
   type BasicPlusPrintOperation,
   type BasicPlusPrintResult,
 } from './basic_plus_print.ts';
-import {observeMa2Value, type Ma2Value} from './ma2_value.ts';
+import {formatMa2PrintNumber, observeMa2Value, type Ma2Value} from './ma2_value.ts';
 import {formatSelectedMa2Using, selectedMa2ImageFieldCount} from './ma2_using_image.ts';
 import type {Expression, NodeOf} from './types.ts';
 
@@ -65,10 +65,10 @@ export class Ma2StatementOutput {
           const value = resolve(item);
           if (typeof value === 'string') operations.push({kind: 'text', value});
           else {
-            const observed = observeMa2Value(value);
-            if (observed.kind !== 'value')
+            const formatted = formatMa2PrintNumber(value);
+            if (formatted === null)
               return Object.freeze({kind: 'unsupported', reason: 'numeric-observation'});
-            operations.push({kind: 'integer', value: observed.value});
+            operations.push({kind: 'text', value: formatted});
           }
         }
         const separator = statement.candidateSeparators?.[index];

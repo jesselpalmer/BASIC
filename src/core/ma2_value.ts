@@ -1,5 +1,6 @@
 /** Closed internal numeric values; execution owns storage and event handling. */
 import {decodeBasicPlusFloatingWords} from './basic_plus_floating_words.ts';
+import {formatBasicPlusMa2PrintNumber} from './basic_plus_ma2_decimal.ts';
 import {
   basicPlusMa2Arithmetic,
   type BasicPlusMa2Operation,
@@ -115,6 +116,10 @@ export function compareMa2Values(left: Ma2Value, right: Ma2Value) {
 }
 export function observeMa2Value(input: Ma2Value) {
   return observeBasicPlusMa2(words(input));
+}
+
+export function formatMa2PrintNumber(input: Ma2Value) {
+  return formatBasicPlusMa2PrintNumber(words(input));
 }
 
 export function ma2Trigonometry(
