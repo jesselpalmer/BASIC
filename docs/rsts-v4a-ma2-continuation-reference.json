@@ -300,6 +300,43 @@
       ],
       "listing": "10 DATA HEAD\r\n?20 READ A$\n\r(1)\r\n30 PRINT A$(1)\r\n40 END\r\n",
       "runs": ["ILLEGAL STATEMENT at line 20 \r\n", "ILLEGAL STATEMENT at line 20 \r\n"]
+    },
+    {
+      "name": "STRNXT",
+      "keys": ["10 PRINT \"ONE\"\r", "20 PRINT \"A\",\n", "\"B\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"ONE\"\r\n20 PRINT \"A\",\n\r\"B\r\n30 END\r\n",
+      "runs": ["ONE\r\nA             B\r\n", "ONE\r\nA             B\r\n"]
+    },
+    {
+      "name": "STRCOM",
+      "keys": ["10 PRINT \"A\",\"B\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"A\",\"B\r\n20 END\r\n",
+      "runs": ["A             B\r\n", "A             B\r\n"]
+    },
+    {
+      "name": "DIMPA",
+      "keys": ["10 DIM A$\n", "(2)\r", "20 LET A$(1)=\"YES\"\r", "30 PRINT A$(1)\r", "40 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 1,
+          "text": "SYNTAX ERROR at line 10 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 2,
+          "text": "ILLEGAL VERB\r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "?10 DIM A$\n\r20 LET A$(1)=\"YES\"\r\n30 PRINT A$(1)\r\n40 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 10 \r\n", "ILLEGAL STATEMENT at line 10 \r\n"]
+    },
+    {
+      "name": "DIMOK",
+      "keys": ["10 DIM A$(\n", "2)\r", "20 LET A$(1)=\"YES\"\r", "30 PRINT A$(1)\r", "40 END\r"],
+      "entryResponses": [],
+      "listing": "10 DIM A$(\n\r2)\r\n20 LET A$(1)=\"YES\"\r\n30 PRINT A$(1)\r\n40 END\r\n",
+      "runs": ["YES\r\n", "YES\r\n"]
     }
   ]
 }

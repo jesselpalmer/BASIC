@@ -18,6 +18,7 @@ ending. [Exact terminal input and output](rsts-v4a-ma2-continuation-reference.js
 | `TWOROW`                                             | Two continued rows added an adjacent PRINT item and a colon successor. RUN printed `HEADTAIL` and `LAST`.                                                                            |
 | `REMON`                                              | REM consumed the continued row, including its apparent PRINT statement. RUN printed only `NEXT`.                                                                                     |
 | `COMAOP`                                             | An open PRINT item after a comma ended at LINE FEED. The quoted item on the next row printed immediately after it.                                                                   |
+| `STRCOM` and `STRNXT`                                | An open PRINT item after a comma ends at RETURN. The comma and opening quote may share a row or be separated by a continuation. RUN prints both items in separate zones.             |
 | `COMBLK`                                             | An open comma-separated PRINT item ended at LINE FEED, then RETURN ended the numbered line on the empty continued row. RUN printed `A` and `B` in separate print zones.              |
 | `BLANK` and `BEND`                                   | Two LF CR pairs preserve an empty continued row, including before a numbered-line CR LF.                                                                                             |
 | `OPNSUC` and `OPNEND`                                | An open adjacent PRINT item closes at the LF CR continuation or the ordinary CR LF ending.                                                                                           |
@@ -25,6 +26,7 @@ ending. [Exact terminal input and output](rsts-v4a-ma2-continuation-reference.js
 | `ASGN` and `ASGBLN`                                  | An implicit scalar assignment can put `=` one or two continued rows after its variable name.                                                                                         |
 | `ARRYOK`, `IMPLPA`, and `LETARY`                     | An array assignment may continue after `(`. Splitting the target name from `(` produces an illegal expression, with or without `LET`.                                                |
 | `ARYEX` and `READPA`                                 | Continuing between the array name and its opening `(` in PRINT or READ also produces an illegal expression.                                                                          |
+| `DIMPA` and `DIMOK`                                  | DIM rejects LINE FEED between the array name and its opening `(`. LINE FEED after `(` preserves the declaration and the sample prints `YES`.                                         |
 | `SPLITN`, `SPLITK`, and `SPLITO`                     | LINE FEED between the digits of a number, the parts of `GO TO`, or the characters of `<=` does not join the spelling.                                                                |
 | `DATASP`                                             | A continued unquoted DATA field combined `HELLO` and `WORLD` as `HELLOWORLD`.                                                                                                        |
 
@@ -37,6 +39,8 @@ successors and branches. REM consumes the rest of that numbered line, including
 continued rows. Continued DATA remains outside the selected profile. Numbered
 terminal edits retain LF CR within unchanged lines. The playground displays
 each continued row once and retains the marker outside the edited text.
+Its recent Undo and Redo history also restores the exact markers for reverted
+edits.
 
 The balanced adjacent PRINT case models the item boundary at label 2050
 in the ANIMAL scan. The original continuation bytes behind the printed

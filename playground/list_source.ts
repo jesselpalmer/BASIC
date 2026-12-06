@@ -86,3 +86,53 @@ export function restoreListSource(
   }
   return source + next.slice(cursor);
 }
+
+const historyEntryLimit = 64;
+const historyTextBudget = 1_048_576;
+
+/** Matches native undo groups to prior visible states while retaining their raw endings. */
+export class ListSourceHistory {
+  readonly #entries: {text: string; source: string}[];
+  #current = 0;
+
+  constructor(text: string, source: string) {
+    this.#entries = [{text, source}];
+  }
+
+  restore(text: string, inputType: string): string | undefined {
+    if (inputType !== 'historyUndo' && inputType !== 'historyRedo') return undefined;
+    const direction = inputType === 'historyUndo' ? -1 : 1;
+    for (
+      let index = this.#current + direction;
+      index >= 0 && index < this.#entries.length;
+      index += direction
+    ) {
+      const entry = this.#entries[index];
+      if (entry.text === text) {
+        this.#current = index;
+        return entry.source;
+      }
+    }
+    return undefined;
+  }
+
+  record(text: string, source: string): void {
+    const current = this.#entries[this.#current];
+    if (current.text === text && current.source === source) return;
+    this.#entries.splice(this.#current + 1);
+    this.#entries.push({text, source});
+    let units = this.#entries.reduce(
+      (sum, entry) => sum + entry.text.length + entry.source.length,
+      0,
+    );
+    // Retain at least the previous state even for a single oversized document.
+    while (
+      this.#entries.length > historyEntryLimit ||
+      (units > historyTextBudget && this.#entries.length > 2)
+    ) {
+      const entry = this.#entries.shift()!;
+      units -= entry.text.length + entry.source.length;
+    }
+    this.#current = this.#entries.length - 1;
+  }
+}

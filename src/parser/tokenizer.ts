@@ -356,11 +356,7 @@ class Scanner {
   atTopLevelPrintItemBoundary(previous: Token | undefined): boolean {
     if (this.printParentheses !== 0) return false;
     if (previous?.type === 'PUNCTUATION') {
-      return (
-        previous.value === ')' ||
-        previous.value === ';' ||
-        (previous.value === ',' && this.atListContinuation())
-      );
+      return previous.value === ')' || previous.value === ';' || previous.value === ',';
     }
     return (
       previous?.type === 'STRING' ||

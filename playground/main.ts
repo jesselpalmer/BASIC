@@ -5,6 +5,7 @@ import {Transcript} from '../src/browser/transcript.ts';
 import {GameKeyboard} from '../src/browser/game_keyboard.ts';
 import {attachClassicPlaytest} from './classic.ts';
 import {
+  ListSourceHistory,
   restoreListSource,
   viewListSource,
   type EditRange,
@@ -222,6 +223,7 @@ const transcript = new Transcript();
 let pendingFrame: number | null = null;
 let submitInput: ((text: string) => boolean) | null = null;
 let listSourceView: ListSourceView | null = null;
+let listSourceHistory: ListSourceHistory | null = null;
 let editRange: EditRange | undefined;
 
 function syncListSourceView(): void {
@@ -233,6 +235,9 @@ function showDocumentSource(): void {
   syncListSourceView();
   editRange = undefined;
   source.value = listSourceView?.text ?? documentModel.source;
+  listSourceHistory = listSourceView
+    ? new ListSourceHistory(source.value, documentModel.source)
+    : null;
 }
 
 let inputEchoSuffix = '\n';
@@ -495,17 +500,21 @@ source.addEventListener('beforeinput', () => {
 });
 source.addEventListener('input', (event) => {
   const text = source.value;
+  const inputType = event instanceof InputEvent ? event.inputType : '';
+  const restored = listSourceHistory?.restore(text, inputType);
   if (
     listSourceView &&
     editRange &&
     editRange.start === editRange.end &&
-    event instanceof InputEvent &&
-    event.inputType.startsWith('delete')
+    inputType.startsWith('delete')
   ) {
     const start = source.selectionStart;
     editRange = {start, end: start + listSourceView.text.length - text.length};
   }
-  documentModel.edit(listSourceView ? restoreListSource(listSourceView, text, editRange) : text);
+  const next =
+    restored ?? (listSourceView ? restoreListSource(listSourceView, text, editRange) : text);
+  documentModel.edit(next);
+  if (restored === undefined) listSourceHistory?.record(text, next);
   editRange = undefined;
   syncListSourceView();
   renderDocumentStatus();

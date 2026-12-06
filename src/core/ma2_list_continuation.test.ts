@@ -188,6 +188,15 @@ test.each(['IMPLPA', 'LETARY', 'ARYEX', 'READPA'])(
   },
 );
 
+test('DIM requires the opening parenthesis on the array name row', () => {
+  const probe = reference.probes.find(({name}) => name === 'DIMPA')!;
+  const source = probe.listing.replace('?10 DIM A$\n\r', '10 DIM A$\n\r(2)\r\n');
+  expect(() => parseProgram(probe.listing, {dialect})).toThrow(BasicSyntaxError);
+  expect(() => parseProgram(source, {dialect})).toThrow(
+    'Line 10, column 1: Expected ( on the array name row',
+  );
+});
+
 test.each(['SPLITN', 'SPLITK', 'SPLITO'])('does not join split token spelling in %s', (name) => {
   const listing = reference.probes.find((probe) => probe.name === name)!.listing.slice(1);
   expect(() => parseProgram(listing, {dialect})).toThrow(BasicSyntaxError);

@@ -1,5 +1,5 @@
 import {expect, test} from 'bun:test';
-import {restoreListSource, viewListSource} from './list_source.ts';
+import {ListSourceHistory, restoreListSource, viewListSource} from './list_source.ts';
 
 test('shows each physical LIST row once while keeping its exact ending', () => {
   const source = '10 REM café\r\n20 PRINT "ONE"\n\r: PRINT "TWO"\r\n30 END\n\r\n';
@@ -48,4 +48,41 @@ test('fallback comparison handles selections that do not explain a browser edit'
   expect(restoreListSource(view, next, {start: view.text.length, end: view.text.length})).toBe(
     source.replace('OLD', 'NEW'),
   );
+});
+
+test('native history restores exact source across grouped edits and duplicate display text', () => {
+  const source = '10 PRINT "ONE"\n\r: PRINT "TWO"\r\n20 END\r\n';
+  const visible = viewListSource(source)!.text;
+  const history = new ListSourceHistory(visible, source);
+  const merged = visible.replace('\n:', ':');
+  history.record(merged, source.replace('\n\r:', ':'));
+  history.record(merged + '30 END', source.replace('\n\r:', ':') + '30 END');
+  expect(history.restore(visible, 'historyUndo')).toBe(source);
+  expect(history.restore(merged + '30 END', 'historyRedo')).toBe(
+    source.replace('\n\r:', ':') + '30 END',
+  );
+
+  history.restore(visible, 'historyUndo');
+  history.record(visible, visible);
+  history.record(visible, visible);
+  expect(history.restore(merged, 'historyRedo')).toBeUndefined();
+  expect(history.restore(visible, 'historyUndo')).toBe(source);
+  expect(history.restore(visible, 'historyRedo')).toBe(visible);
+  expect(history.restore(visible, 'insertText')).toBeUndefined();
+});
+
+test('bounds the retained states by count and aggregate text size', () => {
+  const short = new ListSourceHistory('0', '0\r\n');
+  for (let i = 1; i <= 64; i++) short.record(String(i), `${i}\r\n`);
+  expect(short.restore('0', 'historyUndo')).toBeUndefined();
+  expect(short.restore('1', 'historyUndo')).toBe('1\r\n');
+
+  const initial = 'A'.repeat(350_000);
+  const previous = 'B'.repeat(350_000);
+  const current = 'C'.repeat(350_000);
+  const large = new ListSourceHistory(initial, initial + '\r\n');
+  large.record(previous, previous + '\r\n');
+  large.record(current, current + '\r\n');
+  expect(large.restore(initial, 'historyUndo')).toBeUndefined();
+  expect(large.restore(previous, 'historyUndo')).toBe(previous + '\r\n');
 });

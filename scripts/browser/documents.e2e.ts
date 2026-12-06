@@ -284,6 +284,44 @@ test('editing adjacent to an imported LIST continuation preserves it through run
   await expect(page.locator('#console-output')).toHaveText('ONE\nTWO\nTHREE\n');
 });
 
+test('native Undo restores deleted LIST continuation bytes through reload and export', async ({
+  page,
+}) => {
+  const source = '10 PRINT "ONE"\n\r: PRINT "TWO"\r\n20 END\r\n';
+  const visible = '10 PRINT "ONE"\n: PRINT "TWO"\n20 END\n';
+  const document = {format: 'basic-program', version: 1, dialect: 'basic-plus-v4a12-ma2', source};
+  const editor = page.locator('#source');
+  page.once('dialog', (dialog) => void dialog.accept());
+  await importPortable(page, document);
+  await expect(editor).toHaveValue(visible);
+  await editor.evaluate((element) => {
+    const area = element as HTMLTextAreaElement;
+    area.focus();
+    const index = area.value.indexOf(':');
+    area.setSelectionRange(index, index);
+  });
+
+  const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';
+  const edited = visible.replace('\n:', ':');
+  await page.keyboard.press('Backspace');
+  await expect(editor).toHaveValue(edited);
+  await page.keyboard.press(`${modifier}+z`);
+  await expect(editor).toHaveValue(visible);
+  await page.keyboard.press(`${modifier}+Shift+z`);
+  await expect(editor).toHaveValue(edited);
+  await page.keyboard.press(`${modifier}+z`);
+  await expect(editor).toHaveValue(visible);
+  await expect(page.locator('#storage-status')).toHaveText('Saved in this browser.');
+
+  await page.reload();
+  await expect(editor).toHaveValue(visible);
+  await page.locator('#run').click();
+  await expect(page.locator('#console-output')).toHaveText('ONE\nTWO\n');
+  const download = page.waitForEvent('download');
+  await page.locator('#export-document').click();
+  expect(JSON.parse(await readFile(await (await download).path(), 'utf8'))).toEqual(document);
+});
+
 test('selected browser Step and Stop release input and allow a fresh run', async ({page}) => {
   const source = '10 INPUT A$\n20 PRINT A$\n30 END';
   page.once('dialog', (dialog) => void dialog.accept());
