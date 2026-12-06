@@ -548,7 +548,11 @@ class Ma2ScalarSession {
 
   validateNode(expression: Expression, formal?: string): void {
     this.requireNumericSyntax(expression, formal);
-    if (this.#wordLiterals) markMa2WordLiterals([expression], this.#wordLiterals);
+    this.markWordLiterals([expression]);
+  }
+
+  markWordLiterals(expressions: readonly Expression[]): void {
+    if (this.#wordLiterals) markMa2WordLiterals(expressions, this.#wordLiterals);
   }
 
   private requireNumericSyntax(expression: Expression, formal?: string): void {
@@ -572,7 +576,7 @@ class Ma2ScalarSession {
       );
     this.#arrays.checkReference(reference);
     for (const index of reference.indices) this.requireNumericSyntax(index);
-    if (this.#wordLiterals) markMa2WordLiterals(reference.indices, this.#wordLiterals);
+    this.markWordLiterals(reference.indices);
   }
 
   readStringNode(reference: NodeOf<'ArrayReference'>) {
@@ -604,8 +608,7 @@ class Ma2ScalarSession {
   validateComparison(condition: Comparison): void {
     this.requireNumericSyntax(condition.left);
     this.requireNumericSyntax(condition.right);
-    if (this.#wordLiterals)
-      markMa2WordLiterals([condition.left, condition.right], this.#wordLiterals);
+    this.markWordLiterals([condition.left, condition.right]);
   }
 
   compareNode(condition: Comparison): Ma2ComparisonResult {

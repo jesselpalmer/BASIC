@@ -74,6 +74,7 @@ body reads current globals. [Language reference](language-v1.md#selected-basic-p
 | `CMPCTX`                       | `FNA%(1)=3/2` is true, its reversal is false, and `FNB(1%)=3/2` is true. The left side can change how subsequent literals on the right are read.                                                                                       |
 | `DEFCTX`                       | `DEF FNA%(I%)=3/2*2` returns 3. A DEF body starts in floating literal mode regardless of the signature. Reading a word formal within a body switches the mode.                                                                         |
 | `ARRCTX`                       | The typed first index in an array reference makes `3/2*2` in the second index yield 2. The right-hand side of a numeric assignment starts a fresh mode and yields 3.                                                                   |
+| `SLCCTX` and `STRCTX`          | Word literal mode persists through slice arguments, concatenation, and both sides of a string comparison. Separate PRINT items and assignment sides start fresh.                                                                       |
 
 The selected profile runs the forward typed definitions and word arithmetic
 covered by the compatible probes. It supports explicit `%` literals inside

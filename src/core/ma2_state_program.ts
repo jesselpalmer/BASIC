@@ -92,6 +92,7 @@ function prepareSelectedMa2Program(
         return converted.value;
       },
     },
+    (expressions) => state.markWordLiterals(expressions),
   );
   const data = new SelectedMa2Data(candidate.lines, state, strings);
   const chunks: string[] = [];

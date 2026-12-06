@@ -139,6 +139,8 @@ test.each([
   'COMP',
   'CMPCTX',
   'ARRCTX',
+  'SLCCTX',
+  'STRCTX',
 ])('selected numeric expression functions reproduce archived V4A %s', (name) => {
   const probe = typedProbe(name);
   const output: string[] = [];

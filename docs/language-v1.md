@@ -240,15 +240,15 @@ nodes across its calls. Exceeding that limit reports `FUNCTION_LIMIT` at the
 call site.
 
 For example, `DEF FNA%(I%)=I%+2%` increments a signed word. The interpreter
-starts each numeric expression, including a DEF body, in floating literal mode.
+starts each expression, including a DEF body, in floating literal mode.
 Reading a `%` formal, an explicit word literal such as `2%`, or a `%` function
 name switches subsequent bare integers from 0 through 32,767 to word literals.
 The switch takes effect before reading a typed call's argument and persists
-through groups and calls within that expression. A comparison shares the mode
-across both sides, and an array reference shares it across its subscripts.
-The declaration of a `%` formal controls
-conversion at binding. Its declaration does not switch literal mode in the
-caller or definition body.
+through groups, calls, array subscripts, and concatenation within that
+expression. A comparison shares the mode across both sides. Separate PRINT
+items and assignment sides start in floating literal mode. The declaration of a
+`%` formal controls conversion at binding. Its declaration does not switch
+literal mode in the caller or definition body.
 
 An operation on two words uses signed 16-bit arithmetic. Addition,
 subtraction and multiplication wrap, division truncates toward zero, and
