@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V04B-17 RSTSV4B",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "653dca363a376ba6a99a434cbacac7cd6ef050993db70184430544062802343f",
+  "probes": [
+    {
+      "name": "colon and backslash",
+      "source": ["10 A=1:A=A+1", "20 B=1\\B=B+1", "30 PRINT A;B", "40 END"],
+      "output": " 2  2 \n"
+    },
+    {
+      "name": "mixed separators",
+      "source": ["10 A=1\\B=A+1:C=B+1\\D=C+1", "20 PRINT A;B;C;D", "30 END"],
+      "output": " 1  2  3  4 \n"
+    },
+    {
+      "name": "false IF before backslash",
+      "source": [
+        "10 IF 0=1 THEN 40\\PRINT \"TAIL\"",
+        "20 PRINT \"NEXT\"",
+        "30 END",
+        "40 PRINT \"TARGET\"",
+        "50 END"
+      ],
+      "output": "NEXT\n"
+    },
+    {
+      "name": "quoted backslash",
+      "source": ["10 PRINT \"A\\B\"\\PRINT \"NEXT\"", "20 END"],
+      "output": "A\\B\nNEXT\n"
+    },
+    {
+      "name": "remark backslash",
+      "source": ["10 REM A\\PRINT \"TAIL\"", "20 PRINT \"NEXT\"", "30 END"],
+      "output": "NEXT\n"
+    }
+  ]
+}
