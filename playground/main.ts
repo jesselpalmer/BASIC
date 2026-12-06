@@ -52,7 +52,7 @@ import plot from '../scripts/package/fixtures/classic/3dplot.bas' with {type: 't
 import mugwump from '../scripts/package/fixtures/classic/mugwump-mar75-text.bas' with {type: 'text'};
 import gomoko from '../scripts/package/fixtures/classic/gomoko-edusystem30-adapted.bas' with {type: 'text'};
 import cube from '../scripts/package/fixtures/classic/cube-edusystem30.bas' with {type: 'text'};
-import synonm from '../scripts/package/fixtures/classic/synonm-ma2.bas' with {type: 'text'};
+import synonm from '../scripts/package/fixtures/classic/synonm-mar75-text.bas' with {type: 'text'};
 import checkr from '../scripts/package/fixtures/classic/checkr-mar75-text.bas' with {type: 'text'};
 import buleye from '../scripts/package/fixtures/classic/buleye-ma2.bas' with {type: 'text'};
 import gunner from '../scripts/package/fixtures/classic/gunner-ma2.bas' with {type: 'text'};
