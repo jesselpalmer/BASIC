@@ -157,7 +157,9 @@ export function programInstructions(
     const originalRoots = lineRoots(line);
     if (
       line.statement.type === 'StatementSequence' &&
-      (Object.hasOwn(line.statement, 'forModifier') || Object.hasOwn(line.statement, 'ifModifier'))
+      (Object.hasOwn(line.statement, 'forModifier') ||
+        Object.hasOwn(line.statement, 'ifModifier') ||
+        Object.hasOwn(line.statement, 'conditionModifier'))
     )
       throw new BasicSyntaxError(
         'UNSUPPORTED_STATEMENT',
@@ -166,6 +168,33 @@ export function programInstructions(
         line.label,
       );
     for (const statement of statementsFromRoots(line, originalRoots)) {
+      if (Object.hasOwn(statement, 'conditionModifier')) {
+        if (
+          !options.ma2StatementModifiers ||
+          statement.type !== 'PrintStatement' ||
+          !originalRoots.includes(statement)
+        )
+          throw new BasicSyntaxError(
+            'UNSUPPORTED_STATEMENT',
+            'IF and UNLESS PRINT modifiers require a top-level ordinary PRINT in the selected BASIC-PLUS profile',
+            statement.location.start,
+            line.label,
+          );
+        const modifier = statement.conditionModifier;
+        if (
+          (modifier?.kind !== 'if' && modifier?.kind !== 'unless') ||
+          modifier.condition?.type !== 'Comparison' ||
+          !modifier.keywordLocation ||
+          !modifier.bodyLocation ||
+          Object.hasOwn(statement, 'forModifier')
+        )
+          throw new BasicSyntaxError(
+            'INVALID_MODIFIER',
+            'Expected one comparison after the PRINT IF or UNLESS modifier',
+            statement.location.start,
+            line.label,
+          );
+      }
       if (Object.hasOwn(statement, 'ifModifier')) {
         if (
           !options.ma2StatementModifiers ||

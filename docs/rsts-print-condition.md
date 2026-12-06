@@ -30,8 +30,25 @@ page links refer to the scan with SHA-256
 The experiments cover numbered, top-level ordinary `PRINT` with simple numeric
 and string comparisons. They leave compact spellings, bare truth values,
 compound conditions, stacked modifiers, inline IF branches, `PRINT USING` and
-file-channel output untested. The repository's selected assignment modifier has
-its own narrower contract. [Selected assignment IF](selected-ma2-assignment-if.md)
+file-channel output untested.
+
+## Selected MA2 profile
+
+The `basic-plus-v4a12-ma2` profile accepts a single trailing `IF` or `UNLESS`
+comparison on a top-level ordinary PRINT. It uses the existing selected MA2
+numeric relations and string equality and inequality. A true comparison runs
+the PRINT for `IF`, and a false comparison runs it for `UNLESS`. A skipped
+PRINT leaves the output column untouched and skips all item and index
+evaluation. Both outcomes fall through to the next colon statement.
+
+The guard and its PRINT form one Step and consume one unit of the instruction
+budget. Preparation checks the condition and PRINT items even in unreachable
+source. The selected profile matches the `NUM`, `TEXT` and `SKIP` captures.
+On the subscript error in `IFERR` and `UNLERR`, the selected profile retains
+its atomic PRINT behavior, so only `BEGIN` is written before the diagnostic.
+
+Assignments accept their own single `IF` modifier.
+[Selected assignment IF](selected-ma2-assignment-if.md)
 
 ## Reproduce the capture
 

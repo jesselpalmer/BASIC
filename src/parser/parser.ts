@@ -831,7 +831,12 @@ class Parser {
       }
     };
     if (this.eduSystem30) takeEduSystem30Commas();
-    const atPrintEnd = () => this.atStatementEnd() || (this.candidate && this.at('KEYWORD', 'FOR'));
+    const atConditionModifier = () =>
+      this.candidate && (this.at('KEYWORD', 'IF') || this.at('KEYWORD', 'UNLESS'));
+    const atPrintEnd = () =>
+      this.atStatementEnd() ||
+      (this.candidate && this.at('KEYWORD', 'FOR')) ||
+      atConditionModifier();
     if (!atPrintEnd()) {
       let adjacent = false;
       for (;;) {
@@ -916,15 +921,33 @@ class Parser {
       }
     }
     const forModifier = this.forModifier(command, last);
-    return this.node('PrintStatement', command, forModifier?.header ?? last, {
-      items,
-      ...(forModifier ? {forModifier} : {}),
-      separators,
-      trailingSemicolon,
-      ...(eduSystem30Commas.some((count) => count > 0) ? {eduSystem30Commas} : {}),
-      ...(this.candidate ? {candidateSeparators} : {}),
-      ...(candidateCommaSkips.some((count) => count > 0) ? {candidateCommaSkips} : {}),
-    });
+    let conditionModifier: NodeFields['PrintStatement']['conditionModifier'];
+    if (!forModifier && atConditionModifier()) {
+      if (this.conditionalDepth > 0)
+        this.fail('UNSUPPORTED_BRANCH', 'PRINT IF and UNLESS require a top-level statement');
+      const keyword = this.take();
+      conditionModifier = {
+        kind: keyword.value === 'IF' ? 'if' : 'unless',
+        condition: this.comparison(),
+        keywordLocation: this.location(keyword),
+        bodyLocation: this.location(command, last),
+      };
+    }
+    return this.node(
+      'PrintStatement',
+      command,
+      conditionModifier?.condition ?? forModifier?.header ?? last,
+      {
+        items,
+        ...(forModifier ? {forModifier} : {}),
+        ...(conditionModifier ? {conditionModifier} : {}),
+        separators,
+        trailingSemicolon,
+        ...(eduSystem30Commas.some((count) => count > 0) ? {eduSystem30Commas} : {}),
+        ...(this.candidate ? {candidateSeparators} : {}),
+        ...(candidateCommaSkips.some((count) => count > 0) ? {candidateCommaSkips} : {}),
+      },
+    );
   }
 
   isPrintUsing(): boolean {
