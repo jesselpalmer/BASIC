@@ -4,9 +4,17 @@ import type {BasicPlusFloatingValue} from './basic_plus_floating_words.ts';
 
 type UnsupportedReason = 'four-word-precision' | 'signed-zero' | 'zero-exponent-fraction';
 type Unsupported = Readonly<{kind: 'unsupported'; reason: UnsupportedReason}>;
+type PackedValue = Readonly<{kind: 'value'; words: readonly [number, number]}>;
 export type BasicPlusMa2UnaryOperation = 'integer' | 'absolute' | 'negate' | 'sign';
-export type BasicPlusMa2UnaryResult =
-  Readonly<{kind: 'value'; words: readonly [number, number]}> | Unsupported;
+export type BasicPlusMa2UnaryResult = PackedValue | Unsupported;
+export type BasicPlusMa2SquareRootResult =
+  | BasicPlusMa2UnaryResult
+  | Readonly<{
+      kind: 'numeric-event';
+      code: 54;
+      reason: 'imaginary-square-root';
+      continuationWords: readonly [number, number];
+    }>;
 export type BasicPlusMa2Observation = Readonly<{kind: 'value'; value: number}> | Unsupported;
 export type BasicPlusMa2Comparison =
   | Readonly<{kind: 'value'; order: -1 | 0 | 1}>
@@ -22,7 +30,7 @@ function decode(words: readonly number[]): Decoded {
   return decoded;
 }
 
-function packed(sign: number, significand: number, exponent: number): BasicPlusMa2UnaryResult {
+function packed(sign: number, significand: number, exponent: number): PackedValue {
   const words: readonly [number, number] = Object.freeze(
     significand === 0
       ? [0, 0]
@@ -68,6 +76,37 @@ export function basicPlusMa2Unary(
     }
   }
   return packed(sign, significand, exponent);
+}
+
+export function basicPlusMa2SquareRoot(words: readonly number[]): BasicPlusMa2SquareRootResult {
+  const decoded = decode(words);
+  if (decoded.kind === 'unsupported') return decoded;
+  const {sign, significand, binaryExponent} = decoded.value;
+  if (significand === 0n) return packed(1, 0, 0);
+
+  // The root's leading bit has exponent rootExponent. Scale the radicand by
+  // 2^(2 * (23 - rootExponent)) so the root's leading bit moves to position 23.
+  const rootExponent = Math.floor((binaryExponent + 23) / 2);
+  const radicand = significand << BigInt(binaryExponent - 2 * rootExponent + 46);
+  // Integer Newton iteration descends from above to the floor of the root.
+  let root = 1n << 24n;
+  for (;;) {
+    const estimate = (root + radicand / root) >> 1n;
+    if (estimate >= root) break;
+    root = estimate;
+  }
+  // (root + 1/2)^2 = root^2 + root + 1/4, so the integer remainder decides.
+  // The largest radicand is 1/4 below the midpoint that would carry to 2^24.
+  if (radicand - root * root > root) root++;
+  const result = packed(1, Number(root), rootExponent + 129);
+  return sign > 0
+    ? result
+    : Object.freeze({
+        kind: 'numeric-event',
+        code: 54,
+        reason: 'imaginary-square-root',
+        continuationWords: result.words,
+      });
 }
 
 export function observeBasicPlusMa2(words: readonly number[]): BasicPlusMa2Observation {
