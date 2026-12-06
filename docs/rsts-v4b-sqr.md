@@ -64,9 +64,9 @@ between the squared midpoints `((2*n-1)/2^24)^2` and
 These observations apply to the pinned V04B-17 installation. They cover three
 adjacent nonsquares, six zero and exact-square cases, and one negative
 radicand in the tested caller contexts. The rounding algorithm, accuracy
-across the input range, and broader handler behavior remain open. The
-[selected V4A-12 build](rsts-v4a-build.md#authored-probe-and-captured-observations)
-has its own independent capture of `SQR(-4.)`.
+across the input range, and broader handler behavior remain open. An independent
+replay on the [selected V4A-12 MA2 build](rsts-v4a-ma2-sqr.md) matched all five
+RUN bodies.
 
 ## Reproduce the capture
 

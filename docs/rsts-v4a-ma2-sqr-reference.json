@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "probes": [
+    {
+      "name": "conversion-calibration",
+      "listingSha256": "1367fc0b927d90696bea2e3d63f96708e55b7a998399e159fabc772927e6b6a3",
+      "output": "ONE 1 \nBYTES 4  0  0  64  128 \nONE ABOVE 1 \nBYTES 4  0  1  64  128 \nMINUS FIVE-5 \nBYTES 4  0  0  193  160 \n"
+    },
+    {
+      "name": "zero-and-exact-squares",
+      "listingSha256": "0f63f7ccf90429bb27d150291293f92adf5e636014109ecdada645c61158a619",
+      "output": "ZERO 0 \nBYTES 4  0  0  0  0 \nINTEGER ONE 1 \nBYTES 4  0  0  64  128 \nQUARTER .5 \nBYTES 4  0  0  64  0 \nFOUR 2 \nBYTES 4  0  0  65  0 \nEIGHTY-ONE 9 \nBYTES 4  0  0  66  16 \nTWO TO THE TWENTY-FOURTH 4096 \nBYTES 4  0  0  70  128 \n"
+    },
+    {
+      "name": "adjacent-nonsquares",
+      "listingSha256": "460c596c5d7e18abc2175ddd66fa31b81eacb2d582a26d490f8b02e23adbf76b",
+      "output": "LOWER INPUT 2 \nBYTES 4  255  255  64  255 \nLOWER ROOT 1.41421 \nBYTES 4  4  243  64  181 \nCENTER INPUT 2 \nBYTES 4  0  0  65  0 \nCENTER ROOT 1.41421 \nBYTES 4  4  243  64  181 \nUPPER INPUT 2 \nBYTES 4  0  1  65  0 \nUPPER ROOT 1.41421 \nBYTES 4  4  244  64  181 \n"
+    },
+    {
+      "name": "untrapped-negative",
+      "listingSha256": "141f296893e21aa707f114a10cdce23319bcaca422bee8b1c380c91a29fe8c00",
+      "output": "BEFORE\nIMAGINARY SQUARE ROOTS at line 20 \nREPLACEMENT 2 \nBYTES 4  0  0  65  0 \nIMAGINARY SQUARE ROOTS at line 50 \nEXPRESSION 3 \nBYTES 4  0  0  65  64 \nAFTER\n"
+    },
+    {
+      "name": "trapped-negative",
+      "listingSha256": "4114090f15d8e61962f9ce704bc1027f98ca6a7728df870b7cba2acccf4c518d",
+      "output": "BEFORE\nHANDLER 54  40  7 \nRESUMED 7 \nBYTES 4  0  0  65  224 \n"
+    }
+  ]
+}
