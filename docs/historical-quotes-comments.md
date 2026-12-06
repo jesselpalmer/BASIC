@@ -9,6 +9,9 @@ Visually reviewed §5.1.1, printed 5-2 (PDF 68), permits single or double quotes
 §3.1, printed 3-1/3-2 (PDF 28/29), defines `!` comments, including a comment-only
 numbered line and the exception for DATA items. These lexical facts do not
 settle runtime string encoding, a historical parser or terminal continuation.
+The separate [V04B-17 terminal capture](rsts-v4b-literal-lines.md) shows how
+that archived build lists and runs numbered PRINT items with omitted closing
+quotes and with terminal LINE FEED.
 
 Both quote delimiters produce the existing STRING token with exact raw spelling
 and UTF-16 positions. The opposite quote, `!`, punctuation and apparent keywords

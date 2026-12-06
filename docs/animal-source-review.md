@@ -21,18 +21,23 @@ Label 100 starts with the `&` print shorthand and has an opening double quote
 with no visible closing quote after `RSTS` in either copy. The printed
 sample contains the banner as a complete output line. Current native preflight
 rejects the `&` at column 5. Selected `basic-plus-v4a12-ma2` preflight reaches
-the opening quote at column 6 and reports `UNTERMINATED_STRING`. The historical
-handling of that missing delimiter remains open. The October 1972 BASIC-PLUS
-manual describes paired delimiters in §5.1.1. [Listing and sample][listing] ·
-[Manual §5.1.1][manual-strings]
+the opening quote at column 6 and reports `UNTERMINATED_STRING`. The October
+1972 BASIC-PLUS manual describes paired delimiters in §5.1.1. An authored
+probe on RSTS V04B-17 accepts `&` followed by an unmatched double-quoted item
+at terminal RETURN, preserves the submitted spelling in LIST and prints the
+complete text. The visible quote spelling is consistent with the probe results. [Listing and sample][listing] ·
+[Manual §5.1.1][manual-strings] · [V04B-17 literal probes](rsts-v4b-literal-lines.md)
 
 The label 2050 `PRINT` continues on an unnumbered row beginning with `Z9$`.
 Its first string literal closes before the row break. The manual documents
 terminal LINE FEED between statement elements in §2.3.2 and adjacent text
-and `PRINT` items in §3.3.2. The printed layout shows where the statement
+and `PRINT` items in §3.3.2. An authored V04B-17 probe executes a related
+continued PRINT with terminal LINE FEED between a balanced string literal and
+an adjacent string variable. The printed layout shows where the statement
 continues, while the scan leaves the original source bytes at the break
 unknown. [Listing][listing] · [Manual §2.3.2][manual-continuation] ·
-[Manual §3.3.2][manual-print]
+[LINE FEED placement][manual-continuation-placement] ·
+[Manual §3.3.2][manual-print] · [V04B-17 continuation probes](rsts-v4b-literal-lines.md)
 
 | Label                              | Difference in the pinned source                                                                                             |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -57,9 +62,10 @@ The description identifies the shared `ANIMAL.GME` data file. Labels
 filename and a fallback to built-in `DATA`. Label 1310 writes the file and
 prints `CHR$(26%)` to the output channel. The printed sample shows learning
 new entries, `LIST`, `SAVE` and a terminal Control-C. Reload, historical
-file and channel behavior, error handling, continued statements and
-whole-game acceptance remain open. The ledger records reviewed differences
-and a printed-system identification, with `verifiedDialect` set to `null`
+file and channel behavior, error handling, execution of the printed
+continuation at 2050 and whole-game acceptance remain open. The ledger records
+reviewed differences and a printed-system identification, with
+`verifiedDialect` set to `null`
 and game behavior `not-run`. [Description][description] ·
 [Listing and sample][listing]
 
@@ -69,5 +75,6 @@ and game behavior `not-run`. [Description][description] ·
 [upstream]: https://github.com/maurymarkowitz/101-BASIC-Computer-Games/blob/45f75052be3f436f2e575f58d4aa611484268227/animal.bas
 [manual-strings]: https://bitsavers.trailing-edge.com/pdf/dec/pdp11/rsts-11/V004/DEC-11-ORBPA-A-D_BASIC-PLUS_LangMan_Oct72.pdf#page=68
 [manual-continuation]: https://bitsavers.trailing-edge.com/pdf/dec/pdp11/rsts-11/V004/DEC-11-ORBPA-A-D_BASIC-PLUS_LangMan_Oct72.pdf#page=20
+[manual-continuation-placement]: https://bitsavers.trailing-edge.com/pdf/dec/pdp11/rsts-11/V004/DEC-11-ORBPA-A-D_BASIC-PLUS_LangMan_Oct72.pdf#page=21
 [manual-print]: https://bitsavers.trailing-edge.com/pdf/dec/pdp11/rsts-11/V004/DEC-11-ORBPA-A-D_BASIC-PLUS_LangMan_Oct72.pdf#page=36
 [manual-if]: https://bitsavers.trailing-edge.com/pdf/dec/pdp11/rsts-11/V004/DEC-11-ORBPA-A-D_BASIC-PLUS_LangMan_Oct72.pdf#page=108

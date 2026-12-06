@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V04B-17 RSTSV4B",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "653dca363a376ba6a99a434cbacac7cd6ef050993db70184430544062802343f",
+  "probes": [
+    {
+      "name": "balanced PRINT",
+      "keys": ["10 PRINT \"ALPHA\"\r", "20 PRINT \"TAIL\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"ALPHA\"\r\n20 PRINT \"TAIL\"\r\n30 END\r\n",
+      "output": "ALPHA\r\nTAIL\r\n"
+    },
+    {
+      "name": "missing double quote at RETURN",
+      "keys": ["10 PRINT \"ALPHA\r", "20 PRINT \"TAIL\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"ALPHA\r\n20 PRINT \"TAIL\"\r\n30 END\r\n",
+      "output": "ALPHA\r\nTAIL\r\n"
+    },
+    {
+      "name": "balanced ampersand shorthand",
+      "keys": ["10 &\"ALPHA\"\r", "20 PRINT \"TAIL\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 &\"ALPHA\"\r\n20 PRINT \"TAIL\"\r\n30 END\r\n",
+      "output": "ALPHA\r\nTAIL\r\n"
+    },
+    {
+      "name": "ampersand with missing double quote at RETURN",
+      "keys": ["10 &\"ALPHA\r", "20 PRINT \"TAIL\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 &\"ALPHA\r\n20 PRINT \"TAIL\"\r\n30 END\r\n",
+      "output": "ALPHA\r\nTAIL\r\n"
+    },
+    {
+      "name": "balanced single quotes",
+      "keys": ["10 PRINT 'ALPHA'\r", "20 PRINT \"TAIL\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT 'ALPHA'\r\n20 PRINT \"TAIL\"\r\n30 END\r\n",
+      "output": "ALPHA\r\nTAIL\r\n"
+    },
+    {
+      "name": "missing single quote at RETURN",
+      "keys": ["10 PRINT 'ALPHA\r", "20 PRINT \"TAIL\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT 'ALPHA\r\n20 PRINT \"TAIL\"\r\n30 END\r\n",
+      "output": "ALPHA\r\nTAIL\r\n"
+    },
+    {
+      "name": "punctuation before missing double quote",
+      "keys": ["10 PRINT \"ALPHA:PRINT 2\\PRINT 3;!&\r", "20 PRINT \"TAIL\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"ALPHA:PRINT 2\\PRINT 3;!&\r\n20 PRINT \"TAIL\"\r\n30 END\r\n",
+      "output": "ALPHA:PRINT 2\\PRINT 3;!&\r\nTAIL\r\n"
+    },
+    {
+      "name": "punctuation before closing quote and colon statement",
+      "keys": ["10 PRINT \"ALPHA:PRINT 2\\PRINT 3;!&\":PRINT \"TAIL\"\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"ALPHA:PRINT 2\\PRINT 3;!&\":PRINT \"TAIL\"\r\n20 END\r\n",
+      "output": "ALPHA:PRINT 2\\PRINT 3;!&\r\nTAIL\r\n"
+    },
+    {
+      "name": "LINE FEED between PRINT items",
+      "keys": [
+        "10 A$=\"MIDDLE\"\r",
+        "20 PRINT \"LEFT-\"\n",
+        "A$\"-RIGHT\"\r",
+        "30 PRINT \"TAIL\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A$=\"MIDDLE\"\r\n20 PRINT \"LEFT-\"\n\rA$\"-RIGHT\"\r\n30 PRINT \"TAIL\"\r\n40 END\r\n",
+      "output": "LEFT-MIDDLE-RIGHT\r\nTAIL\r\n"
+    },
+    {
+      "name": "missing double quote before LINE FEED between PRINT items",
+      "keys": [
+        "10 A$=\"MIDDLE\"\r",
+        "20 PRINT \"LEFT-\n",
+        "A$\"-RIGHT\"\r",
+        "30 PRINT \"TAIL\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A$=\"MIDDLE\"\r\n20 PRINT \"LEFT-\n\rA$\"-RIGHT\"\r\n30 PRINT \"TAIL\"\r\n40 END\r\n",
+      "output": "LEFT-MIDDLE-RIGHT\r\nTAIL\r\n"
+    },
+    {
+      "name": "LINE FEED splitting attempted literal",
+      "keys": ["10 PRINT \"ALPHA\n", "BETA\"\r", "20 PRINT \"TAIL\"\r", "30 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "SYNTAX ERROR at line 10 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "?10 PRINT \"ALPHA\n\rBETA\"\r\n20 PRINT \"TAIL\"\r\n30 END\r\n",
+      "output": "ILLEGAL STATEMENT at line 10 \r\n"
+    },
+    {
+      "name": "RETURN before an unnumbered PRINT continuation row",
+      "keys": [
+        "10 A$=\"MIDDLE\"\r",
+        "20 PRINT \"LEFT-\"\r",
+        "A$\"-RIGHT\"\r",
+        "30 PRINT \"TAIL\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 3,
+          "text": "WHAT?\r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 A$=\"MIDDLE\"\r\n20 PRINT \"LEFT-\"\r\n30 PRINT \"TAIL\"\r\n40 END\r\n",
+      "output": "LEFT-\r\nTAIL\r\n"
+    }
+  ]
+}
