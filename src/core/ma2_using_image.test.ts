@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import * as publicAPI from '../index.ts';
 import {formatSelectedMa2Using, selectedMa2CandidateImages} from './ma2_using_image.ts';
 import {formatPrintUsing} from './print_using.ts';
+import Basic from './runtime.ts';
 
 const fixture = readFileSync(
   join(import.meta.dir, '../../scripts/package/fixtures/classic/1check-mar75-text.bas'),
@@ -70,4 +71,26 @@ describe('source-bound selected MA2 PRINT USING image', () => {
   ])('rejects unbound, changed or unsupported images before effects', (source) => {
     expect(() => selectedMa2CandidateImages(source)).toThrow();
   });
+
+  test.each(['', 'B$="##":'])(
+    'a guarded write disqualifies a static image with prefix %s',
+    (prefix) => {
+      const source = `10 PRINT "EARLY"\n20 ${prefix}B$="##" IF 1=0\n30 PRINT USING B$,1\n40 END`;
+      const output: string[] = [];
+      const basic = new Basic(
+        {write: (text) => output.push(text)},
+        {dialect: 'basic-plus-v4a12-ma2'},
+      );
+
+      try {
+        basic.run(source);
+        throw new Error('Expected image preflight to reject the guarded definition');
+      } catch (error) {
+        expect(error).toMatchObject({
+          diagnostic: {code: 'UNSUPPORTED_MA2_IMAGE', label: 30, column: 16},
+        });
+      }
+      expect(output).toEqual([]);
+    },
+  );
 });
