@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "reproducedDiskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "probes": [
+    {
+      "name": "BALANC",
+      "source": [
+        "10 GOSUB 100",
+        "20 PRINT \"AFTER\"",
+        "30 END",
+        "100 PRINT \"INNER\":RETURN",
+        "110 PRINT \"FALLTHROUGH\"",
+        "120 RETURN"
+      ],
+      "output": "INNER\nAFTER\n"
+    },
+    {
+      "name": "OMITIN",
+      "source": [
+        "10 GOSUB 100",
+        "20 PRINT \"AFTER\"",
+        "30 END",
+        "100 PRINT \"INNER:RETURN",
+        "110 PRINT \"FALLTHROUGH\"",
+        "120 RETURN"
+      ],
+      "output": "INNER:RETURN\nFALLTHROUGH\nAFTER\n"
+    },
+    {
+      "name": "OMITEQ",
+      "source": [
+        "10 GOSUB 100",
+        "20 PRINT \"AFTER\"",
+        "30 END",
+        "100 PRINT \"INNER",
+        "110 PRINT \"FALLTHROUGH\"",
+        "120 RETURN"
+      ],
+      "output": "INNER\nFALLTHROUGH\nAFTER\n"
+    },
+    {
+      "name": "AMPBAL",
+      "source": [
+        "10 GOSUB 100",
+        "20 PRINT \"AFTER\"",
+        "30 END",
+        "100 &\"INNER\":RETURN",
+        "110 PRINT \"FALLTHROUGH\"",
+        "120 RETURN"
+      ],
+      "output": "INNER\nAFTER\n"
+    },
+    {
+      "name": "AMPOM",
+      "source": [
+        "10 GOSUB 100",
+        "20 PRINT \"AFTER\"",
+        "30 END",
+        "100 &\"INNER:RETURN",
+        "110 PRINT \"FALLTHROUGH\"",
+        "120 RETURN"
+      ],
+      "output": "INNER:RETURN\nFALLTHROUGH\nAFTER\n"
+    },
+    {
+      "name": "LETOM",
+      "source": ["10 LET A$=\"INNER:PRINT", "20 PRINT A$", "30 END"],
+      "output": "INNER:PRINT\n"
+    }
+  ]
+}
