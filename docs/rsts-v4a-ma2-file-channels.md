@@ -27,6 +27,26 @@ file permissions require separate evidence. The supported profile still needs a
 file/channel runtime contract. The printed ANIMAL program's full save, reload,
 and fallback behavior remains open. [ANIMAL source review](animal-source-review.md#execution-evidence-still-required)
 
+## Record formatting and input fields
+
+The additional channel 1 probes wrote and reopened their own test files. They
+compared `INPUT #` fields with `INPUT LINE #` strings to distinguish output
+spacing from input parsing.
+
+| Probe                           | Observation                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SEMROW` and `ADJROW`           | Two string literals joined without a separator or with a semicolon read back as one string. A trailing semicolon joined text from two `PRINT #` statements into one record.                                                                                                                                                                       |
+| `TRLCOM` and `LINROW`           | A trailing comma kept the next `PRINT #` on the same record and inserted 13 spaces between `A` and `B`. `INPUT LINE #` returned that record with CR LF. It also preserved all 17 data characters and CR LF from `PRINT #1%,2%,3%`, including the leading and trailing spaces, and preserved a comma and outer spaces in a separate string record. |
+| `MIXROW`, `QTROW`, and `EMPTYF` | A comma-delimited record yielded a signed integer, a string, and a fraction. The input discarded a leading space before the string but kept its trailing space. Quotes protected a comma within a string and were omitted from the value. Adjacent delimiters and leading or trailing delimiters produced empty string fields.                    |
+| `SPREAD`                        | A single-target `INPUT #` on `ALPHA,BETA` returned `ALPHA`. The next statement read `GAMMA` from the following record. A third statement trapped `ERR=11`, `ERL=110`.                                                                                                                                                                             |
+| `NEWROW` and `BADROW`           | Too few fields trapped `ERR=59`, `ERL=80`. A nonnumeric field trapped `ERR=52`, `ERL=80`. In each case the first target was already changed, the second kept its prior value, and the next `INPUT #` after `RESUME` read the following record.                                                                                                    |
+| `MIXCZ` and `ENDSEM`            | An `INPUT #` on a first record containing `AB` then Control-Z then `CD` trapped `ERR=11`, `ERL=70`. Closing a file after writing only `"A";` left no readable record for the tested `INPUT #`, which trapped `ERR=11`, `ERL=60`.                                                                                                                  |
+| `REWRIT`                        | Reopening a previously closed file for output and writing one new record replaced its two old records. Reading got `REPLACEMENT`, then trapped `ERR=11`, `ERL=120`.                                                                                                                                                                               |
+
+The terminal transcript shows logical records and their input-visible text.
+On-disk block layout, channel limits, and error recovery beyond the captured
+sequences remain open.
+
 ## Replay
 
 Use Python 3 with `pexpect` 4.9.0 and the pinned SIMH revision. Use the exact

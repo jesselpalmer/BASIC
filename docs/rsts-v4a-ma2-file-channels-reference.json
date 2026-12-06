@@ -205,6 +205,288 @@
         "TRAP 5  30 \r\nTRAP 5  30 \r\nFALLBACK\r\n",
         "TRAP 5  30 \r\nTRAP 5  30 \r\nFALLBACK\r\n"
       ]
+    },
+    {
+      "name": "SEMROW",
+      "keys": [
+        "10 OPEN \"SR01.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "20 PRINT #1%,\"A\";\"B\"\r",
+        "30 PRINT #1%,\"C\";\r",
+        "40 PRINT #1%,\"D\"\r",
+        "50 CLOSE 1%\r",
+        "60 OPEN \"SR01.DAT\" FOR INPUT AS FILE 1%\r",
+        "70 INPUT #1%,A$\r",
+        "80 INPUT #1%,B$\r",
+        "90 PRINT \"[\";A$;\"][\";B$;\"]\"\r",
+        "900 CLOSE 1%\r",
+        "910 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 OPEN \"SR01.DAT\" FOR OUTPUT AS FILE 1%\r\n20 PRINT #1%,\"A\";\"B\"\r\n30 PRINT #1%,\"C\";\r\n40 PRINT #1%,\"D\"\r\n50 CLOSE 1%\r\n60 OPEN \"SR01.DAT\" FOR INPUT AS FILE 1%\r\n70 INPUT #1%,A$\r\n80 INPUT #1%,B$\r\n90 PRINT \"[\";A$;\"][\";B$;\"]\"\r\n900 CLOSE 1%\r\n910 END\r\n",
+      "runs": ["[AB][CD]\r\n", "[AB][CD]\r\n"]
+    },
+    {
+      "name": "ADJROW",
+      "keys": [
+        "10 OPEN \"AR03.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "20 PRINT #1%,\"A\"\"B\"\r",
+        "30 PRINT #1%,\"C\" \"D\"\r",
+        "40 CLOSE 1%\r",
+        "50 OPEN \"AR03.DAT\" FOR INPUT AS FILE 1%\r",
+        "60 INPUT #1%,A$\r",
+        "70 INPUT #1%,B$\r",
+        "80 PRINT \"[\";A$;\"][\";B$;\"]\"\r",
+        "900 CLOSE 1%\r",
+        "910 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 OPEN \"AR03.DAT\" FOR OUTPUT AS FILE 1%\r\n20 PRINT #1%,\"A\"\"B\"\r\n30 PRINT #1%,\"C\" \"D\"\r\n40 CLOSE 1%\r\n50 OPEN \"AR03.DAT\" FOR INPUT AS FILE 1%\r\n60 INPUT #1%,A$\r\n70 INPUT #1%,B$\r\n80 PRINT \"[\";A$;\"][\";B$;\"]\"\r\n900 CLOSE 1%\r\n910 END\r\n",
+      "runs": ["[AB][CD]\r\n", "[AB][CD]\r\n"]
+    },
+    {
+      "name": "TRLCOM",
+      "keys": [
+        "10 ON ERROR GOTO 1000\r",
+        "20 OPEN \"TC01.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "30 PRINT #1%,\"A\",\r",
+        "40 PRINT #1%,\"B\"\r",
+        "50 CLOSE 1%\r",
+        "60 OPEN \"TC01.DAT\" FOR INPUT AS FILE 1%\r",
+        "70 INPUT LINE #1%,A$\r",
+        "80 PRINT LEN(A$);\"[\";A$;\"]\"\r",
+        "90 INPUT #1%,B$\r",
+        "100 PRINT \"NEXT [\";B$;\"]\"\r",
+        "900 CLOSE 1%\r",
+        "910 END\r",
+        "1000 PRINT \"TRAP\";ERR;ERL\r",
+        "1010 RESUME 900\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 1000\r\n20 OPEN \"TC01.DAT\" FOR OUTPUT AS FILE 1%\r\n30 PRINT #1%,\"A\",\r\n40 PRINT #1%,\"B\"\r\n50 CLOSE 1%\r\n60 OPEN \"TC01.DAT\" FOR INPUT AS FILE 1%\r\n70 INPUT LINE #1%,A$\r\n80 PRINT LEN(A$);\"[\";A$;\"]\"\r\n90 INPUT #1%,B$\r\n100 PRINT \"NEXT [\";B$;\"]\"\r\n900 CLOSE 1%\r\n910 END\r\n1000 PRINT \"TRAP\";ERR;ERL\r\n1010 RESUME 900\r\n",
+      "runs": [
+        " 17 [A             B\r\n]\r\nTRAP 11  90 \r\n",
+        " 17 [A             B\r\n]\r\nTRAP 11  90 \r\n"
+      ]
+    },
+    {
+      "name": "LINROW",
+      "keys": [
+        "10 OPEN \"LR01.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "20 PRINT #1%,2%,3%\r",
+        "30 PRINT #1%,\"  A, B  \"\r",
+        "40 CLOSE 1%\r",
+        "50 OPEN \"LR01.DAT\" FOR INPUT AS FILE 1%\r",
+        "60 INPUT LINE #1%,A$\r",
+        "70 INPUT LINE #1%,B$\r",
+        "80 PRINT \"[\";A$;\"][\";B$;\"]\";LEN(A$);LEN(B$)\r",
+        "900 CLOSE 1%\r",
+        "910 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 OPEN \"LR01.DAT\" FOR OUTPUT AS FILE 1%\r\n20 PRINT #1%,2%,3%\r\n30 PRINT #1%,\"  A, B  \"\r\n40 CLOSE 1%\r\n50 OPEN \"LR01.DAT\" FOR INPUT AS FILE 1%\r\n60 INPUT LINE #1%,A$\r\n70 INPUT LINE #1%,B$\r\n80 PRINT \"[\";A$;\"][\";B$;\"]\";LEN(A$);LEN(B$)\r\n900 CLOSE 1%\r\n910 END\r\n",
+      "runs": [
+        "[ 2             3 \r\n][  A, B  \r\n] 19  10 \r\n",
+        "[ 2             3 \r\n][  A, B  \r\n] 19  10 \r\n"
+      ]
+    },
+    {
+      "name": "MIXROW",
+      "keys": [
+        "10 OPEN \"MR01.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "20 PRINT #1%,\"-17, GREEN ,2.5\"\r",
+        "30 CLOSE 1%\r",
+        "40 OPEN \"MR01.DAT\" FOR INPUT AS FILE 1%\r",
+        "50 INPUT #1%,N%,A$,X\r",
+        "60 PRINT N%;\"[\";A$;\"]\";LEN(A$);X\r",
+        "900 CLOSE 1%\r",
+        "910 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 OPEN \"MR01.DAT\" FOR OUTPUT AS FILE 1%\r\n20 PRINT #1%,\"-17, GREEN ,2.5\"\r\n30 CLOSE 1%\r\n40 OPEN \"MR01.DAT\" FOR INPUT AS FILE 1%\r\n50 INPUT #1%,N%,A$,X\r\n60 PRINT N%;\"[\";A$;\"]\";LEN(A$);X\r\n900 CLOSE 1%\r\n910 END\r\n",
+      "runs": ["-17 [GREEN ] 6  2.5 \r\n", "-17 [GREEN ] 6  2.5 \r\n"]
+    },
+    {
+      "name": "QTROW",
+      "keys": [
+        "10 OPEN \"QR01.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "20 PRINT #1%,CHR$(34%)+\"A,B\"+CHR$(34%)+\", END\"\r",
+        "30 CLOSE 1%\r",
+        "40 OPEN \"QR01.DAT\" FOR INPUT AS FILE 1%\r",
+        "50 INPUT #1%,A$,B$\r",
+        "60 PRINT \"[\";A$;\"][\";B$;\"]\";LEN(A$);LEN(B$)\r",
+        "900 CLOSE 1%\r",
+        "910 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 OPEN \"QR01.DAT\" FOR OUTPUT AS FILE 1%\r\n20 PRINT #1%,CHR$(34%)+\"A,B\"+CHR$(34%)+\", END\"\r\n30 CLOSE 1%\r\n40 OPEN \"QR01.DAT\" FOR INPUT AS FILE 1%\r\n50 INPUT #1%,A$,B$\r\n60 PRINT \"[\";A$;\"][\";B$;\"]\";LEN(A$);LEN(B$)\r\n900 CLOSE 1%\r\n910 END\r\n",
+      "runs": ["[A,B][END] 3  3 \r\n", "[A,B][END] 3  3 \r\n"]
+    },
+    {
+      "name": "EMPTYF",
+      "keys": [
+        "10 ON ERROR GOTO 1000\r",
+        "20 OPEN \"EF01.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "30 PRINT #1%,\"A,,B\"\r",
+        "40 PRINT #1%,\",C,\"\r",
+        "50 CLOSE 1%\r",
+        "60 OPEN \"EF01.DAT\" FOR INPUT AS FILE 1%\r",
+        "70 INPUT #1%,A$,B$,C$\r",
+        "80 PRINT \"[\";A$;\"][\";B$;\"][\";C$;\"]\"\r",
+        "90 INPUT #1%,A$,B$,C$\r",
+        "100 PRINT \"[\";A$;\"][\";B$;\"][\";C$;\"]\"\r",
+        "900 CLOSE 1%\r",
+        "910 END\r",
+        "1000 PRINT \"TRAP\";ERR;ERL\r",
+        "1010 RESUME 900\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 1000\r\n20 OPEN \"EF01.DAT\" FOR OUTPUT AS FILE 1%\r\n30 PRINT #1%,\"A,,B\"\r\n40 PRINT #1%,\",C,\"\r\n50 CLOSE 1%\r\n60 OPEN \"EF01.DAT\" FOR INPUT AS FILE 1%\r\n70 INPUT #1%,A$,B$,C$\r\n80 PRINT \"[\";A$;\"][\";B$;\"][\";C$;\"]\"\r\n90 INPUT #1%,A$,B$,C$\r\n100 PRINT \"[\";A$;\"][\";B$;\"][\";C$;\"]\"\r\n900 CLOSE 1%\r\n910 END\r\n1000 PRINT \"TRAP\";ERR;ERL\r\n1010 RESUME 900\r\n",
+      "runs": ["[A][][B]\r\n[][C][]\r\n", "[A][][B]\r\n[][C][]\r\n"]
+    },
+    {
+      "name": "SPREAD",
+      "keys": [
+        "10 ON ERROR GOTO 1000\r",
+        "20 OPEN \"SR02.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "30 PRINT #1%,\"ALPHA,BETA\"\r",
+        "40 PRINT #1%,\"GAMMA\"\r",
+        "50 CLOSE 1%\r",
+        "60 OPEN \"SR02.DAT\" FOR INPUT AS FILE 1%\r",
+        "70 INPUT #1%,A$\r",
+        "80 PRINT \"[\";A$;\"]\"\r",
+        "90 INPUT #1%,B$\r",
+        "100 PRINT \"[\";B$;\"]\"\r",
+        "110 INPUT #1%,C$\r",
+        "120 PRINT \"[\";C$;\"]\"\r",
+        "900 CLOSE 1%\r",
+        "910 END\r",
+        "1000 PRINT \"TRAP\";ERR;ERL\r",
+        "1010 RESUME 900\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 1000\r\n20 OPEN \"SR02.DAT\" FOR OUTPUT AS FILE 1%\r\n30 PRINT #1%,\"ALPHA,BETA\"\r\n40 PRINT #1%,\"GAMMA\"\r\n50 CLOSE 1%\r\n60 OPEN \"SR02.DAT\" FOR INPUT AS FILE 1%\r\n70 INPUT #1%,A$\r\n80 PRINT \"[\";A$;\"]\"\r\n90 INPUT #1%,B$\r\n100 PRINT \"[\";B$;\"]\"\r\n110 INPUT #1%,C$\r\n120 PRINT \"[\";C$;\"]\"\r\n900 CLOSE 1%\r\n910 END\r\n1000 PRINT \"TRAP\";ERR;ERL\r\n1010 RESUME 900\r\n",
+      "runs": ["[ALPHA]\r\n[GAMMA]\r\nTRAP 11  110 \r\n", "[ALPHA]\r\n[GAMMA]\r\nTRAP 11  110 \r\n"]
+    },
+    {
+      "name": "NEWROW",
+      "keys": [
+        "10 ON ERROR GOTO 1000\r",
+        "20 OPEN \"NR02.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "30 PRINT #1%,\"ALPHA\"\r",
+        "40 PRINT #1%,\"BETA\"\r",
+        "50 CLOSE 1%\r",
+        "60 OPEN \"NR02.DAT\" FOR INPUT AS FILE 1%\r",
+        "70 A$=\"OLD\":B$=\"KEEP\"\r",
+        "80 INPUT #1%,A$,B$\r",
+        "90 PRINT \"UNEXPECTED\"\r",
+        "100 INPUT #1%,C$\r",
+        "110 PRINT \"NEXT [\";C$;\"]\"\r",
+        "120 CLOSE 1%\r",
+        "130 END\r",
+        "1000 PRINT \"TRAP\";ERR;ERL;\"[\";A$;\"][\";B$;\"]\"\r",
+        "1010 IF ERL=80 THEN 1030\r",
+        "1020 RESUME 120\r",
+        "1030 RESUME 100\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 1000\r\n20 OPEN \"NR02.DAT\" FOR OUTPUT AS FILE 1%\r\n30 PRINT #1%,\"ALPHA\"\r\n40 PRINT #1%,\"BETA\"\r\n50 CLOSE 1%\r\n60 OPEN \"NR02.DAT\" FOR INPUT AS FILE 1%\r\n70 A$=\"OLD\":B$=\"KEEP\"\r\n80 INPUT #1%,A$,B$\r\n90 PRINT \"UNEXPECTED\"\r\n100 INPUT #1%,C$\r\n110 PRINT \"NEXT [\";C$;\"]\"\r\n120 CLOSE 1%\r\n130 END\r\n1000 PRINT \"TRAP\";ERR;ERL;\"[\";A$;\"][\";B$;\"]\"\r\n1010 IF ERL=80 THEN 1030\r\n1020 RESUME 120\r\n1030 RESUME 100\r\n",
+      "runs": [
+        "TRAP 59  80 [ALPHA][KEEP]\r\nNEXT [BETA]\r\n",
+        "TRAP 59  80 [ALPHA][KEEP]\r\nNEXT [BETA]\r\n"
+      ]
+    },
+    {
+      "name": "BADROW",
+      "keys": [
+        "10 ON ERROR GOTO 1000\r",
+        "20 OPEN \"BR01.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "30 PRINT #1%,\"7,NO\"\r",
+        "40 PRINT #1%,\"9,10\"\r",
+        "50 CLOSE 1%\r",
+        "60 OPEN \"BR01.DAT\" FOR INPUT AS FILE 1%\r",
+        "70 I%=1%:J%=2%\r",
+        "80 INPUT #1%,I%,J%\r",
+        "90 PRINT \"UNEXPECTED\"\r",
+        "100 INPUT #1%,I%,J%\r",
+        "110 PRINT \"NEXT\";I%;J%\r",
+        "120 CLOSE 1%\r",
+        "130 END\r",
+        "1000 PRINT \"TRAP\";ERR;ERL;I%;J%\r",
+        "1010 IF ERL=80 THEN 1030\r",
+        "1020 RESUME 120\r",
+        "1030 RESUME 100\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 1000\r\n20 OPEN \"BR01.DAT\" FOR OUTPUT AS FILE 1%\r\n30 PRINT #1%,\"7,NO\"\r\n40 PRINT #1%,\"9,10\"\r\n50 CLOSE 1%\r\n60 OPEN \"BR01.DAT\" FOR INPUT AS FILE 1%\r\n70 I%=1%:J%=2%\r\n80 INPUT #1%,I%,J%\r\n90 PRINT \"UNEXPECTED\"\r\n100 INPUT #1%,I%,J%\r\n110 PRINT \"NEXT\";I%;J%\r\n120 CLOSE 1%\r\n130 END\r\n1000 PRINT \"TRAP\";ERR;ERL;I%;J%\r\n1010 IF ERL=80 THEN 1030\r\n1020 RESUME 120\r\n1030 RESUME 100\r\n",
+      "runs": ["TRAP 52  80  7  2 \r\nNEXT 9  10 \r\n", "TRAP 52  80  7  2 \r\nNEXT 9  10 \r\n"]
+    },
+    {
+      "name": "MIXCZ",
+      "keys": [
+        "10 ON ERROR GOTO 1000\r",
+        "20 OPEN \"CZ02.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "30 PRINT #1%,\"AB\"+CHR$(26%)+\"CD\"\r",
+        "40 PRINT #1%,\"NEXT\"\r",
+        "50 CLOSE 1%\r",
+        "60 OPEN \"CZ02.DAT\" FOR INPUT AS FILE 1%\r",
+        "70 INPUT #1%,A$\r",
+        "80 PRINT \"FIRST\";LEN(A$)\r",
+        "90 INPUT #1%,B$\r",
+        "100 PRINT \"SECOND\";LEN(B$)\r",
+        "900 CLOSE 1%\r",
+        "910 END\r",
+        "1000 PRINT \"TRAP\";ERR;ERL\r",
+        "1010 RESUME 900\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 1000\r\n20 OPEN \"CZ02.DAT\" FOR OUTPUT AS FILE 1%\r\n30 PRINT #1%,\"AB\"+CHR$(26%)+\"CD\"\r\n40 PRINT #1%,\"NEXT\"\r\n50 CLOSE 1%\r\n60 OPEN \"CZ02.DAT\" FOR INPUT AS FILE 1%\r\n70 INPUT #1%,A$\r\n80 PRINT \"FIRST\";LEN(A$)\r\n90 INPUT #1%,B$\r\n100 PRINT \"SECOND\";LEN(B$)\r\n900 CLOSE 1%\r\n910 END\r\n1000 PRINT \"TRAP\";ERR;ERL\r\n1010 RESUME 900\r\n",
+      "runs": ["TRAP 11  70 \r\n", "TRAP 11  70 \r\n"]
+    },
+    {
+      "name": "ENDSEM",
+      "keys": [
+        "10 ON ERROR GOTO 1000\r",
+        "20 OPEN \"ES01.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "30 PRINT #1%,\"A\";\r",
+        "40 CLOSE 1%\r",
+        "50 OPEN \"ES01.DAT\" FOR INPUT AS FILE 1%\r",
+        "60 INPUT #1%,A$\r",
+        "70 PRINT \"[\";A$;\"]\"\r",
+        "80 INPUT #1%,B$\r",
+        "90 PRINT \"[\";B$;\"]\"\r",
+        "900 CLOSE 1%\r",
+        "910 END\r",
+        "1000 PRINT \"TRAP\";ERR;ERL\r",
+        "1010 RESUME 900\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 1000\r\n20 OPEN \"ES01.DAT\" FOR OUTPUT AS FILE 1%\r\n30 PRINT #1%,\"A\";\r\n40 CLOSE 1%\r\n50 OPEN \"ES01.DAT\" FOR INPUT AS FILE 1%\r\n60 INPUT #1%,A$\r\n70 PRINT \"[\";A$;\"]\"\r\n80 INPUT #1%,B$\r\n90 PRINT \"[\";B$;\"]\"\r\n900 CLOSE 1%\r\n910 END\r\n1000 PRINT \"TRAP\";ERR;ERL\r\n1010 RESUME 900\r\n",
+      "runs": ["TRAP 11  60 \r\n", "TRAP 11  60 \r\n"]
+    },
+    {
+      "name": "REWRIT",
+      "keys": [
+        "10 ON ERROR GOTO 1000\r",
+        "20 OPEN \"RW01.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "30 PRINT #1%,\"FIRST\"\r",
+        "40 PRINT #1%,\"LEFT\"\r",
+        "50 CLOSE 1%\r",
+        "60 OPEN \"RW01.DAT\" FOR OUTPUT AS FILE 1%\r",
+        "70 PRINT #1%,\"REPLACEMENT\"\r",
+        "80 CLOSE 1%\r",
+        "90 OPEN \"RW01.DAT\" FOR INPUT AS FILE 1%\r",
+        "100 INPUT #1%,A$\r",
+        "110 PRINT \"FIRST\";A$\r",
+        "120 INPUT #1%,A$\r",
+        "130 PRINT \"SECOND\";A$\r",
+        "140 CLOSE 1%\r",
+        "150 END\r",
+        "1000 PRINT \"TRAP\";ERR;ERL\r",
+        "1010 RESUME 140\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 1000\r\n20 OPEN \"RW01.DAT\" FOR OUTPUT AS FILE 1%\r\n30 PRINT #1%,\"FIRST\"\r\n40 PRINT #1%,\"LEFT\"\r\n50 CLOSE 1%\r\n60 OPEN \"RW01.DAT\" FOR OUTPUT AS FILE 1%\r\n70 PRINT #1%,\"REPLACEMENT\"\r\n80 CLOSE 1%\r\n90 OPEN \"RW01.DAT\" FOR INPUT AS FILE 1%\r\n100 INPUT #1%,A$\r\n110 PRINT \"FIRST\";A$\r\n120 INPUT #1%,A$\r\n130 PRINT \"SECOND\";A$\r\n140 CLOSE 1%\r\n150 END\r\n1000 PRINT \"TRAP\";ERR;ERL\r\n1010 RESUME 140\r\n",
+      "runs": ["FIRSTREPLACEMENT\r\nTRAP 11  120 \r\n", "FIRSTREPLACEMENT\r\nTRAP 11  120 \r\n"]
     }
   ]
 }
