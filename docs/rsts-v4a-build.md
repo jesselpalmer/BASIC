@@ -177,6 +177,9 @@ and diagnostics are retained. Hashes, expression/line identities, conversion
 bytes and diagnostic messages are in the
 [observation record](rsts-v4a-ma2-observations.json).
 
+A later reconstruction verified the pinned generated files and exercised
+[closing quotes on numbered PRINT and LET lines](rsts-v4a-ma2-quotes.md).
+
 The October 1972 [BASIC-PLUS manual](https://bitsavers.trailing-edge.com/pdf/dec/pdp11/rsts-11/V004/DEC-11-ORBPA-A-D_BASIC-PLUS_LangMan_Oct72.pdf),
 §11.5/table11-2, printed11-9 (PDF162), describes CVTF$/CVT$F as representation
 mappings. The probe prints the four byte values returned by
