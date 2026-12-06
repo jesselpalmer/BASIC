@@ -130,6 +130,68 @@ test('continued numeric items belong to the current label and ordinary line endi
   expect(writes).toEqual(['HEAD 20 \n', 'NEXT\n']);
 });
 
+test('blank continued rows preserve physical positions and ordinary mixed blank rows', () => {
+  const listing = reference.probes.find(({name}) => name === 'BLANK')!.listing;
+  const archived = tokenize(listing, {lexicalPolicy: 'selected-ma2'});
+  const colon = archived.find(({raw}) => raw === ':');
+  expect(colon).toMatchObject({
+    label: 10,
+    start: {line: 3, column: 1, offset: listing.indexOf(':')},
+  });
+  expect(archived.filter(({type}) => type === 'NEWLINE').map(({raw}) => raw)).toEqual([
+    '\r\n',
+    '\r\n',
+  ]);
+
+  const ordinary = '10 PRINT "ONE"\n\r\n\r\n20 END';
+  const lines = parseProgram(ordinary, {dialect}).lines;
+  expect(lines.map(({source, location}) => [source, location.start.line])).toEqual([
+    ['10 PRINT "ONE"', 1],
+    ['20 END', 4],
+  ]);
+  const mixed = tokenize(ordinary, {lexicalPolicy: 'selected-ma2'});
+  expect(mixed.filter(({type}) => type === 'NEWLINE').map(({raw}) => raw)).toEqual([
+    '\n',
+    '\r\n',
+    '\r\n',
+  ]);
+});
+
+test.each([
+  '10 PRINT (A$ "OPEN\n\r)\r\n20 END',
+  '10 PRINT USING "#",1 "OPEN\n\r;\r\n20 END',
+  '10 IF 1=1 THEN PRINT "HEAD" "OPEN\n\r;\r\n20 END',
+  '10 PRINT "HEAD" IF A$="OPEN\n\r: END\r\n20 END',
+])('keeps open adjacent strings out of non-item contexts in %j', (source) => {
+  expect(() => parseProgram(source, {dialect})).toThrow('Unterminated string');
+});
+
+test.each(['IMPLPA', 'LETARY'])(
+  'requires the opening subscript on the target row for %s',
+  (name) => {
+    const listing = reference.probes.find((probe) => probe.name === name)!.listing.slice(1);
+    try {
+      parseProgram(listing, {dialect});
+    } catch (error) {
+      if (!(error instanceof BasicSyntaxError)) throw error;
+      expect(error.diagnostic).toMatchObject({
+        code: 'UNEXPECTED_TOKEN',
+        label: 10,
+        line: 2,
+        column: 1,
+        offset: listing.indexOf('('),
+      });
+      return;
+    }
+    throw new Error('Expected the continued subscript to be rejected');
+  },
+);
+
+test.each(['SPLITN', 'SPLITK', 'SPLITO'])('does not join split token spelling in %s', (name) => {
+  const listing = reference.probes.find((probe) => probe.name === name)!.listing.slice(1);
+  expect(() => parseProgram(listing, {dialect})).toThrow(BasicSyntaxError);
+});
+
 test('REM owns apparent instructions on its continued physical rows', () => {
   const source = reference.probes.find(({name}) => name === 'REMON')!.listing;
   expect(parseProgram(source, {dialect}).lines[0].statement).toMatchObject({

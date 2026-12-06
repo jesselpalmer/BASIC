@@ -39,6 +39,9 @@ class Scanner {
   statementWord: string | null = null;
   statementTokenStart = 0;
   openConditionals = 0;
+  printParentheses = 0;
+  listContinuationStart = 0;
+  listContinuationEnd = 0;
   source: string;
   numbered: boolean;
   line: number;
@@ -166,6 +169,10 @@ class Scanner {
         const start = this.position();
         this.index++;
         this.emit('PUNCTUATION', start, character);
+        if (this.statementWord === 'PRINT' && this.printParentheses >= 0) {
+          if (character === '(') this.printParentheses++;
+          if (character === ')') this.printParentheses--;
+        }
         if (character === ':' && this.policy.compact) this.resetHistoricalClause();
       } else {
         if (this.policy.compact && '\\%'.includes(character))
@@ -178,14 +185,18 @@ class Scanner {
     return this.tokens;
   }
 
-  atListContinuation(): boolean {
-    // LF followed by a blank CRLF row is still two ordinary numbered breaks.
-    return (
-      this.policy.listContinuations === true &&
-      this.numbered &&
-      this.source.startsWith('\n\r', this.index) &&
-      this.source[this.index + 2] !== '\n'
-    );
+  atListContinuation(index = this.index): boolean {
+    if (!this.policy.listContinuations || !this.numbered || !this.source.startsWith('\n\r', index))
+      return false;
+    if (index >= this.listContinuationStart && index < this.listContinuationEnd) return true;
+
+    const start = index;
+    while (this.source.startsWith('\n\r', index)) index += 2;
+    // A trailing LF makes the run ordinary LF followed by one or more blank CRLF rows.
+    if (this.source[index] === '\n') return false;
+    this.listContinuationStart = start;
+    this.listContinuationEnd = index;
+    return true;
   }
 
   continueListLine() {
@@ -206,6 +217,7 @@ class Scanner {
     this.statementWord = null;
     this.statementTokenStart = this.tokens.length;
     this.openConditionals = 0;
+    this.printParentheses = 0;
   }
 
   historicalWordAllowed(word: string): boolean {
@@ -325,7 +337,7 @@ class Scanner {
       return (
         previous === first ||
         (!(firstItem?.type === 'IDENTIFIER' && firstItem.value === 'USING') &&
-          this.atTopLevelPrintSeparator())
+          this.atTopLevelPrintItemBoundary(previous))
       );
     }
     if (
@@ -340,22 +352,21 @@ class Scanner {
     return this.atStringAssignmentValue(this.statementTokenStart + (explicitLet ? 1 : 0));
   }
 
-  atTopLevelPrintSeparator(): boolean {
-    const previous = this.tokens.at(-1);
-    if (
-      previous?.type !== 'PUNCTUATION' ||
-      (previous.value !== ';' && !(previous.value === ',' && this.atListContinuation()))
-    )
-      return false;
-
-    let depth = 0;
-    for (let index = this.statementTokenStart + 1; index < this.tokens.length - 1; index++) {
-      const token = this.tokens[index];
-      if (token.type !== 'PUNCTUATION') continue;
-      if (token.value === '(') depth++;
-      if (token.value === ')' && --depth < 0) return false;
+  atTopLevelPrintItemBoundary(previous: Token | undefined): boolean {
+    if (this.printParentheses !== 0) return false;
+    if (previous?.type === 'PUNCTUATION') {
+      return (
+        previous.value === ')' ||
+        previous.value === ';' ||
+        (previous.value === ',' && this.atListContinuation())
+      );
     }
-    return depth === 0;
+    return (
+      previous?.type === 'STRING' ||
+      previous?.type === 'RAW_NUMBER' ||
+      previous?.type === 'IDENTIFIER' ||
+      (previous?.type === 'KEYWORD' && previous.value === 'RND')
+    );
   }
 
   atStringAssignmentValue(targetIndex: number): boolean {
@@ -526,6 +537,16 @@ class Scanner {
         this.index++;
   }
 
+  atImplicitAssignment(): boolean {
+    let next = this.index;
+    while (this.source[next] === ' ' || this.source[next] === '\t') next++;
+    while (this.atListContinuation(next)) {
+      next += 2;
+      while (this.source[next] === ' ' || this.source[next] === '\t') next++;
+    }
+    return this.source[next] === '=' || this.source[next] === '(';
+  }
+
   readName() {
     const start = this.position();
     const beginning = this.index;
@@ -567,9 +588,7 @@ class Scanner {
             start,
           );
         if (this.statementStart) {
-          let next = this.index;
-          while (this.source[next] === ' ' || this.source[next] === '\t') next++;
-          if (this.source[next] !== '=' && this.source[next] !== '(')
+          if (!this.atImplicitAssignment())
             this.fail(
               'UNSUPPORTED_LEXICAL_FORM',
               'Expected a historical assignment target or statement',

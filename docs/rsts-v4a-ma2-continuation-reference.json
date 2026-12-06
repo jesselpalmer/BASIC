@@ -121,6 +121,154 @@
       "entryResponses": [],
       "listing": "10 DATA HELLO\n\rWORLD\r\n20 READ A$\r\n30 PRINT A$\r\n40 END\r\n",
       "runs": ["HELLOWORLD\r\n", "HELLOWORLD\r\n"]
+    },
+    {
+      "name": "BLANK",
+      "keys": ["10 PRINT \"HEAD\"\n", "\n", ": PRINT \"TAIL\"\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"HEAD\"\n\r\n\r: PRINT \"TAIL\"\r\n20 END\r\n",
+      "runs": ["HEAD\r\nTAIL\r\n", "HEAD\r\nTAIL\r\n"]
+    },
+    {
+      "name": "BEND",
+      "keys": ["10 REM HEAD\n", "\n", "\r", "20 PRINT \"TAIL\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 REM HEAD\n\r\n\r\r\n20 PRINT \"TAIL\"\r\n30 END\r\n",
+      "runs": ["TAIL\r\n", "TAIL\r\n"]
+    },
+    {
+      "name": "OPNSUC",
+      "keys": ["10 PRINT \"HEAD\"\n", "\"MIDDLE\n", "\"TAIL\"\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"HEAD\"\n\r\"MIDDLE\n\r\"TAIL\"\r\n20 END\r\n",
+      "runs": ["HEADMIDDLETAIL\r\n", "HEADMIDDLETAIL\r\n"]
+    },
+    {
+      "name": "OPNEND",
+      "keys": ["10 PRINT \"HEAD\"\n", "\"TAIL\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"HEAD\"\n\r\"TAIL\r\n20 END\r\n",
+      "runs": ["HEADTAIL\r\n", "HEADTAIL\r\n"]
+    },
+    {
+      "name": "OPNSAM",
+      "keys": ["10 PRINT \"HEAD\" \"TAIL\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"HEAD\" \"TAIL\r\n20 END\r\n",
+      "runs": ["HEADTAIL\r\n", "HEADTAIL\r\n"]
+    },
+    {
+      "name": "OPNNUM",
+      "keys": ["10 PRINT 1 \"TAIL\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT 1 \"TAIL\r\n20 END\r\n",
+      "runs": [" 1 TAIL\r\n", " 1 TAIL\r\n"]
+    },
+    {
+      "name": "OPNFUN",
+      "keys": ["10 PRINT ABS(-2) \"TAIL\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT ABS(-2) \"TAIL\r\n20 END\r\n",
+      "runs": [" 2 TAIL\r\n", " 2 TAIL\r\n"]
+    },
+    {
+      "name": "ASGN",
+      "keys": ["10 A$\n", "=\"HEAD\"\r", "20 PRINT A$\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 A$\n\r=\"HEAD\"\r\n20 PRINT A$\r\n30 END\r\n",
+      "runs": ["HEAD\r\n", "HEAD\r\n"]
+    },
+    {
+      "name": "SPLITN",
+      "keys": ["10 PRINT 1\n", "2\r", "20 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "SYNTAX ERROR at line 10 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "?10 PRINT 1\n\r2\r\n20 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 10 \r\n", "ILLEGAL STATEMENT at line 10 \r\n"]
+    },
+    {
+      "name": "SPLITK",
+      "keys": ["10 GO\n", "TO 30\r", "20 END\r", "30 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 1,
+          "text": "ILLEGAL VERB at line 10 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 2,
+          "text": "WHAT?\r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "?10 GO\n\r20 END\r\n30 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 10 \r\n", "ILLEGAL STATEMENT at line 10 \r\n"]
+    },
+    {
+      "name": "SPLITO",
+      "keys": ["10 IF 1<\n", "=2 THEN 30\r", "20 END\r", "30 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "ILLEGAL EXPRESSION at line 10 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "?10 IF 1<\n\r=2 THEN 30\r\n20 END\r\n30 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 10 \r\n", "ILLEGAL STATEMENT at line 10 \r\n"]
+    },
+    {
+      "name": "ASGBLN",
+      "keys": ["10 A$\n", "\n", " =\"HEAD\"\r", "20 PRINT A$\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 A$\n\r\n\r =\"HEAD\"\r\n20 PRINT A$\r\n30 END\r\n",
+      "runs": ["HEAD\r\n", "HEAD\r\n"]
+    },
+    {
+      "name": "ARRYOK",
+      "keys": ["10 A$(\n", "1)=\"HEAD\"\r", "20 PRINT A$(1)\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 A$(\n\r1)=\"HEAD\"\r\n20 PRINT A$(1)\r\n30 END\r\n",
+      "runs": ["HEAD\r\n", "HEAD\r\n"]
+    },
+    {
+      "name": "IMPLPA",
+      "keys": ["10 A$\n", "(1)=\"HEAD\"\r", "20 PRINT A$(1)\r", "30 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "ILLEGAL EXPRESSION at line 10 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "?10 A$\n\r(1)=\"HEAD\"\r\n20 PRINT A$(1)\r\n30 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 10 \r\n", "ILLEGAL STATEMENT at line 10 \r\n"]
+    },
+    {
+      "name": "LETARY",
+      "keys": ["10 LET A$\n", "(1)=\"HEAD\"\r", "20 PRINT A$(1)\r", "30 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "ILLEGAL EXPRESSION at line 10 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "?10 LET A$\n\r(1)=\"HEAD\"\r\n20 PRINT A$(1)\r\n30 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 10 \r\n", "ILLEGAL STATEMENT at line 10 \r\n"]
+    },
+    {
+      "name": "OPNVAR",
+      "keys": ["10 A$=\"HEAD\"\r", "20 PRINT A$ \"TAIL\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 A$=\"HEAD\"\r\n20 PRINT A$ \"TAIL\r\n30 END\r\n",
+      "runs": ["HEADTAIL\r\n", "HEADTAIL\r\n"]
+    },
+    {
+      "name": "OPNRND",
+      "keys": ["10 GOTO 30\r", "20 PRINT RND \"TAIL\r", "30 PRINT \"NEXT\"\r", "40 END\r"],
+      "entryResponses": [],
+      "listing": "10 GOTO 30\r\n20 PRINT RND \"TAIL\r\n30 PRINT \"NEXT\"\r\n40 END\r\n",
+      "runs": ["NEXT\r\n", "NEXT\r\n"]
     }
   ]
 }
