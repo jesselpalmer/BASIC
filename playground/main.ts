@@ -71,7 +71,9 @@ import bagles from '../scripts/package/fixtures/classic/bagles-mar75-text.bas' w
 import aceydu from '../scripts/package/fixtures/classic/aceydu-mar75-text.bas' with {type: 'text'};
 import dice from '../scripts/package/fixtures/classic/dice-mark-adapted.bas' with {type: 'text'};
 import train from '../scripts/package/fixtures/classic/train-mark-adapted.bas' with {type: 'text'};
+import war from '../scripts/package/fixtures/classic/war-mar75-text.bas' with {type: 'text'};
 import war2 from '../scripts/package/fixtures/classic/war2-edusystem30-adapted.bas' with {type: 'text'};
+import {prepareWarSource, warOptions} from '../scripts/war-example.ts';
 import nicoma from '../scripts/package/fixtures/classic/nicoma-mar75-text.bas' with {type: 'text'};
 import zoop from '../examples/omsi/ZOOP.bas' with {type: 'text'};
 import demon from '../examples/omsi/DEMON.bas' with {type: 'text'};
@@ -181,6 +183,7 @@ const examples: Readonly<Record<string, {source: string; dialect: Dialect}>> = {
   aceydu: {source: aceydu, dialect: 'basic-plus-v4a12-ma2'},
   dice: {source: dice, dialect: 'edusystem-30-mark'},
   train: {source: train, dialect: 'edusystem-30-mark'},
+  war: {source: prepareWarSource(war), ...warOptions},
   war2: {source: war2, dialect: 'edusystem-30'},
   nicoma: {source: nicoma, dialect: 'basic-plus-v4a12-ma2'},
   zoop: {source: zoop, dialect: 'edusystem-30-mark'},
