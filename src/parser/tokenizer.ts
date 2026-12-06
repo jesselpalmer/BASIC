@@ -105,11 +105,15 @@ class Scanner {
         this.index++;
         continue;
       }
+      if (this.atListContinuation()) {
+        if (this.statementWord === 'DATA')
+          this.fail('UNSUPPORTED_LEXICAL_FORM', 'Continued historical DATA is unsupported');
+        this.continueListLine();
+        continue;
+      }
       if (character === '\n' || (character === '\r' && this.source[this.index + 1] === '\n')) {
         const start = this.position();
-        this.index += character === '\r' ? 2 : 1;
-        this.line++;
-        this.lineStart = this.index;
+        this.advancePhysicalLine(character === '\r' ? 2 : 1);
         this.emit('NEWLINE', start, null);
         this.label = null;
         this.beginning = true;
@@ -172,6 +176,29 @@ class Scanner {
     }
     this.emit('EOF', this.position(), null);
     return this.tokens;
+  }
+
+  atListContinuation(): boolean {
+    // LF followed by a blank CRLF row is still two ordinary numbered breaks.
+    return (
+      this.policy.listContinuations === true &&
+      this.numbered &&
+      this.source.startsWith('\n\r', this.index) &&
+      this.source[this.index + 2] !== '\n'
+    );
+  }
+
+  continueListLine() {
+    if (this.label === null || this.index + 2 === this.source.length)
+      this.fail('INVALID_CONTINUATION', 'Expected a continued LIST row owned by a numbered line');
+    // LIST marks a physical break without starting a new BASIC line or clause.
+    this.advancePhysicalLine(2);
+  }
+
+  advancePhysicalLine(width: number) {
+    this.index += width;
+    this.line++;
+    this.lineStart = this.index;
   }
 
   resetHistoricalClause() {
@@ -298,7 +325,7 @@ class Scanner {
       return (
         previous === first ||
         (!(firstItem?.type === 'IDENTIFIER' && firstItem.value === 'USING') &&
-          this.atTopLevelPrintSemicolon())
+          this.atTopLevelPrintSeparator())
       );
     }
     if (
@@ -313,9 +340,13 @@ class Scanner {
     return this.atStringAssignmentValue(this.statementTokenStart + (explicitLet ? 1 : 0));
   }
 
-  atTopLevelPrintSemicolon(): boolean {
+  atTopLevelPrintSeparator(): boolean {
     const previous = this.tokens.at(-1);
-    if (previous?.type !== 'PUNCTUATION' || previous.value !== ';') return false;
+    if (
+      previous?.type !== 'PUNCTUATION' ||
+      (previous.value !== ';' && !(previous.value === ',' && this.atListContinuation()))
+    )
+      return false;
 
     let depth = 0;
     for (let index = this.statementTokenStart + 1; index < this.tokens.length - 1; index++) {
@@ -350,7 +381,11 @@ class Scanner {
     const start = this.position();
     if (introducer) this.index++;
     const beginning = this.index;
-    while (this.index < this.source.length && !/[\r\n]/.test(this.source[this.index])) this.index++;
+    while (this.index < this.source.length) {
+      if (this.atListContinuation()) this.continueListLine();
+      else if (/[\r\n]/.test(this.source[this.index])) break;
+      else this.index++;
+    }
     this.emit('COMMENT', start, this.source.slice(beginning, this.index));
   }
 

@@ -333,6 +333,15 @@ colons and apparent statement keywords. Source and spans preserve the entered
 spelling. An explicit closing quote still allows a following colon to separate
 statements. See [V4A-12 quote probes](rsts-v4a-ma2-quotes.md).
 
+In exact archived LIST source, the selected profile also recognizes an LF CR
+pair (`0A 0D`) as a physical row break within the current numbered line. PRINT
+items and colon successors retain that label and their own physical spans.
+An open PRINT item after a top-level comma also closes at this marker.
+Branches and instruction limits operate on the existing statements, and line
+source, complete Program source and portable documents retain the marker.
+LF and CRLF keep their normal numbered-line meaning, including a blank
+CRLF row following LF. See [V4A-12 LIST continuation probes](rsts-v4a-ma2-continuation.md).
+
 `PRINT USING` uses the [bounded native format contract](print-using.md):
 a string template, comma-separated values and optional final semicolon. Each
 `#` field requires a safe integer and aligns right; a negative sign consumes

@@ -12,6 +12,7 @@ interface ScannerPolicy {
   readonly eduSystem30?: true;
   readonly closeStringsAtLineEnd?: true;
   readonly conditionalPrint?: true;
+  readonly listContinuations?: true;
   readonly word: typeof historicalWord;
 }
 
@@ -31,6 +32,7 @@ const selectedMa2 = Object.freeze({
   ...basicPlus,
   closeStringsAtLineEnd: true as const,
   conditionalPrint: true as const,
+  listContinuations: true as const,
   word: selectedMa2Word,
 });
 const altair = Object.freeze({compact: true, maximumLabel: 65535, ma2: false, word: altairWord});

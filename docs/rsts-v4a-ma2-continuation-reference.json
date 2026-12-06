@@ -62,6 +62,65 @@
       ],
       "listing": "?10 PRINT \"ALPHA\n\rBETA\"\r\n20 END\r\n",
       "runs": ["ILLEGAL STATEMENT at line 10 \r\n", "ILLEGAL STATEMENT at line 10 \r\n"]
+    },
+    {
+      "name": "IFFALS",
+      "keys": ["10 IF 1=0 THEN 30\n", ": PRINT \"WRONG\"\r", "20 PRINT \"NEXT\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 IF 1=0 THEN 30\n\r: PRINT \"WRONG\"\r\n20 PRINT \"NEXT\"\r\n30 END\r\n",
+      "runs": ["NEXT\r\n", "NEXT\r\n"]
+    },
+    {
+      "name": "ONRETN",
+      "keys": [
+        "10 PRINT \"HEAD\"\n",
+        ":ON 1 GOSUB 100:PRINT \"TAIL\"\r",
+        "20 END\r",
+        "100 PRINT \"SUB\": RETURN\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT \"HEAD\"\n\r:ON 1 GOSUB 100:PRINT \"TAIL\"\r\n20 END\r\n100 PRINT \"SUB\": RETURN\r\n",
+      "runs": ["HEAD\r\nSUB\r\nTAIL\r\n", "HEAD\r\nSUB\r\nTAIL\r\n"]
+    },
+    {
+      "name": "NUMROW",
+      "keys": ["10 PRINT \"HEAD\"\n", "20 PRINT \"NOTLABEL\"\r", "30 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "SYNTAX ERROR at line 10 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "?10 PRINT \"HEAD\"\n\r20 PRINT \"NOTLABEL\"\r\n30 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 10 \r\n", "ILLEGAL STATEMENT at line 10 \r\n"]
+    },
+    {
+      "name": "TWOROW",
+      "keys": ["10 PRINT \"HEAD\"\n", "\"TAIL\"\n", ":PRINT \"LAST\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"HEAD\"\n\r\"TAIL\"\n\r:PRINT \"LAST\"\r\n30 END\r\n",
+      "runs": ["HEADTAIL\r\nLAST\r\n", "HEADTAIL\r\nLAST\r\n"]
+    },
+    {
+      "name": "REMON",
+      "keys": ["10 REM COMMENT\n", ": PRINT \"TAIL\"\r", "20 PRINT \"NEXT\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 REM COMMENT\n\r: PRINT \"TAIL\"\r\n20 PRINT \"NEXT\"\r\n30 END\r\n",
+      "runs": ["NEXT\r\n", "NEXT\r\n"]
+    },
+    {
+      "name": "COMAOP",
+      "keys": ["10 PRINT \"A\",\"B\n", "\"C\"\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"A\",\"B\n\r\"C\"\r\n20 END\r\n",
+      "runs": ["A             BC\r\n", "A             BC\r\n"]
+    },
+    {
+      "name": "DATASP",
+      "keys": ["10 DATA HELLO\n", "WORLD\r", "20 READ A$\r", "30 PRINT A$\r", "40 END\r"],
+      "entryResponses": [],
+      "listing": "10 DATA HELLO\n\rWORLD\r\n20 READ A$\r\n30 PRINT A$\r\n40 END\r\n",
+      "runs": ["HELLOWORLD\r\n", "HELLOWORLD\r\n"]
     }
   ]
 }

@@ -95,8 +95,11 @@ instructions. Noncontiguous clause completion uses native transfer guards while
 contiguous fallthrough adds no loop-table scan. The actual current position is
 separate from its successor. See [inline conditionals](inline-conditionals.md).
 Labels enter the first member; loops pair at instruction positions. False IF
-without ELSE skips the physical line through the same native
-loop guards. Immediate library entry rejects sequences before member effects.
+without ELSE skips the numbered line through the same native
+loop guards. Selected MA2 LIST source may have an explicit LF CR row break
+within a numbered line. The scanner advances physical coordinates and retains
+the current label and clause, so preparation still uses the whole numbered
+line. Immediate library entry rejects sequences before member effects.
 Literal GOSUB saves the real next position. Native and EDUSYSTEM-30 calls
 suspend caller loop-map ownership; callees own fresh loop contexts and RETURN
 drops callee loops before restoring caller frames. Selected MA2 calls instead
