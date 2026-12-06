@@ -64,9 +64,11 @@ references are at 1220, 2060 and 3350.
   describes variable-length vector input and `NUM` as the number of components
   read, with an ampersand to continue a numeric input line. BASIC-PLUS §7.4
   uses line feed for continuation and documents `NUM` for the last row's count
-  and `NUM2` for the number of rows. To bind CAN-AM's behavior, verify numeric
-  one- and two-field input, last-string selection, continuation, empty response
-  and cancellation, then keep multi-terminal services as a separate dependency.
+  and `NUM2` for the number of rows. The [V04B-17 terminal probes](rsts-v4b-mat-input.md)
+  cover numeric and string vectors, last-string selection, continuation and
+  empty Return. In the tested matrices, the two counters have the opposite
+  roles from the manual. CAN-AM still needs interpreter-specific input and
+  cancellation evidence and separate multi-terminal service evidence.
 
 The [archived RSTS V04B-17 probes](rsts-v4b-matrix.md) verify initialization,
 zero-index preservation, vector bounds, same-array scaling, and non-square

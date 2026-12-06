@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V04B-17 RSTSV4B",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "653dca363a376ba6a99a434cbacac7cd6ef050993db70184430544062802343f",
+  "probes": [
+    {
+      "name": "single numeric vector field",
+      "source": [
+        "10 A(0)=7:A(1)=91:A(2)=92:A(3)=93",
+        "20 MAT INPUT A",
+        "30 PRINT \"COUNT\";NUM;NUM2",
+        "40 PRINT \"VECTOR\";A(0);A(1);A(2);A(3)",
+        "50 END"
+      ],
+      "keys": ["7\r"],
+      "terminal": "? 7\r\nCOUNT 1  0 \r\nVECTOR 7  7  92  93 \r\n"
+    },
+    {
+      "name": "two numeric vector fields",
+      "source": [
+        "10 A(0)=7:A(1)=91:A(2)=92:A(3)=93",
+        "20 MAT INPUT A",
+        "30 PRINT \"COUNT\";NUM;NUM2",
+        "40 PRINT \"VECTOR\";A(0);A(1);A(2);A(3)",
+        "50 END"
+      ],
+      "keys": ["7,-2.5\r"],
+      "terminal": "? 7,-2.5\r\nCOUNT 2  0 \r\nVECTOR 7  7 -2.5  93 \r\n"
+    },
+    {
+      "name": "bare string vector fields",
+      "source": [
+        "10 A$(0)=\"ZERO\":A$(1)=\"ONE\":A$(2)=\"TWO\":A$(3)=\"THREE\"",
+        "20 MAT INPUT A$",
+        "30 PRINT \"COUNT\";NUM;NUM2",
+        "40 PRINT \"LAST=\";A$(NUM)",
+        "50 PRINT \"VECTOR=\";A$(0);\"|\";A$(1);\"|\";A$(2);\"|\";A$(3)",
+        "60 END"
+      ],
+      "keys": ["ALPHA,BETA\r"],
+      "terminal": "? ALPHA,BETA\r\nCOUNT 2  0 \r\nLAST=BETA\r\nVECTOR=ZERO|ALPHA|BETA|THREE\r\n"
+    },
+    {
+      "name": "quoted string vector fields with embedded comma",
+      "source": [
+        "10 A$(0)=\"ZERO\":A$(1)=\"ONE\":A$(2)=\"TWO\":A$(3)=\"THREE\"",
+        "20 MAT INPUT A$",
+        "30 PRINT \"COUNT\";NUM;NUM2",
+        "40 PRINT \"LAST=\";A$(NUM)",
+        "50 PRINT \"VECTOR=\";A$(0);\"|\";A$(1);\"|\";A$(2);\"|\";A$(3)",
+        "60 END"
+      ],
+      "keys": ["\"ALPHA,B\",\"BETA\"\r"],
+      "terminal": "? \"ALPHA,B\",\"BETA\"\r\nCOUNT 2  0 \r\nLAST=BETA\r\nVECTOR=ZERO|ALPHA,B|BETA|THREE\r\n"
+    },
+    {
+      "name": "empty Return on numeric vector",
+      "source": [
+        "10 A(0)=7:A(1)=91:A(2)=92:A(3)=93",
+        "20 MAT INPUT A",
+        "30 PRINT \"COUNT\";NUM;NUM2",
+        "40 PRINT \"VECTOR\";A(0);A(1);A(2);A(3)",
+        "50 END"
+      ],
+      "keys": ["\r"],
+      "terminal": "? \r\nCOUNT 1  0 \r\nVECTOR 7  0  92  93 \r\n"
+    },
+    {
+      "name": "empty Return on string vector",
+      "source": [
+        "10 A$(0)=\"ZERO\":A$(1)=\"ONE\":A$(2)=\"TWO\":A$(3)=\"THREE\"",
+        "20 MAT INPUT A$",
+        "30 PRINT \"COUNT\";NUM;NUM2",
+        "40 PRINT \"LAST=\";A$(NUM)",
+        "50 PRINT \"VECTOR=\";A$(0);\"|\";A$(1);\"|\";A$(2);\"|\";A$(3)",
+        "60 END"
+      ],
+      "keys": ["\r"],
+      "terminal": "? \r\nCOUNT 1  0 \r\nLAST=\r\nVECTOR=ZERO||TWO|THREE\r\n"
+    },
+    {
+      "name": "numeric vector continuation",
+      "source": [
+        "10 A(0)=7:A(1)=91:A(2)=92:A(3)=93",
+        "20 MAT INPUT A",
+        "30 PRINT \"COUNT\";NUM;NUM2",
+        "40 PRINT \"VECTOR\";A(0);A(1);A(2);A(3)",
+        "50 END"
+      ],
+      "keys": ["7\n", "-2.5\r"],
+      "terminal": "? 7\r\n? -2.5\r\nCOUNT 2  0 \r\nVECTOR 7  7 -2.5  93 \r\n"
+    },
+    {
+      "name": "numeric vector continuation with trailing comma",
+      "source": [
+        "10 A(0)=7:A(1)=91:A(2)=92:A(3)=93",
+        "20 MAT INPUT A",
+        "30 PRINT \"COUNT\";NUM;NUM2",
+        "40 PRINT \"VECTOR\";A(0);A(1);A(2);A(3)",
+        "50 END"
+      ],
+      "keys": ["7,\n", "-2.5\r"],
+      "terminal": "? 7,\r\n? -2.5\r\nCOUNT 3  0 \r\nVECTOR 7  7  0 -2.5 \r\n"
+    },
+    {
+      "name": "numeric matrix partial first row",
+      "source": [
+        "10 DIM M(2,3)",
+        "20 M(0,2)=72:M(1,0)=80:M(2,0)=90:M(1,3)=83:M(2,3)=93",
+        "30 MAT INPUT M",
+        "40 PRINT \"COUNT\";NUM;NUM2",
+        "50 PRINT \"ROW 1\";M(1,0);M(1,1);M(1,2);M(1,3)",
+        "60 PRINT \"ROW 2\";M(2,0);M(2,1);M(2,2);M(2,3)",
+        "70 PRINT \"ROW ZERO\";M(0,2)",
+        "80 END"
+      ],
+      "keys": ["1,2\r"],
+      "terminal": "? 1,2\r\nCOUNT 1  2 \r\nROW 1 80  1  2  83 \r\nROW 2 90  0  0  93 \r\nROW ZERO 72 \r\n"
+    },
+    {
+      "name": "numeric matrix partial second row on one terminal line",
+      "source": [
+        "10 DIM M(2,3)",
+        "20 M(0,2)=72:M(1,0)=80:M(2,0)=90:M(1,3)=83:M(2,3)=93",
+        "30 MAT INPUT M",
+        "40 PRINT \"COUNT\";NUM;NUM2",
+        "50 PRINT \"ROW 1\";M(1,0);M(1,1);M(1,2);M(1,3)",
+        "60 PRINT \"ROW 2\";M(2,0);M(2,1);M(2,2);M(2,3)",
+        "70 PRINT \"ROW ZERO\";M(0,2)",
+        "80 END"
+      ],
+      "keys": ["1,2,3,4,5\r"],
+      "terminal": "? 1,2,3,4,5\r\nCOUNT 2  2 \r\nROW 1 80  1  2  3 \r\nROW 2 90  4  5  93 \r\nROW ZERO 72 \r\n"
+    },
+    {
+      "name": "numeric matrix full second row with Line Feed",
+      "source": [
+        "10 DIM M(2,3)",
+        "20 M(0,2)=72:M(1,0)=80:M(2,0)=90:M(1,3)=83:M(2,3)=93",
+        "30 MAT INPUT M",
+        "40 PRINT \"COUNT\";NUM;NUM2",
+        "50 PRINT \"ROW 1\";M(1,0);M(1,1);M(1,2);M(1,3)",
+        "60 PRINT \"ROW 2\";M(2,0);M(2,1);M(2,2);M(2,3)",
+        "70 PRINT \"ROW ZERO\";M(0,2)",
+        "80 END"
+      ],
+      "keys": ["1,2,3\n", "4,5,6\r"],
+      "terminal": "? 1,2,3\r\n? 4,5,6\r\nCOUNT 2  3 \r\nROW 1 80  1  2  3 \r\nROW 2 90  4  5  6 \r\nROW ZERO 72 \r\n"
+    }
+  ]
+}
