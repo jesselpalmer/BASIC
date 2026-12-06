@@ -241,8 +241,9 @@ call site.
 
 For example, `DEF FNA%(I%)=I%+2%` increments a signed word. The interpreter
 starts each expression, including a DEF body, in floating literal mode.
-Reading a `%` formal, an explicit word literal such as `2%`, or a `%` function
-name switches subsequent bare integers from 0 through 32,767 to word literals.
+Reading a `%` scalar or formal, an explicit word literal such as `2%`, or a `%`
+function name switches subsequent bare integers from 0 through 32,767 to word
+literals.
 The switch takes effect before reading a typed call's argument and persists
 through groups, calls, array subscripts, and concatenation within that
 expression. A comparison shares the mode across both sides. Separate PRINT
@@ -260,9 +261,29 @@ are always floating.
 Preparation binds definitions across the complete source, including lines that
 execution jumps over. It rejects duplicate definitions, undefined calls, wrong
 arity, string arguments and bodies that call `RND` or a user-defined function.
-String parameters and results, function blocks, standalone `%` scalar state,
-and explicit integer literals outside the function body or argument are still
-outside this selected subset. [V4A-12 archive observations and implementation scope](rsts-v4a-ma2-def-fn.md)
+String parameters and results and function blocks are outside this selected
+subset. [V4A-12 archive observations and implementation scope](rsts-v4a-ma2-def-fn.md)
+
+### Selected BASIC-PLUS signed-word scalars
+
+An uppercase letter and optional digit followed by `%` name a signed 16-bit
+scalar. `A%` and `A` have independent storage and both read as zero before
+assignment. Both `A%=2.875` and `LET A%=2.875` store `2`. A floating
+assignment to a word truncates toward zero before the signed range check. An
+out-of-range result stops execution with `MA2_INTEGER_CONVERSION` at the
+right-hand expression. Division of two words by zero stops with
+`MA2_NUMERIC_EVENT` (61) at the division operator. Both failures preserve the
+destination's previous value.
+
+An assignment expression starts in floating literal mode even when its target
+ends in `%`. `A%=3/2*2` stores `3`, and `A%=3%/2*2` stores `2`.
+Explicit word literals are accepted in word assignment expressions and
+selected numeric function bodies and arguments. The target and a trailing
+`IF` comparison are separate from the assignment expression's literal mode.
+A false assignment guard skips the entire right-hand expression. Word scalars
+can appear in numeric expressions, comparisons and `PRINT`. Word array
+storage and word targets in `INPUT`, `READ` and `FOR` are outside the
+selected subset. [V4A-12 signed-word scalar observations](rsts-v4a-ma2-word-scalars.md)
 
 ### Selected BASIC-PLUS square root
 

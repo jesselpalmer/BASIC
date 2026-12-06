@@ -336,7 +336,7 @@ interface Ma2Context {
   readonly functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>;
   readonly wordLiterals?: Ma2WordLiterals;
   readonly functionBudget?: {remaining: number};
-  readonly scalars: ReadonlyMap<string, Ma2Value> | null;
+  readonly scalars: ReadonlyMap<string, Ma2Number> | null;
   readonly arrays: ArrayStore | null;
   readonly defaultNumericScalars?: boolean;
 }
@@ -369,6 +369,7 @@ function requireMa2NumericSyntax(
   allowRandom = false,
   functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>,
   formal?: string,
+  wordScalars = false,
 ): void {
   const reject = (code: string, message: string, location: Location): never => {
     throw new BasicSyntaxError(code, message, location.start, location.label);
@@ -409,7 +410,10 @@ function requireMa2NumericSyntax(
             'Constant MA2 syntax cannot read scalar state',
             node.location,
           );
-        if (node.name.endsWith('$') || (node.name.endsWith('%') && node.name !== formal))
+        if (
+          node.name.endsWith('$') ||
+          (node.name.endsWith('%') && node.name !== formal && !wordScalars)
+        )
           return reject(
             'UNSUPPORTED_EXPRESSION',
             'Selected MA2 numeric syntax requires a numeric scalar',
@@ -480,6 +484,7 @@ export function createBasicPlusMa2ArraySession(
     defaultNumericScalars?: boolean;
     nextRandom?: () => Ma2Value;
     stringArrays?: boolean;
+    wordScalars?: boolean;
     functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>;
   }> = {},
 ) {
@@ -497,11 +502,12 @@ export function createBasicPlusMa2ArraySession(
     options.nextRandom,
     options.stringArrays === true,
     options.functions,
+    options.wordScalars === true,
   );
 }
 
 class Ma2ScalarSession {
-  readonly #scalars = new Map<string, Ma2Value>();
+  readonly #scalars = new Map<string, Ma2Number>();
   #arrays: ArrayStore | null;
   #functionBudget?: {remaining: number};
   readonly #wordLiterals?: Ma2WordLiterals;
@@ -512,12 +518,13 @@ class Ma2ScalarSession {
     private readonly nextRandom?: () => Ma2Value,
     private readonly stringArrays = false,
     private readonly functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>,
+    private readonly wordScalars = false,
   ) {
     this.#arrays =
       declarations === null ? null : createBasicPlusMa2ArrayStore(declarations, stringArrays);
-    if (functions?.size) {
+    if (wordScalars || functions?.size) {
       this.#wordLiterals = new WeakSet();
-      for (const definition of functions.values())
+      for (const definition of functions?.values() ?? [])
         markMa2WordLiterals([definition.expression], this.#wordLiterals);
     }
   }
@@ -563,6 +570,7 @@ class Ma2ScalarSession {
       this.nextRandom !== undefined,
       this.functions,
       formal,
+      this.wordScalars,
     );
   }
 
@@ -624,7 +632,11 @@ class Ma2ScalarSession {
   }
 
   assignNode(target: AssignmentTarget, expression: Expression): Ma2ConstantResult {
-    if (target.name.endsWith('$') || target.name.endsWith('%'))
+    const wordTarget = target.name.endsWith('%');
+    if (
+      target.name.endsWith('$') ||
+      (wordTarget && (!this.wordScalars || target.type !== 'Variable'))
+    )
       throw new BasicSyntaxError(
         'UNSUPPORTED_ASSIGNMENT_TARGET',
         'Selected MA2 numeric state requires a numeric target',
@@ -636,6 +648,11 @@ class Ma2ScalarSession {
     const result = this.evaluateNode(expression);
     if (result.kind !== 'value') return result;
     if (target.type === 'Variable') {
+      if (wordTarget) {
+        const word = ma2SignedWord(result.value, expression.location, 'assignment value');
+        this.#scalars.set(target.name, word);
+        return Object.freeze({kind: 'value', value: ma2Float(word)});
+      }
       this.#scalars.set(target.name, result.value);
       return result;
     }
@@ -713,6 +730,7 @@ class Ma2ScalarSession {
   snapshot(): readonly VariableSnapshot[] {
     return Object.freeze(
       Array.from(this.#scalars, ([name, value]) => {
+        if (typeof value === 'number') return Object.freeze({name, value});
         // Only canonical parser/injection descriptors can enter this private Map.
         const observation = observeMa2Value(value) as Extract<
           ReturnType<typeof observeMa2Value>,
@@ -838,13 +856,13 @@ function ma2Float(input: Ma2Number): Ma2Value {
   return typeof input === 'number' ? (injectMa2Value(input) as {value: Ma2Value}).value : input;
 }
 
-function ma2FunctionWord(input: Ma2Number, location: Location): number {
+function ma2SignedWord(input: Ma2Number, location: Location, description: string): number {
   if (typeof input === 'number') return input;
   const converted = truncateMa2ToWord(input.words);
   if (converted.kind !== 'value')
     fail(
       'MA2_INTEGER_CONVERSION',
-      'MA2 function value cannot be converted to a signed word',
+      `MA2 ${description} cannot be converted to a signed word`,
       location,
     );
   return converted.value;
@@ -883,7 +901,7 @@ function evaluateTree(
       const result = values.pop()! as Ma2Number;
       values.push(
         definition.name.endsWith('%')
-          ? ma2FunctionWord(result, definition.expression.location)
+          ? ma2SignedWord(result, definition.expression.location, 'function value')
           : ma2Float(result),
       );
       ma2Formal = undefined;
@@ -952,7 +970,7 @@ function evaluateTree(
             context.scalars &&
             context.defaultNumericScalars
           ) {
-            values.push(ma2Zero);
+            values.push(name.endsWith('%') ? 0 : ma2Zero);
             break;
           }
           fail(
@@ -1145,7 +1163,7 @@ function evaluateTree(
             ma2Formal = {
               name: parameter,
               value: parameter.endsWith('%')
-                ? ma2FunctionWord(argument, node.arguments[0].location)
+                ? ma2SignedWord(argument, node.arguments[0].location, 'function value')
                 : ma2Float(argument),
               callLocation: node.nameLocation,
             };

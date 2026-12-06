@@ -44,10 +44,17 @@ without printing an error. [Probes `CMP` and `GUARD`](rsts-v4a-ma2-word-scalars-
 | `TRAP`   | An installed handler sees `ERR=51`, `ERL=30`, the offending target already zero, and the other seeded word still `9`. `RESUME 50` skips the intervening marker and prints both values again.                                                                                                          |
 | `DIVZER` | Dividing word `19` by zero reports `DIVISION BY 0`, puts `19` in the destination, and continues. The destination began at `7`.                                                                                                                                                                        |
 
-These observations are specific to the tested scalar statements and RSTS build.
-Integer INPUT, READ, loop variables and subscripts require separate evidence.
-The repository's selected MA2 profile gates general `%` scalar storage and
-reads. Its typed expression functions have their own implementation scope.
+## Selected interpreter behavior
+
+The selected MA2 profile supports these short word scalar assignments and
+reads, arithmetic and comparisons, and guarded assignments. The six successful
+programs replay with matching output after newline normalization. The profile
+stops on out-of-range assignment conversion and division by zero with the
+previous destination unchanged. These diagnostics use the source expression
+and division operator, respectively. Word array storage and word targets in
+`INPUT`, `READ` and `FOR` are outside the selected subset. Historical
+continuation through these arithmetic events is tracked separately.
+[Selected signed-word scalar syntax](language-v1.md#selected-basic-plus-signed-word-scalars)
 [Selected numeric function syntax](language-v1.md#selected-basic-plus-numeric-functions) ·
 [V4A error handlers](rsts-v4a-ma2-errors.md) ·
 [V04B integer arrays](rsts-v4b-integer-arrays.md)
