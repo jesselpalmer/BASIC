@@ -318,8 +318,9 @@ explicit recorded decision in #109. Missing-book BUNNY/SNOOPY entries remain
 outside the 108-file denominator.
 
 Remaining corpus work includes verified DATA/READ, RNG, integer/logical forms,
-subroutines/dispatch, additional DEF FN forms, modifiers, MAT and remaining file/terminal services as
-required by the listings. They remain required even when unnecessary to 1CHECK.
+subroutines/dispatch, additional DEF FN forms, modifiers,
+[MAT](classic-mat-inventory.md) and remaining file/terminal services as required
+by the listings. They remain required even when unnecessary to 1CHECK.
 Preserve native behavior, source bytes/locations, bounded execution, Step/Stop,
 atomic replacement and fresh runs across all supported distributions.
 
