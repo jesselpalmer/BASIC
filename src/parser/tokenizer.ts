@@ -12,6 +12,7 @@ import {numericLiteral} from '../core/numeric_literal.ts';
 import {scannerPolicy, type LexicalPolicy} from './lexical_policy.ts';
 import {eduSystem30CharacterLiteral} from '../core/edusystem30_floating.ts';
 import {historicalNumericSpelling} from './historical_numeric.ts';
+import {listContinuation, listContinuationEnd} from './list_continuation.ts';
 
 const digit = (character: string | undefined) => /[0-9]/.test(character ?? '');
 const letter = (character: string | undefined) => /[A-Za-z]/.test(character ?? '');
@@ -186,17 +187,17 @@ class Scanner {
   }
 
   atListContinuation(index = this.index): boolean {
-    if (!this.policy.listContinuations || !this.numbered || !this.source.startsWith('\n\r', index))
+    if (
+      !this.policy.listContinuations ||
+      !this.numbered ||
+      !this.source.startsWith(listContinuation, index)
+    )
       return false;
     if (index >= this.listContinuationStart && index < this.listContinuationEnd) return true;
 
-    const start = index;
-    while (this.source.startsWith('\n\r', index)) index += 2;
-    // A trailing LF makes the run ordinary LF followed by one or more blank CRLF rows.
-    if (this.source[index] === '\n') return false;
-    this.listContinuationStart = start;
-    this.listContinuationEnd = index;
-    return true;
+    this.listContinuationStart = index;
+    this.listContinuationEnd = listContinuationEnd(this.source, index);
+    return index < this.listContinuationEnd;
   }
 
   continueListLine() {

@@ -625,8 +625,6 @@ class Parser {
   }
 
   assignment(command: Token, name: TokenOf<'IDENTIFIER'>): NodeOf<'LetStatement'> {
-    if (this.candidate && this.at('PUNCTUATION', '(') && this.peek().start.line !== name.end.line)
-      this.fail('UNEXPECTED_TOKEN', 'Expected ( on the assignment target row');
     const target = this.reference(name);
     this.expect('OPERATOR', '=', 'Expected = after the variable name');
     const expression = this.expression();
@@ -743,6 +741,8 @@ class Parser {
 
   reference(name: TokenOf<'IDENTIFIER'>): NodeOf<'Variable'> | NodeOf<'ArrayReference'> {
     if (!this.at('PUNCTUATION', '(')) return this.node('Variable', name, name, {name: name.value});
+    if (this.candidate && this.peek().start.line !== name.end.line)
+      this.fail('UNEXPECTED_TOKEN', 'Expected ( on the array name row');
     const open = this.take();
     return this.nested(open, () => {
       const indices: Expression[] = [this.expression()];

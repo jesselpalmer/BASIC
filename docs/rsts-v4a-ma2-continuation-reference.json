@@ -269,6 +269,37 @@
       "entryResponses": [],
       "listing": "10 GOTO 30\r\n20 PRINT RND \"TAIL\r\n30 PRINT \"NEXT\"\r\n40 END\r\n",
       "runs": ["NEXT\r\n", "NEXT\r\n"]
+    },
+    {
+      "name": "COMBLK",
+      "keys": ["10 PRINT \"A\",\"B\n", "\r", "20 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"A\",\"B\n\r\r\n20 END\r\n",
+      "runs": ["A             B\r\n", "A             B\r\n"]
+    },
+    {
+      "name": "ARYEX",
+      "keys": ["10 A$(1)=\"HEAD\"\r", "20 PRINT A$\n", "(1)\r", "30 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 3,
+          "text": "ILLEGAL EXPRESSION at line 20 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 A$(1)=\"HEAD\"\r\n?20 PRINT A$\n\r(1)\r\n30 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 20 \r\n", "ILLEGAL STATEMENT at line 20 \r\n"]
+    },
+    {
+      "name": "READPA",
+      "keys": ["10 DATA HEAD\r", "20 READ A$\n", "(1)\r", "30 PRINT A$(1)\r", "40 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 3,
+          "text": "ILLEGAL EXPRESSION at line 20 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 DATA HEAD\r\n?20 READ A$\n\r(1)\r\n30 PRINT A$(1)\r\n40 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 20 \r\n", "ILLEGAL STATEMENT at line 20 \r\n"]
     }
   ]
 }

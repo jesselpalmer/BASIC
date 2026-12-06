@@ -162,24 +162,25 @@ test.each([
   '10 PRINT USING "#",1 "OPEN\n\r;\r\n20 END',
   '10 IF 1=1 THEN PRINT "HEAD" "OPEN\n\r;\r\n20 END',
   '10 PRINT "HEAD" IF A$="OPEN\n\r: END\r\n20 END',
-])('keeps open adjacent strings out of non-item contexts in %j', (source) => {
+])('limits open adjacent PRINT items to supported statement positions in %j', (source) => {
   expect(() => parseProgram(source, {dialect})).toThrow('Unterminated string');
 });
 
-test.each(['IMPLPA', 'LETARY'])(
-  'requires the opening subscript on the target row for %s',
+test.each(['IMPLPA', 'LETARY', 'ARYEX', 'READPA'])(
+  'requires the opening subscript on the array name row for %s',
   (name) => {
-    const listing = reference.probes.find((probe) => probe.name === name)!.listing.slice(1);
+    const listing = reference.probes.find((probe) => probe.name === name)!.listing.replace('?', '');
+    const offset = listing.indexOf('\n\r(') + 2;
     try {
       parseProgram(listing, {dialect});
     } catch (error) {
       if (!(error instanceof BasicSyntaxError)) throw error;
       expect(error.diagnostic).toMatchObject({
         code: 'UNEXPECTED_TOKEN',
-        label: 10,
-        line: 2,
+        label: name === 'ARYEX' || name === 'READPA' ? 20 : 10,
+        line: listing.slice(0, offset).split('\n').length,
         column: 1,
-        offset: listing.indexOf('('),
+        offset,
       });
       return;
     }

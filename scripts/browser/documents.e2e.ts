@@ -237,6 +237,53 @@ test('selected portable document survives export, reload and reimport with exact
   await expect(page.locator('#console-output')).toHaveText('HIADA\n');
 });
 
+test('editing adjacent to an imported LIST continuation preserves it through run and export', async ({
+  page,
+}) => {
+  const source = '10 PRINT "ONE"\n\r: PRINT "TWO"\r\n20 PRINT "THREE"\r\n30 END\r\n';
+  const dialect = 'basic-plus-v4a12-ma2';
+  const document = {format: 'basic-program', version: 1, dialect, source};
+  const editor = page.locator('#source');
+  page.once('dialog', (dialog) => void dialog.accept());
+  await importPortable(page, document);
+  await expect(page.locator('#file-status')).toHaveText('Portable document imported.');
+  const visible = source.replaceAll('\n\r:', '\n:').replaceAll('\r\n', '\n');
+  await expect(editor).toHaveValue(visible);
+
+  await editor.evaluate((element) => {
+    const area = element as HTMLTextAreaElement;
+    area.focus();
+    const index = area.value.indexOf(':');
+    area.setSelectionRange(index, index);
+  });
+  await page.keyboard.insertText(' ');
+  await expect(editor).toHaveValue(visible.replace(':', ' :'));
+  await page.keyboard.press('Backspace');
+  await expect(editor).toHaveValue(visible);
+  await editor.evaluate((element) => {
+    const area = element as HTMLTextAreaElement;
+    const end = area.value.length;
+    area.setSelectionRange(end, end);
+  });
+  await page.keyboard.insertText('40 REM EDITED');
+  await expect(page.locator('#storage-status')).toHaveText('Saved in this browser.');
+  await page.reload();
+  await expect(editor).toHaveValue(visible + '40 REM EDITED');
+  await page.locator('#run').click();
+  await expect(page.locator('#console-output')).toHaveText('ONE\nTWO\nTHREE\n');
+
+  const download = page.waitForEvent('download');
+  await page.locator('#export-document').click();
+  const saved = await readFile(await (await download).path(), 'utf8');
+  expect(JSON.parse(saved)).toEqual({...document, source: source + '40 REM EDITED'});
+  await editor.fill('10 END');
+  page.once('dialog', (dialog) => void dialog.accept());
+  await importPortable(page, saved);
+  await expect(page.locator('#file-status')).toHaveText('Portable document imported.');
+  await page.locator('#run').click();
+  await expect(page.locator('#console-output')).toHaveText('ONE\nTWO\nTHREE\n');
+});
+
 test('selected browser Step and Stop release input and allow a fresh run', async ({page}) => {
   const source = '10 INPUT A$\n20 PRINT A$\n30 END';
   page.once('dialog', (dialog) => void dialog.accept());
