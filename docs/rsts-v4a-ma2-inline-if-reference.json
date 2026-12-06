@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "probes": [
+    {
+      "name": "IFTRUE",
+      "keys": ["10 IF 1=1 THEN PRINT \"BODY\":PRINT \"TAIL\"\r", "20 PRINT \"NEXT\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 THEN PRINT \"BODY\":PRINT \"TAIL\"\r\n20 PRINT \"NEXT\"\r\n30 END\r\n",
+      "runs": ["BODY\r\nTAIL\r\nNEXT\r\n", "BODY\r\nTAIL\r\nNEXT\r\n"]
+    },
+    {
+      "name": "IFASGN",
+      "keys": [
+        "10 A=1\r",
+        "20 IF 1=0 THEN LET A=9:PRINT \"BAD\"\r",
+        "30 PRINT A\r",
+        "40 IF 1=1 THEN A=3:PRINT A\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A=1\r\n20 IF 1=0 THEN LET A=9:PRINT \"BAD\"\r\n30 PRINT A\r\n40 IF 1=1 THEN A=3:PRINT A\r\n50 END\r\n",
+      "runs": [" 1 \r\n 3 \r\n", " 1 \r\n 3 \r\n"]
+    },
+    {
+      "name": "IFPREF",
+      "keys": [
+        "10 PRINT \"BEFORE\":IF 1=0 THEN PRINT \"BAD\":PRINT \"TAIL\"\r",
+        "20 PRINT \"NEXT\"\r",
+        "30 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT \"BEFORE\":IF 1=0 THEN PRINT \"BAD\":PRINT \"TAIL\"\r\n20 PRINT \"NEXT\"\r\n30 END\r\n",
+      "runs": ["BEFORE\r\nNEXT\r\n", "BEFORE\r\nNEXT\r\n"]
+    },
+    {
+      "name": "IFNEST",
+      "keys": [
+        "10 IF 1=1 THEN IF 2=2 THEN LET A=7:PRINT \"BOTH\";A\r",
+        "20 IF 1=1 THEN IF 2=0 THEN LET A=8:PRINT \"BAD INNER\"\r",
+        "30 IF 1=0 THEN IF 2=2 THEN LET A=9:PRINT \"BAD OUTER\"\r",
+        "40 PRINT \"NEXT\";A\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 THEN IF 2=2 THEN LET A=7:PRINT \"BOTH\";A\r\n20 IF 1=1 THEN IF 2=0 THEN LET A=8:PRINT \"BAD INNER\"\r\n30 IF 1=0 THEN IF 2=2 THEN LET A=9:PRINT \"BAD OUTER\"\r\n40 PRINT \"NEXT\";A\r\n50 END\r\n",
+      "runs": ["BOTH 7 \r\nNEXT 7 \r\n", "BOTH 7 \r\nNEXT 7 \r\n"]
+    },
+    {
+      "name": "IFCONT",
+      "keys": [
+        "10 IF 1=0 THEN PRINT \"BAD\"\n",
+        ": PRINT \"BAD TAIL\"\r",
+        "20 IF 1=1 THEN PRINT \"BODY\"\n",
+        ": PRINT \"TAIL\"\r",
+        "30 PRINT \"NEXT\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 1=0 THEN PRINT \"BAD\"\n\r: PRINT \"BAD TAIL\"\r\n20 IF 1=1 THEN PRINT \"BODY\"\n\r: PRINT \"TAIL\"\r\n30 PRINT \"NEXT\"\r\n40 END\r\n",
+      "runs": ["BODY\r\nTAIL\r\nNEXT\r\n", "BODY\r\nTAIL\r\nNEXT\r\n"]
+    },
+    {
+      "name": "IFSPLT",
+      "keys": ["10 IF 1=1 THEN\n", "PRINT \"AFTER THEN\"\r", "20 PRINT \"NEXT\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 THEN\n\rPRINT \"AFTER THEN\"\r\n20 PRINT \"NEXT\"\r\n30 END\r\n",
+      "runs": ["AFTER THEN\r\nNEXT\r\n", "AFTER THEN\r\nNEXT\r\n"]
+    },
+    {
+      "name": "IFGOTO",
+      "keys": [
+        "10 IF 1=0 THEN GOTO 50:PRINT \"BAD TAIL\"\r",
+        "20 IF 1=1 THEN GOTO 40:PRINT \"BAD JUMP\"\r",
+        "30 END\r",
+        "40 PRINT \"TARGET\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 1=0 THEN GOTO 50:PRINT \"BAD TAIL\"\r\n20 IF 1=1 THEN GOTO 40:PRINT \"BAD JUMP\"\r\n30 END\r\n40 PRINT \"TARGET\"\r\n50 END\r\n",
+      "runs": ["TARGET\r\n", "TARGET\r\n"]
+    },
+    {
+      "name": "IFCALL",
+      "keys": [
+        "10 IF 1=1 THEN GOSUB 50:PRINT \"BACK\"\r",
+        "20 END\r",
+        "50 IF 1=0 THEN RETURN:PRINT \"BAD TAIL\"\r",
+        "60 PRINT \"SUB\"\r",
+        "70 IF 1=1 THEN RETURN:PRINT \"BAD RETURN\"\r",
+        "80 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 THEN GOSUB 50:PRINT \"BACK\"\r\n20 END\r\n50 IF 1=0 THEN RETURN:PRINT \"BAD TAIL\"\r\n60 PRINT \"SUB\"\r\n70 IF 1=1 THEN RETURN:PRINT \"BAD RETURN\"\r\n80 END\r\n",
+      "runs": ["SUB\r\nBACK\r\n", "SUB\r\nBACK\r\n"]
+    },
+    {
+      "name": "IFELSE",
+      "keys": [
+        "10 PRINT \"START\"\r",
+        "20 IF 1=1 THEN PRINT \"YES\" ELSE PRINT \"NO\"\r",
+        "30 PRINT \"NEXT\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT \"START\"\r\n20 IF 1=1 THEN PRINT \"YES\" ELSE PRINT \"NO\"\r\n30 PRINT \"NEXT\"\r\n40 END\r\n",
+      "runs": ["START\r\nYES\r\nNEXT\r\n", "START\r\nYES\r\nNEXT\r\n"]
+    },
+    {
+      "name": "IFELNO",
+      "keys": [
+        "10 PRINT \"START\"\r",
+        "20 IF 1=0 THEN 40 ELSE 50\r",
+        "30 END\r",
+        "40 PRINT \"TRUE\"\r",
+        "50 PRINT \"FALSE\"\r",
+        "60 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT \"START\"\r\n20 IF 1=0 THEN 40 ELSE 50\r\n30 END\r\n40 PRINT \"TRUE\"\r\n50 PRINT \"FALSE\"\r\n60 END\r\n",
+      "runs": ["START\r\nFALSE\r\n", "START\r\nFALSE\r\n"]
+    },
+    {
+      "name": "IFELTL",
+      "keys": [
+        "10 IF 1=1 THEN PRINT \"TRUE\" ELSE PRINT \"BAD\":PRINT \"BAD TAIL\"\r",
+        "20 IF 1=0 THEN PRINT \"BAD\" ELSE PRINT \"FALSE\":PRINT \"TAIL\"\r",
+        "30 PRINT \"NEXT\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 THEN PRINT \"TRUE\" ELSE PRINT \"BAD\":PRINT \"BAD TAIL\"\r\n20 IF 1=0 THEN PRINT \"BAD\" ELSE PRINT \"FALSE\":PRINT \"TAIL\"\r\n30 PRINT \"NEXT\"\r\n40 END\r\n",
+      "runs": ["TRUE\r\nFALSE\r\nTAIL\r\nNEXT\r\n", "TRUE\r\nFALSE\r\nTAIL\r\nNEXT\r\n"]
+    },
+    {
+      "name": "IFELCO",
+      "keys": [
+        "10 IF 1=1 THEN PRINT \"A\":PRINT \"B\" ELSE PRINT \"C\"\r",
+        "20 IF 1=0 THEN PRINT \"D\":PRINT \"E\" ELSE PRINT \"F\"\r",
+        "30 END\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 1,
+          "text": "END OF STATEMENT NOT SEEN at line 10 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 2,
+          "text": "END OF STATEMENT NOT SEEN at line 20 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "?10 IF 1=1 THEN PRINT \"A\":PRINT \"B\" ELSE PRINT \"C\"\r\n?20 IF 1=0 THEN PRINT \"D\":PRINT \"E\" ELSE PRINT \"F\"\r\n30 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 10 \r\n", "ILLEGAL STATEMENT at line 10 \r\n"]
+    },
+    {
+      "name": "IFELNS",
+      "keys": [
+        "10 IF 1=1 THEN IF 2=0 THEN PRINT \"A\" ELSE PRINT \"B\":PRINT \"TAIL\"\r",
+        "20 IF 1=0 THEN IF 2=2 THEN PRINT \"C\" ELSE PRINT \"D\":PRINT \"BAD\"\r",
+        "30 PRINT \"NEXT\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 THEN IF 2=0 THEN PRINT \"A\" ELSE PRINT \"B\":PRINT \"TAIL\"\r\n20 IF 1=0 THEN IF 2=2 THEN PRINT \"C\" ELSE PRINT \"D\":PRINT \"BAD\"\r\n30 PRINT \"NEXT\"\r\n40 END\r\n",
+      "runs": ["B\r\nTAIL\r\nNEXT\r\n", "B\r\nTAIL\r\nNEXT\r\n"]
+    },
+    {
+      "name": "IFELDB",
+      "keys": [
+        "10 IF 1=1 THEN IF 2=2 THEN PRINT \"A\" ELSE PRINT \"B\" ELSE PRINT \"C\"\r",
+        "20 IF 1=1 THEN IF 2=0 THEN PRINT \"D\" ELSE PRINT \"E\" ELSE PRINT \"F\"\r",
+        "30 IF 1=0 THEN IF 2=2 THEN PRINT \"G\" ELSE PRINT \"H\" ELSE PRINT \"I\"\r",
+        "40 PRINT \"NEXT\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 1=1 THEN IF 2=2 THEN PRINT \"A\" ELSE PRINT \"B\" ELSE PRINT \"C\"\r\n20 IF 1=1 THEN IF 2=0 THEN PRINT \"D\" ELSE PRINT \"E\" ELSE PRINT \"F\"\r\n30 IF 1=0 THEN IF 2=2 THEN PRINT \"G\" ELSE PRINT \"H\" ELSE PRINT \"I\"\r\n40 PRINT \"NEXT\"\r\n50 END\r\n",
+      "runs": ["A\r\nE\r\nI\r\nNEXT\r\n", "A\r\nE\r\nI\r\nNEXT\r\n"]
+    },
+    {
+      "name": "IFELLF",
+      "keys": [
+        "10 IF 1=0 THEN PRINT \"BAD\"\n",
+        "ELSE PRINT \"ALT\":PRINT \"TAIL\"\r",
+        "20 IF 1=1 THEN PRINT \"FIRST\"\n",
+        "ELSE PRINT \"BAD\":PRINT \"BAD TAIL\"\r",
+        "30 PRINT \"NEXT\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 1=0 THEN PRINT \"BAD\"\n\rELSE PRINT \"ALT\":PRINT \"TAIL\"\r\n20 IF 1=1 THEN PRINT \"FIRST\"\n\rELSE PRINT \"BAD\":PRINT \"BAD TAIL\"\r\n30 PRINT \"NEXT\"\r\n40 END\r\n",
+      "runs": ["ALT\r\nTAIL\r\nFIRST\r\nNEXT\r\n", "ALT\r\nTAIL\r\nFIRST\r\nNEXT\r\n"]
+    },
+    {
+      "name": "BACKSL",
+      "keys": ["10 PRINT \"START\"\r", "20 PRINT \"BEFORE\"\\PRINT \"AFTER\"\r", "30 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "ILLEGAL SYMBOL at line 20 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 PRINT \"START\"\r\n?20 PRINT \"BEFORE\"\\PRINT \"AFTER\"\r\n30 END\r\n",
+      "runs": [
+        "START\r\nILLEGAL STATEMENT at line 20 \r\n",
+        "START\r\nILLEGAL STATEMENT at line 20 \r\n"
+      ]
+    },
+    {
+      "name": "IFBKSL",
+      "keys": [
+        "10 PRINT \"START\"\r",
+        "20 IF 1=0 THEN PRINT \"BAD\"\\PRINT \"AFTER\"\r",
+        "30 IF 1=1 THEN PRINT \"BODY\"\\PRINT \"TAIL\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "ILLEGAL SYMBOL at line 20 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 3,
+          "text": "ILLEGAL SYMBOL at line 30 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 PRINT \"START\"\r\n?20 IF 1=0 THEN PRINT \"BAD\"\\PRINT \"AFTER\"\r\n?30 IF 1=1 THEN PRINT \"BODY\"\\PRINT \"TAIL\"\r\n40 END\r\n",
+      "runs": [
+        "START\r\nILLEGAL STATEMENT at line 20 \r\n",
+        "START\r\nILLEGAL STATEMENT at line 20 \r\n"
+      ]
+    }
+  ]
+}

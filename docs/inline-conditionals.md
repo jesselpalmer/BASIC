@@ -10,6 +10,9 @@ Historical separators/modifiers/profiles and whole-game certification remain ope
 branches, nested IF and the physical-last-clause continuation rule. The pinned
 AWARI line 85 has an inline PRINT followed by a conditional same-line GOTO;
 LIFE2 repeatedly nests THEN IF. Compact spelling is a separate profile dependency.
+The pinned V4A-12 MA2 archive also has exact terminal probes for inline THEN,
+ELSE, line scope, and the tested backslash spelling.
+[V4A-12 terminal evidence](rsts-v4a-ma2-inline-if.md)
 
 Native adopts that line scope with its existing comparisons, types, labels and
 loop guards. ELSE binds the nearest unpaired IF. An ELSE clause must follow its
