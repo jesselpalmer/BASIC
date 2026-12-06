@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "systems": {
+    "v4a": {
+      "system": "RSTS V4A-12 V4A12MA2",
+      "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4"
+    },
+    "v4b": {
+      "system": "RSTS V04B-17 RSTSV4B",
+      "diskSha256": "653dca363a376ba6a99a434cbacac7cd6ef050993db70184430544062802343f"
+    }
+  },
+  "probes": [
+    {
+      "name": "NUM",
+      "source": [
+        "10 A=2",
+        "20 PRINT \"IF TRUE\";A IF A<3",
+        "30 PRINT \"IF FALSE\" IF A=3:PRINT \"AFTER IF\"",
+        "40 PRINT \"UNLESS TRUE\" UNLESS A<3:PRINT \"AFTER UNLESS\"",
+        "50 PRINT \"UNLESS FALSE\";A UNLESS A=3",
+        "60 END"
+      ],
+      "outputs": {
+        "v4a": "IF TRUE 2 \nAFTER IF\nAFTER UNLESS\nUNLESS FALSE 2 \n",
+        "v4b": "IF TRUE 2 \nAFTER IF\nAFTER UNLESS\nUNLESS FALSE 2 \n"
+      }
+    },
+    {
+      "name": "TEXT",
+      "source": [
+        "10 A$=\"OPEN\"",
+        "20 PRINT \"IF \";A$ IF A$=\"OPEN\"",
+        "30 PRINT \"SKIP IF\" IF A$<>\"OPEN\"",
+        "40 PRINT \"SKIP UNLESS\" UNLESS A$=\"OPEN\"",
+        "50 PRINT \"UNLESS \";A$ UNLESS A$<>\"OPEN\"",
+        "60 END"
+      ],
+      "outputs": {
+        "v4a": "IF OPEN\nUNLESS OPEN\n",
+        "v4b": "IF OPEN\nUNLESS OPEN\n"
+      }
+    },
+    {
+      "name": "SKIP",
+      "source": [
+        "10 DIM A(2)",
+        "20 PRINT \"BEGIN\"",
+        "30 PRINT \"BODY\";A(9) IF 1=0:PRINT \"AFTER IF\"",
+        "40 PRINT \"BODY\";A(9) UNLESS 1=1:PRINT \"AFTER UNLESS\"",
+        "50 PRINT \"END\"",
+        "60 END"
+      ],
+      "outputs": {
+        "v4a": "BEGIN\nAFTER IF\nAFTER UNLESS\nEND\n",
+        "v4b": "BEGIN\nAFTER IF\nAFTER UNLESS\nEND\n"
+      }
+    },
+    {
+      "name": "IFERR",
+      "source": [
+        "10 DIM A(2)",
+        "20 PRINT \"BEGIN\"",
+        "30 PRINT \"BODY\";A(9) IF 1=1:PRINT \"AFTER IF\"",
+        "40 END"
+      ],
+      "outputs": {
+        "v4a": "BEGIN\nBODYSUBSCRIPT OUT OF RANGE at line 30 \n",
+        "v4b": "BEGIN\nBODYSUBSCRIPT OUT OF RANGE at line 30 \n"
+      }
+    },
+    {
+      "name": "UNLERR",
+      "source": [
+        "10 DIM A(2)",
+        "20 PRINT \"BEGIN\"",
+        "30 PRINT \"BODY\";A(9) UNLESS 1=0:PRINT \"AFTER UNLESS\"",
+        "40 END"
+      ],
+      "outputs": {
+        "v4a": "BEGIN\nBODYSUBSCRIPT OUT OF RANGE at line 30 \n",
+        "v4b": "BEGIN\nBODYSUBSCRIPT OUT OF RANGE at line 30 \n"
+      }
+    }
+  ]
+}
