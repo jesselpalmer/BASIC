@@ -183,6 +183,10 @@ result; the unresolved rows and release blockers below remain authoritative.
 - **mnoply.bas / mnopfl.bas / life.bas:** verify actual
   file/channel/device/terminal dependencies. Other files use CHAIN and may have
   missing menu targets. External dependencies remain blockers until resolved.
+- **king.bas:** the [source review](king-source-review.md) verifies the DECUS
+  submission and documents differences in the edited book listing. The book
+  interpreter and historical replay of terminal behavior and manual resumption
+  remain open.
 - **queen.bas:** label 99999 exceeds native 65535, but DECsystem-10's manual
   documents a 99999 command limit. Verify the listing's dialect before changing
   accepted ranges; a native diagnostic is not proof of an invalid label.

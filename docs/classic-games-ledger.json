@@ -2422,15 +2422,16 @@
         "title": "KING",
         "referencePage": 138,
         "dialectHint": "BASIC-PLUS",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 139
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
+      "reviewRecord": "king-source-review.md#king-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
-        "randomization": [6],
-        "data": [310]
+        "randomization": [6]
       },
       "firstNativeDiagnostic": {
         "code": "UNEXPECTED_CHARACTER",
