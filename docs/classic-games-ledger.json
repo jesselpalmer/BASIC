@@ -365,11 +365,14 @@
         "title": "BANNER",
         "referencePage": 24,
         "dialectHint": "EduSystem 50",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 25
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
-      "dialectStatus": "unverified",
+      "sourceStatus": "reviewed-difference",
+      "dialectStatus": "printed-system-identified",
+      "printedSystem": "DIGITAL EduSystem 50",
+      "reviewRecord": "banner-source-review.md#banner-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "arrays": [190],
@@ -377,7 +380,10 @@
           260, 350, 360, 370, 380, 390, 400, 410, 420, 430, 440, 450, 460, 470, 480, 490, 500, 510,
           520, 530, 540, 550, 560, 570, 580, 585, 590, 595, 600, 605, 610, 615, 620, 625, 630, 635
         ],
-        "data": [260, 980]
+        "data": [260, 980],
+        "line-input": [240],
+        "string-change": [250, 270, 280],
+        "computed-dispatch": [305, 320, 330]
       },
       "firstNativeDiagnostic": {
         "code": "UNEXPECTED_CHARACTER",
