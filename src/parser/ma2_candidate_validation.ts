@@ -7,6 +7,7 @@ import type {Dialect, NodeOf, ParsedLine} from '../core/types.ts';
 import {freezeTree} from './program_validation.ts';
 import {parseBasicPlusMa2Candidate} from './parser.ts';
 import {sameTree} from './canonical_tree.ts';
+import {partitionMa2BlockFunctions} from './ma2_block_functions.ts';
 
 /** Internal syntax snapshot; this does not authorize any statement to execute. */
 export function validateBasicPlusMa2Candidate(
@@ -32,7 +33,8 @@ export function validateBasicPlusMa2Candidate(
       );
     labels.add(line.label);
   }
-  const instructions = programInstructions(lines, {ma2StatementModifiers: true});
+  const {executableLines, bodyLabels, blocks} = partitionMa2BlockFunctions(lines);
+  const instructions = programInstructions(executableLines, {ma2StatementModifiers: true});
   for (const {statement} of instructions) {
     let targets: readonly NodeOf<'NumberLiteral'>[] = [];
     if (statement.type === 'OnStatement') {
@@ -52,6 +54,13 @@ export function validateBasicPlusMa2Candidate(
       );
     }
     for (const target of targets) {
+      if (bodyLabels.has(target.value))
+        throw new BasicSyntaxError(
+          'UNSUPPORTED_MA2_FUNCTION',
+          'Transfers into a block DEF body or FNEND are unsupported',
+          target.location.start,
+          statement.location.label,
+        );
       if (!labels.has(target.value))
         throw new BasicSyntaxError(
           'MISSING_TARGET',
@@ -69,6 +78,7 @@ export function validateBasicPlusMa2Candidate(
     source,
     lines,
     instructions,
+    blocks,
     loopPairs,
     arrayDeclarations,
   });

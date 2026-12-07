@@ -80,6 +80,13 @@ export function validateSourceLines(
         statement.location.start,
         statement.location.label,
       );
+    if (statement.type === 'DefBlockStatement' || statement.type === 'FnEndStatement')
+      throw new BasicSyntaxError(
+        'UNSUPPORTED_STATEMENT',
+        'Block DEF and FNEND require the selected BASIC-PLUS profile',
+        statement.location.start,
+        statement.location.label,
+      );
     if (statement.type === 'SleepStatement')
       throw new BasicSyntaxError(
         'UNSUPPORTED_STATEMENT',

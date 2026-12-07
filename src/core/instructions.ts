@@ -16,6 +16,8 @@ export function inlineBodyAllowed(statement: SimpleStatement): boolean {
 const simpleKinds: Record<SimpleStatement['type'], true> = {
   DimStatement: true,
   DefStatement: true,
+  DefBlockStatement: true,
+  FnEndStatement: true,
   LetStatement: true,
   InputStatement: true,
   InputTargetsStatement: true,

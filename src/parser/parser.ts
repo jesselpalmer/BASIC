@@ -423,10 +423,15 @@ class Parser {
       this.fail('UNSUPPORTED_STATEMENT', `Unsupported statement ${JSON.stringify(command.raw)}`);
     }
     this.take();
+    if (this.candidate && selectedMa2FunctionName.test(command.value))
+      return this.assignment(command, command);
     switch (command.value) {
       case 'DEF':
         if (!this.candidate) break;
         return this.functionDefinition(command);
+      case 'FNEND':
+        this.requireOwnFunctionLine(command, 'FNEND');
+        return this.node('FnEndStatement', command, command, {});
       case 'DIM':
         // Native DIM is contextual IDENTIFIER syntax above; the selected
         // historical scanner recognizes it as a statement keyword.
@@ -440,6 +445,15 @@ class Parser {
       case 'RESTORE':
         return this.node('RestoreStatement', command, command, {});
       case 'LET': {
+        const target = this.peek();
+        if (
+          this.candidate &&
+          target.type === 'KEYWORD' &&
+          selectedMa2FunctionName.test(target.value)
+        ) {
+          this.take();
+          return this.assignment(command, target);
+        }
         const name = this.expect('IDENTIFIER', undefined, 'Expected a variable name after LET');
         return this.assignment(command, name);
       }
@@ -657,11 +671,19 @@ class Parser {
     }
   }
 
-  assignment(command: Token, name: TokenOf<'IDENTIFIER'>): NodeOf<'LetStatement'> {
-    const target = this.reference(name);
+  assignment(
+    command: Token,
+    name: TokenOf<'IDENTIFIER'> | TokenOf<'KEYWORD'>,
+  ): NodeOf<'LetStatement'> {
+    const target =
+      name.type === 'IDENTIFIER'
+        ? this.reference(name)
+        : this.node('Variable', name, name, {name: name.value});
     this.expect('OPERATOR', '=', 'Expected = after the variable name');
     const expression = this.wordOperands(
-      this.candidate && target.type === 'Variable' && target.name.endsWith('%'),
+      this.candidate &&
+        target.type === 'Variable' &&
+        (target.name.endsWith('%') || name.type === 'KEYWORD'),
       () => this.expression(),
     );
     const forModifier = this.forModifier(command, expression);
@@ -1110,7 +1132,7 @@ class Parser {
     return this.node('Variable', name, name, {name: name.value});
   }
 
-  functionDefinition(command: Token): NodeOf<'DefStatement'> {
+  functionDefinition(command: Token): NodeOf<'DefStatement'> | NodeOf<'DefBlockStatement'> {
     const name = this.expect(
       this.candidate ? 'KEYWORD' : 'IDENTIFIER',
       undefined,
@@ -1124,16 +1146,24 @@ class Parser {
       );
     this.expect('PUNCTUATION', '(', 'Expected ( after the function name');
     const parameter = this.functionParameter();
-    this.expect('PUNCTUATION', ')', 'Expected ) after the function parameter');
+    const close = this.expect('PUNCTUATION', ')', 'Expected ) after the function parameter');
+    if (this.candidate && this.atEnd()) {
+      this.requireOwnFunctionLine(command, 'DEF');
+      return this.node('DefBlockStatement', command, close, {name: name.value, parameter});
+    }
     this.expect('OPERATOR', '=', 'Expected = before the function body');
     const expression = this.wordOperands(this.candidate, () => this.expression());
-    if (this.candidate && (this.lineStatementCount !== 1 || !this.atEnd()))
-      this.fail('UNSUPPORTED_MA2_FUNCTION', 'Selected MA2 DEF requires its own line', command);
+    if (this.candidate) this.requireOwnFunctionLine(command, 'DEF');
     return this.node('DefStatement', command, expression, {
       name: name.value,
       parameter,
       expression,
     });
+  }
+
+  requireOwnFunctionLine(command: Token, verb: 'DEF' | 'FNEND'): void {
+    if (this.lineStatementCount !== 1 || !this.atEnd())
+      this.fail('UNSUPPORTED_MA2_FUNCTION', `Selected MA2 ${verb} requires its own line`, command);
   }
 
   functionParameter(): NodeOf<'Variable'> {

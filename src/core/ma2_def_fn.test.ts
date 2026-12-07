@@ -8,7 +8,7 @@ import Basic from './runtime.ts';
 const options = {dialect: 'basic-plus-v4a12-ma2'} as const;
 const typedProbe = (name: string) => typedReference.probes.find((probe) => probe.name === name)!;
 
-test.each(reference.probes.slice(0, 3))('selected DEF FN reproduces $name', (probe) => {
+test.each(reference.probes.slice(0, 4))('selected DEF FN reproduces $name', (probe) => {
   const source = probe.source.join('\n') + '\n';
   const program = parseProgram(source, options);
   const output: string[] = [];
@@ -302,8 +302,8 @@ test.each([
 );
 
 test.each([
-  'DEF FNA(X)',
-  'FNEND',
+  'DEF FNA(X):X=1',
+  'FNEND:PRINT 1',
   'DEF FNA()=1',
   'DEF FNA(X,Y)=X',
   'DEF FNA(X$)=1',

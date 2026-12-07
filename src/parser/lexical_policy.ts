@@ -17,6 +17,7 @@ interface ScannerPolicy {
   readonly closeStringsAtLineEnd?: true;
   readonly conditionalPrint?: true;
   readonly rejectInlineData?: true;
+  readonly blockFunctions?: true;
   readonly listContinuations?: true;
   readonly word: typeof historicalWord;
 }
@@ -38,6 +39,7 @@ const selectedMa2 = Object.freeze({
   closeStringsAtLineEnd: true as const,
   conditionalPrint: true as const,
   rejectInlineData: true as const,
+  blockFunctions: true as const,
   listContinuations: true as const,
   word: selectedMa2Word,
 });
@@ -148,6 +150,7 @@ export const selectedMa2FunctionName = /^FN[A-Z]%?$/;
 
 const selectedMa2Words: readonly HistoricalWord[] = [
   {word: 'DEF', role: 'statement'},
+  {word: 'FNEND', role: 'statement'},
   {word: 'RESUME', role: 'statement'},
   {word: 'ERROR', role: 'delimiter'},
   ...selectedMa2StringSlices.map(({name}) => ({word: name, role: 'function' as const})),

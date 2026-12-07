@@ -120,6 +120,7 @@ function prepareSelectedMa2Program(
     'DimStatement',
     'DataStatement',
     'DefStatement',
+    'DefBlockStatement',
     'ReadStatement',
     'RestoreStatement',
     'LetStatement',
@@ -183,8 +184,12 @@ function prepareSelectedMa2Program(
         );
       state.validateNode(statement.expression);
       if (statement.target.type === 'ArrayReference') state.validateNode(statement.target);
-    } else if (statement.type === 'DefStatement') {
-      state.validateNode(statement.expression, statement.parameter.name);
+    } else if (statement.type === 'DefStatement' || statement.type === 'DefBlockStatement') {
+      const definition = candidate.functions.get(statement.name)!;
+      if (definition.type === 'DefBlockStatement')
+        for (const {expression} of definition.assignments)
+          state.validateNode(expression, statement.parameter.name);
+      state.validateNode(definition.expression, statement.parameter.name);
     } else if (statement.type === 'ReadStatement') {
       data.validateRead(statement);
     } else if (statement.type === 'ChangeStatement') {
@@ -493,6 +498,7 @@ function prepareSelectedMa2Program(
       case 'DimStatement':
       case 'DataStatement':
       case 'DefStatement':
+      case 'DefBlockStatement':
       case 'RemStatement':
         break;
     }

@@ -2,6 +2,20 @@ import {BASIC_PLUS_WORD_MAXIMUM} from './basic_plus_words.ts';
 import {isSelectedMa2ErrorRegister} from './intrinsics.ts';
 import type {Expression, NodeOf} from './types.ts';
 
+export const maxMa2FunctionBodyNodes = 4096;
+
+export interface Ma2BlockAssignment {
+  readonly target: NodeOf<'Variable'>;
+  readonly expression: Expression;
+}
+
+export type Ma2BlockFunction = NodeOf<'DefBlockStatement'> & {
+  readonly assignments: readonly Ma2BlockAssignment[];
+  readonly expression: Expression;
+};
+
+export type Ma2Function = NodeOf<'DefStatement'> | Ma2BlockFunction;
+
 export type Ma2WordLiterals = WeakSet<NodeOf<'Ma2NumberLiteral'>>;
 
 /** Word tokens switch subsequent whole literals to signed-word arithmetic. */

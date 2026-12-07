@@ -211,6 +211,11 @@ export interface NodeFields {
     readonly parameter: NodeOf<'Variable'>;
     readonly expression: Expression;
   };
+  DefBlockStatement: {
+    readonly name: string;
+    readonly parameter: NodeOf<'Variable'>;
+  };
+  FnEndStatement: Record<never, never>;
   GroupExpression: {readonly expression: Expression};
   UnaryExpression: {
     readonly operator: string;
@@ -357,6 +362,8 @@ export type Comparison = NodeOf<'Comparison'>;
 export type SimpleStatement = Nodes<
   | 'DimStatement'
   | 'DefStatement'
+  | 'DefBlockStatement'
+  | 'FnEndStatement'
   | 'LetStatement'
   | 'InputStatement'
   | 'InputTargetsStatement'
