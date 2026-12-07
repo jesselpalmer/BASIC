@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "system": "EDUSYSTEM 25-F BASIC",
+  "simulator": {
+    "commit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+    "sourceArchive": "https://codeload.github.com/simh/simh/tar.gz/698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+    "sourceArchiveSha256": "5f4ef171c1d5e9458b9eb5c7fbccbc872f615663a2c140c1aa499cdff798db8f"
+  },
+  "tape": {
+    "name": "EduSystem25.tu55",
+    "bytes": 380292,
+    "sha256": "414fdfff12c1b42680ddfd8c9367b8df485516ccd4be10ad1c035a1523f9bf0e",
+    "package": "https://www.bernhard-baehr.de/pdp8e/resources/pdp8e_simulator_2.6.2.dmg",
+    "packageSha256": "a46bc6589651eaa767132b5fdb3ca4043a93608ed98617d6ef986a399c8a7abd"
+  },
+  "startup": [
+    ["NUMBER OF USERS (1 TO 5)?", "2"],
+    ["PDP-8/L COMPUTER (Y OR N)?", "N"],
+    ["STANDARD REMOTE TELETYPE CODES (Y OR N)?", "Y"],
+    ["SAME AMOUNT OF STORAGE FOR ALL USERS?", "Y"],
+    ["IS THE ABOVE CORRECT (Y OR N)?", "Y"]
+  ],
+  "probes": [
+    {
+      "name": "ARITH",
+      "source": ["10 PRI 2+5", "20 PRINT 1+(2*3)", "30 PRINT 1+2*3", "40 END"],
+      "listing": "\r\n  10 PRI 2+5\r\n  20 PRINT 1+(2*3)\r\n  30 PRINT 1+2*3\r\n  40 END\r\n\r\n",
+      "runs": [
+        {
+          "inputs": [],
+          "output": " 7\r\n 7\r\n 7\r\n\r\n"
+        },
+        {
+          "inputs": [],
+          "output": " 7\r\n 7\r\n 7\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "name": "STRINGS",
+      "source": [
+        "10 LINPUT A$",
+        "20 T=A$(0)",
+        "30 PRI T",
+        "40 PRI \"[\";A$(1);\"]\"",
+        "50 PRI \"[\";A$(2);\"]\"",
+        "60 PRI \"[\";A$(3);\"]\"",
+        "70 INP B$",
+        "80 PRINT \"[\";B$;\"]\"",
+        "90 END"
+      ],
+      "listing": "\r\n  10 LINPUT A$\r\n  20 T=A$(0)\r\n  30 PRI T\r\n  40 PRI \"[\";A$(1);\"]\"\r\n  50 PRI \"[\";A$(2);\"]\"\r\n  60 PRI \"[\";A$(3);\"]\"\r\n  70 INP B$\r\n  80 PRINT \"[\";B$;\"]\"\r\n  90 END\r\n\r\n",
+      "runs": [
+        {
+          "inputs": [
+            {
+              "prompt": "? ",
+              "line": "A,B\"C DEFGH!Z"
+            },
+            {
+              "prompt": " 13\r\n[A,B\"C ]\r\n[DEFGH!]\r\n[Z]\r\n? ",
+              "line": "ABCDEFGHIJK"
+            }
+          ],
+          "output": "[ABCDEF]\r\n\r\n"
+        },
+        {
+          "inputs": [
+            {
+              "prompt": "? ",
+              "line": "QR"
+            },
+            {
+              "prompt": " 2\r\n[QR]\r\n[      ]\r\n[      ]\r\n? ",
+              "line": "ABCDEFGHIJK"
+            }
+          ],
+          "output": "[ABCDEF]\r\n\r\n"
+        }
+      ]
+    }
+  ]
+}
