@@ -2083,11 +2083,13 @@
         "title": "HELLO",
         "referencePage": 120,
         "dialectHint": "EduSystem 25",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 121
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
-      "dialectStatus": "unverified",
+      "sourceStatus": "reviewed-difference",
+      "dialectStatus": "printed-system-identified",
+      "printedSystem": "DIGITAL EduSystem 25",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "gosub": [
@@ -2109,7 +2111,8 @@
         "dialect-certification",
         "required-features",
         "behavioral-acceptance"
-      ]
+      ],
+      "reviewRecord": "hello-source-review.md#hello-source-review"
     },
     {
       "file": "hex.bas",
