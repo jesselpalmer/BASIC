@@ -1,0 +1,360 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "probes": [
+    {
+      "name": "INDNEG",
+      "source": [
+        "10 DIM A(2)",
+        "20 A(1)=91",
+        "30 INPUT \"SINGLE\";A(1)",
+        "40 PRINT A(1)",
+        "50 END"
+      ],
+      "listing": "10 DIM A(2)\r\n20 A(1)=91\r\n30 INPUT \"SINGLE\";A(1)\r\n40 PRINT A(1)\r\n50 END\r\n\r\n",
+      "answers": ["-2"],
+      "runs": [
+        ["SINGLE? ", "-2 \r\n\r\n"],
+        ["SINGLE? ", "-2 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "INDSUR",
+      "source": [
+        "10 DIM A(2)",
+        "20 A(1)=91",
+        "30 INPUT \"SINGLE\";A(1)",
+        "40 PRINT A(1)",
+        "50 END"
+      ],
+      "listing": "10 DIM A(2)\r\n20 A(1)=91\r\n30 INPUT \"SINGLE\";A(1)\r\n40 PRINT A(1)\r\n50 END\r\n\r\n",
+      "answers": [" 3.5 ,IG"],
+      "runs": [
+        ["SINGLE? ", " 3.5 \r\n\r\n"],
+        ["SINGLE? ", " 3.5 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "INDBLK",
+      "source": [
+        "10 DIM A(2)",
+        "20 A(1)=91",
+        "30 INPUT \"SINGLE\";A(1)",
+        "40 PRINT A(1)",
+        "50 END"
+      ],
+      "listing": "10 DIM A(2)\r\n20 A(1)=91\r\n30 INPUT \"SINGLE\";A(1)\r\n40 PRINT A(1)\r\n50 END\r\n\r\n",
+      "answers": [""],
+      "runs": [
+        ["SINGLE? ", " 0 \r\n\r\n"],
+        ["SINGLE? ", " 0 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "INDINV",
+      "source": [
+        "10 DIM A(2)",
+        "20 A(1)=91",
+        "30 INPUT \"SINGLE\";A(1)",
+        "40 PRINT A(1)",
+        "50 END"
+      ],
+      "listing": "10 DIM A(2)\r\n20 A(1)=91\r\n30 INPUT \"SINGLE\";A(1)\r\n40 PRINT A(1)\r\n50 END\r\n\r\n",
+      "answers": ["X", "4"],
+      "runs": [
+        ["SINGLE? ", "ILLEGAL NUMBER at line 30 \r\nSINGLE? ", " 4 \r\n\r\n"],
+        ["SINGLE? ", "ILLEGAL NUMBER at line 30 \r\nSINGLE? ", " 4 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "INDLST",
+      "source": [
+        "10 DIM A(2)",
+        "20 A(1)=91",
+        "30 A(2)=92",
+        "40 INPUT \"LIST\";A(1),A(2)",
+        "50 PRINT A(1);A(2)",
+        "60 END"
+      ],
+      "listing": "10 DIM A(2)\r\n20 A(1)=91\r\n30 A(2)=92\r\n40 INPUT \"LIST\";A(1),A(2)\r\n50 PRINT A(1);A(2)\r\n60 END\r\n\r\n",
+      "answers": ["1,2"],
+      "runs": [
+        ["LIST? ", " 1  2 \r\n\r\n"],
+        ["LIST? ", " 1  2 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "INDCNT",
+      "source": [
+        "10 DIM A(2)",
+        "20 A(1)=91",
+        "30 A(2)=92",
+        "40 INPUT \"LIST\";A(1),A(2)",
+        "50 PRINT A(1);A(2)",
+        "60 END"
+      ],
+      "listing": "10 DIM A(2)\r\n20 A(1)=91\r\n30 A(2)=92\r\n40 INPUT \"LIST\";A(1),A(2)\r\n50 PRINT A(1);A(2)\r\n60 END\r\n\r\n",
+      "answers": ["5", "6"],
+      "runs": [
+        ["LIST? ", "? ", " 5  6 \r\n\r\n"],
+        ["LIST? ", "? ", " 5  6 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "INDRPT",
+      "source": [
+        "10 DIM A(2)",
+        "20 A(1)=91",
+        "30 A(2)=92",
+        "40 INPUT \"LIST\";A(1),A(2)",
+        "50 PRINT A(1);A(2)",
+        "60 END"
+      ],
+      "listing": "10 DIM A(2)\r\n20 A(1)=91\r\n30 A(2)=92\r\n40 INPUT \"LIST\";A(1),A(2)\r\n50 PRINT A(1);A(2)\r\n60 END\r\n\r\n",
+      "answers": ["7,X", "8,9"],
+      "runs": [
+        ["LIST? ", "ILLEGAL NUMBER at line 40 \r\nLIST? ", " 8  9 \r\n\r\n"],
+        ["LIST? ", "ILLEGAL NUMBER at line 40 \r\nLIST? ", " 8  9 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "INDEMP",
+      "source": [
+        "10 DIM A(2)",
+        "20 A(1)=91",
+        "30 A(2)=92",
+        "40 INPUT \"LIST\";A(1),A(2)",
+        "50 PRINT A(1);A(2)",
+        "60 END"
+      ],
+      "listing": "10 DIM A(2)\r\n20 A(1)=91\r\n30 A(2)=92\r\n40 INPUT \"LIST\";A(1),A(2)\r\n50 PRINT A(1);A(2)\r\n60 END\r\n\r\n",
+      "answers": [",2"],
+      "runs": [
+        ["LIST? ", " 0  2 \r\n\r\n"],
+        ["LIST? ", " 0  2 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "INDORD",
+      "source": [
+        "10 DIM A(2)",
+        "20 I=1",
+        "30 INPUT \"ORDER\";A(I),I,A(I)",
+        "40 PRINT A(1);I;A(2)",
+        "50 END"
+      ],
+      "listing": "10 DIM A(2)\r\n20 I=1\r\n30 INPUT \"ORDER\";A(I),I,A(I)\r\n40 PRINT A(1);I;A(2)\r\n50 END\r\n\r\n",
+      "answers": ["3,2,4"],
+      "runs": [
+        ["ORDER? ", " 3  2  4 \r\n\r\n"],
+        ["ORDER? ", " 3  2  4 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "INDSUB",
+      "source": [
+        "10 DIM A(2)",
+        "20 ON ERROR GOTO 100",
+        "30 INPUT \"INDEX\";A(1),A(3),A(2)",
+        "40 PRINT A(1);A(2)",
+        "50 END",
+        "100 PRINT ERR;ERL",
+        "110 RESUME 40"
+      ],
+      "listing": "10 DIM A(2)\r\n20 ON ERROR GOTO 100\r\n30 INPUT \"INDEX\";A(1),A(3),A(2)\r\n40 PRINT A(1);A(2)\r\n50 END\r\n100 PRINT ERR;ERL\r\n110 RESUME 40\r\n\r\n",
+      "answers": ["7,8,9"],
+      "runs": [
+        ["INDEX? ", " 55  30 \r\n 7  0 \r\n\r\n"],
+        ["INDEX? ", " 55  30 \r\n 7  0 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "INDERR",
+      "source": [
+        "10 DIM A(2)",
+        "20 ON ERROR GOTO 100",
+        "30 INPUT \"INDEX\";A(3)",
+        "40 PRINT A(1);A(2)",
+        "50 END",
+        "100 PRINT ERR;ERL",
+        "110 RESUME 40"
+      ],
+      "listing": "10 DIM A(2)\r\n20 ON ERROR GOTO 100\r\n30 INPUT \"INDEX\";A(3)\r\n40 PRINT A(1);A(2)\r\n50 END\r\n100 PRINT ERR;ERL\r\n110 RESUME 40\r\n\r\n",
+      "answers": ["8"],
+      "runs": [
+        ["INDEX? ", " 55  30 \r\n 0  0 \r\n\r\n"],
+        ["INDEX? ", " 55  30 \r\n 0  0 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "INDTWO",
+      "source": [
+        "10 DIM A(2,2)",
+        "20 I=1",
+        "30 INPUT \"POINT\";A(I,2)",
+        "40 PRINT A(1,2)",
+        "50 END"
+      ],
+      "listing": "10 DIM A(2,2)\r\n20 I=1\r\n30 INPUT \"POINT\";A(I,2)\r\n40 PRINT A(1,2)\r\n50 END\r\n\r\n",
+      "answers": ["2.5"],
+      "runs": [
+        ["POINT? ", " 2.5 \r\n\r\n"],
+        ["POINT? ", " 2.5 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "INDFRC",
+      "source": ["10 DIM A(2)", "20 INPUT A(1.9)", "30 PRINT A(1);A(2)", "40 END"],
+      "listing": "10 DIM A(2)\r\n20 INPUT A(1.9)\r\n30 PRINT A(1);A(2)\r\n40 END\r\n\r\n",
+      "answers": ["6"],
+      "runs": [
+        ["? ", " 6  0 \r\n\r\n"],
+        ["? ", " 6  0 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "IDXBAD",
+      "source": [
+        "10 DIM A(2)",
+        "20 ON ERROR GOTO 100",
+        "30 INPUT \"INDEX\";A(3)",
+        "40 PRINT A(1);A(2)",
+        "50 END",
+        "100 PRINT ERR;ERL",
+        "110 RESUME 40"
+      ],
+      "listing": "10 DIM A(2)\r\n20 ON ERROR GOTO 100\r\n30 INPUT \"INDEX\";A(3)\r\n40 PRINT A(1);A(2)\r\n50 END\r\n100 PRINT ERR;ERL\r\n110 RESUME 40\r\n\r\n",
+      "answers": ["X"],
+      "runs": [
+        ["INDEX? ", " 52  30 \r\n 0  0 \r\n\r\n"],
+        ["INDEX? ", " 52  30 \r\n 0  0 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "IDXSQR",
+      "source": [
+        "10 DIM A(2)",
+        "20 ON ERROR GOTO 100",
+        "30 INPUT \"INDEX\";A(SQR(-1))",
+        "40 PRINT A(1);A(2)",
+        "50 END",
+        "100 PRINT ERR;ERL",
+        "110 RESUME 40"
+      ],
+      "listing": "10 DIM A(2)\r\n20 ON ERROR GOTO 100\r\n30 INPUT \"INDEX\";A(SQR(-1))\r\n40 PRINT A(1);A(2)\r\n50 END\r\n100 PRINT ERR;ERL\r\n110 RESUME 40\r\n\r\n",
+      "answers": ["3"],
+      "runs": [
+        ["INDEX? ", " 54  30 \r\n 0  0 \r\n\r\n"],
+        ["INDEX? ", " 54  30 \r\n 0  0 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "RNGCTL",
+      "source": [
+        "10 DIM A(2)",
+        "20 ON ERROR GOTO 100",
+        "30 GOTO 40",
+        "40 PRINT RND*32768;RND*32768",
+        "50 END",
+        "100 PRINT ERR;ERL",
+        "110 RESUME 40"
+      ],
+      "listing": "10 DIM A(2)\r\n20 ON ERROR GOTO 100\r\n30 GOTO 40\r\n40 PRINT RND*32768;RND*32768\r\n50 END\r\n100 PRINT ERR;ERL\r\n110 RESUME 40\r\n\r\n",
+      "answers": [],
+      "runs": [[" 25265  25619 \r\n\r\n"], [" 25265  25619 \r\n\r\n"]]
+    },
+    {
+      "name": "RNGBAD",
+      "source": [
+        "10 DIM A(2)",
+        "20 ON ERROR GOTO 100",
+        "30 INPUT \"INDEX\";A(3+INT(RND))",
+        "40 PRINT RND*32768;RND*32768",
+        "50 END",
+        "100 PRINT ERR;ERL",
+        "110 RESUME 40"
+      ],
+      "listing": "10 DIM A(2)\r\n20 ON ERROR GOTO 100\r\n30 INPUT \"INDEX\";A(3+INT(RND))\r\n40 PRINT RND*32768;RND*32768\r\n50 END\r\n100 PRINT ERR;ERL\r\n110 RESUME 40\r\n\r\n",
+      "answers": ["X"],
+      "runs": [
+        ["INDEX? ", " 52  30 \r\n 25265  25619 \r\n\r\n"],
+        ["INDEX? ", " 52  30 \r\n 25265  25619 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "RNGVAL",
+      "source": [
+        "10 DIM A(2)",
+        "20 ON ERROR GOTO 100",
+        "30 INPUT \"INDEX\";A(3+INT(RND))",
+        "40 PRINT RND*32768;RND*32768",
+        "50 END",
+        "100 PRINT ERR;ERL",
+        "110 RESUME 40"
+      ],
+      "listing": "10 DIM A(2)\r\n20 ON ERROR GOTO 100\r\n30 INPUT \"INDEX\";A(3+INT(RND))\r\n40 PRINT RND*32768;RND*32768\r\n50 END\r\n100 PRINT ERR;ERL\r\n110 RESUME 40\r\n\r\n",
+      "answers": ["8"],
+      "runs": [
+        ["INDEX? ", " 55  30 \r\n 25619  24633 \r\n\r\n"],
+        ["INDEX? ", " 55  30 \r\n 25619  24633 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "ACTBAD",
+      "source": [
+        "10 DIM A(2)",
+        "20 ON ERROR GOTO 100",
+        "30 INPUT \"OUT\";A(1)",
+        "40 END",
+        "100 PRINT ERR;ERL",
+        "110 INPUT \"IN\";A(2)",
+        "120 PRINT A(2)",
+        "130 END"
+      ],
+      "listing": "10 DIM A(2)\r\n20 ON ERROR GOTO 100\r\n30 INPUT \"OUT\";A(1)\r\n40 END\r\n100 PRINT ERR;ERL\r\n110 INPUT \"IN\";A(2)\r\n120 PRINT A(2)\r\n130 END\r\n\r\n",
+      "answers": ["X", "Y", "6"],
+      "runs": [
+        ["OUT? ", " 52  30 \r\nIN? ", "ILLEGAL NUMBER at line 110 \r\nIN? ", " 6 \r\n\r\n"],
+        ["OUT? ", " 52  30 \r\nIN? ", "ILLEGAL NUMBER at line 110 \r\nIN? ", " 6 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "DISBAD",
+      "source": [
+        "10 DIM A(2)",
+        "20 ON ERROR GOTO 100",
+        "25 ON ERROR GOTO 0",
+        "30 INPUT \"OUT\";A(1)",
+        "40 PRINT A(1)",
+        "50 END",
+        "100 PRINT ERR;ERL",
+        "110 END"
+      ],
+      "listing": "10 DIM A(2)\r\n20 ON ERROR GOTO 100\r\n25 ON ERROR GOTO 0\r\n30 INPUT \"OUT\";A(1)\r\n40 PRINT A(1)\r\n50 END\r\n100 PRINT ERR;ERL\r\n110 END\r\n\r\n",
+      "answers": ["X", "6"],
+      "runs": [
+        ["OUT? ", "ILLEGAL NUMBER at line 30 \r\nOUT? ", " 6 \r\n\r\n"],
+        ["OUT? ", "ILLEGAL NUMBER at line 30 \r\nOUT? ", " 6 \r\n\r\n"]
+      ]
+    },
+    {
+      "name": "FIRSTI",
+      "source": [
+        "10 DIM A(2),B(2)",
+        "20 ON ERROR GOTO 100",
+        "30 INPUT \"OUT\";A,B(1)",
+        "40 END",
+        "100 PRINT ERR;ERL",
+        "110 END"
+      ],
+      "listing": "10 DIM A(2),B(2)\r\n20 ON ERROR GOTO 100\r\n30 INPUT \"OUT\";A,B(1)\r\n40 END\r\n100 PRINT ERR;ERL\r\n110 END\r\n\r\n",
+      "answers": ["X"],
+      "runs": [
+        ["OUT? ", " 52  30 \r\n\r\n"],
+        ["OUT? ", " 52  30 \r\n\r\n"]
+      ]
+    }
+  ]
+}
