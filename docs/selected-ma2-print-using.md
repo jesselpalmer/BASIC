@@ -29,10 +29,12 @@ numeric field, one value per field, and only ASCII letters, digits, blanks,
 colon, semicolon, equals, slash, vertical bar, parentheses or question mark in
 literal positions. The field widths follow the manual's six significant digits
 for the two-word math package. The selected formatter consumes signed 16-bit
-integers exactly. It right-justifies values within their fields; an overflow
-prints `%` and the full signed integer, with a space before a positive value.
-The 72-column terminal layout checks the completed text before a host write, so
-an overflow that reaches the margin rejects that entire PRINT atomically.
+integers exactly. It right-justifies values within their fields. An overflow
+prints `%` and the full signed integer, with a leading space for positive
+values and a trailing space for every overflowed value. The trailing space
+occupies a column even at the end of the image or before the next PRINT after
+a semicolon. Before writing, the runtime checks the completed text against
+the 72-column margin and rejects the whole statement if it would cross it.
 
 Fractional values, decimal images, string fields, asterisk/dollar/comma masks,
 exponents, image reuse, dynamic image assignments, and device output remain

@@ -53,12 +53,11 @@ export function formatSelectedMa2Using(
     if (!Number.isInteger(value) || value < -32768 || value > 32767)
       return {kind: 'unsupported', reason: 'integer-domain'};
     const digits = String(value);
-    // §10.4.1 prints a percent marker followed by the complete value when
-    // a numeric field is too narrow; a positive number keeps its sign space.
+    // An overflow prints the complete value with ordinary numeric spacing.
     chunks.push(
       digits.length <= part.width
         ? digits.padStart(part.width, ' ')
-        : `%${value < 0 ? '' : ' '}${digits}`,
+        : `%${value < 0 ? '' : ' '}${digits} `,
     );
   }
   return {kind: 'value', text: chunks.join('')};

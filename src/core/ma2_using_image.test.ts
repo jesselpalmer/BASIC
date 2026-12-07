@@ -55,7 +55,7 @@ describe('source-bound selected MA2 PRINT USING image', () => {
     // §10.4.1 preserves the complete value after the percent overflow marker.
     expect(formatSelectedMa2Using('# / ##', [12, -123])).toEqual({
       kind: 'value',
-      text: '% 12 / %-123',
+      text: '% 12  / %-123 ',
     });
     expect(formatSelectedMa2Using('####', [0.5])).toEqual({
       kind: 'unsupported',
@@ -115,7 +115,7 @@ describe('source-bound selected MA2 PRINT USING image', () => {
 });
 
 describe('selected MA2 inline integer PRINT USING', () => {
-  test.each(['UTHEN', 'UARMS', 'USEMEL', 'UCONT'])(
+  test.each(['UTHEN', 'UARMS', 'USEMEL', 'UCONT', 'UOVFL', 'UOVEND'])(
     'matches the exact archive listing for %s',
     (name) => {
       const {listing, runs} = reference.probes.find((probe) => probe.name === name)!;
