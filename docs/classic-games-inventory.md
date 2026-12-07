@@ -187,6 +187,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   submission and documents differences in the edited book listing. The book
   interpreter and historical replay of terminal behavior and manual resumption
   remain open.
+- **poker.bas:** the [source review](poker-source-review.md) identifies the
+  printed author and the DECUS catalog entries, documents transcription
+  differences that affect card and bet output, and leaves the original
+  interpreter and complete terminal replay open.
 - **queen.bas:** label 99999 exceeds native 65535, but DECsystem-10's manual
   documents a 99999 command limit. Verify the listing's dialect before changing
   accepted ranges; a native diagnostic is not proof of an invalid label.

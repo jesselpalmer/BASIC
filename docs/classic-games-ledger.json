@@ -3032,16 +3032,19 @@
         "title": "POKER",
         "referencePage": 172,
         "dialectHint": "BASIC-8",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 173
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
       "verifiedDialect": null,
+      "reviewRecord": "poker-source-review.md#poker-source-review",
       "observedFeatureLabels": {
         "arrays": [1],
         "defined-functions": [2, 3],
         "randomization": [13],
+        "terminal-layout": [60, 69, 70, 83, 186, 188, 209, 211, 213, 215, 306, 369],
         "gosub": [
           19, 24, 28, 31, 59, 62, 63, 93, 97, 101, 113, 134, 141, 144, 145, 152, 154, 158, 163, 187,
           189, 246, 315, 344, 372, 376
