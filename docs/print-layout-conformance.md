@@ -36,8 +36,10 @@ positions and an internal integer operation limited to -46500..46500. The
 selected formatter supplies ordinary numeric fields as text. Integer zero has
 no negative-zero encoding. TAB positions are accepted only as integral 0..71
 values. Fractional and out-of-range arguments require a later profile event
-policy. Other controls, high-bit characters and terminal movement sequences
-remain unsupported.
+policy. The selected ordinary PRINT boundary maps verified high-bit
+printable bytes and BEL to the layout's ASCII domain. Other controls and
+terminal movement sequences remain outside that domain.
+[Character-code terminal evidence](rsts-v4a-ma2-character-codes.md#ascii-len-and-print)
 
 The operation list permits consecutive separators so the manual's skipped-zone
 behavior can be checked. The selected source candidate accepts consecutive commas

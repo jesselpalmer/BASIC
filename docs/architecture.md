@@ -60,7 +60,7 @@ on either outcome.
 | `core/basic_plus_strings.ts`          | Internal bounded byte-string conformance helpers; unsupported historical edges remain explicit outcomes.                                   |
 | `core/intrinsics.ts`                  | Immutable native signatures shared by parsing/inference/evaluation, plus the non-executable historical inventory.                          |
 | `core/source_document.ts`             | Strict versioned source+dialect envelope codec; decoding never infers or executes a profile.                                               |
-| `core/evaluator.ts`                   | Shared native/constant-MA2 iterative traversal; variables and host capabilities remain execution-owned.                                    |
+| `core/evaluator.ts`                   | Shared iterative expression traversal; variables and host capabilities remain execution-owned.                                             |
 | `core/array_declarations.ts`          | Whole-program array declarations, safe shape/cell limits and static reference validation before allocation.                                |
 | `core/arrays.ts`                      | Fresh execution-owned element storage, bounds/rank checks and detached bounded observations.                                               |
 | `core/change.ts`                      | CHANGE statement shape/limits; atomic byte conversion stays with execution-owned array storage.                                            |

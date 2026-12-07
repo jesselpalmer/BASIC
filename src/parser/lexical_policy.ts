@@ -1,6 +1,7 @@
 import {
   historicalNumericIntrinsicNames,
   isSelectedMa2ErrorRegister,
+  selectedMa2CharacterIntrinsics,
   selectedMa2StringSlices,
 } from '../core/intrinsics.ts';
 
@@ -153,6 +154,7 @@ const selectedMa2Words: readonly HistoricalWord[] = [
   {word: 'FNEND', role: 'statement'},
   {word: 'RESUME', role: 'statement'},
   {word: 'ERROR', role: 'delimiter'},
+  ...selectedMa2CharacterIntrinsics.map((word) => ({word, role: 'function' as const})),
   ...selectedMa2StringSlices.map(({name}) => ({word: name, role: 'function' as const})),
 ];
 

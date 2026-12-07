@@ -63,7 +63,15 @@ export class Ma2StatementOutput {
           operations.push({kind: 'tab', value: observed.value});
         } else {
           const value = resolve(item);
-          if (typeof value === 'string') operations.push({kind: 'text', value});
+          if (typeof value === 'string')
+            // The archived console strips parity for printable bytes and BEL.
+            // Pass other bytes to the layout's explicit unsupported-domain check.
+            operations.push({
+              kind: 'text',
+              value: value.replace(/[\x87\xa0-\xfe]/g, (byte) =>
+                String.fromCharCode(byte.charCodeAt(0) & 0x7f),
+              ),
+            });
           else {
             const formatted = formatMa2PrintNumber(value);
             if (formatted === null)

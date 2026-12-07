@@ -114,19 +114,23 @@ test('string and numeric arrays share observation limits while numeric conforman
 });
 
 test('selected string state rejects numeric crossings and preserves failed read state', () => {
-  const source = '10 DIM A$(1)\n20 PRINT A$(1/0)\n30 END';
+  const source = '10 DIM A$(1)\n20 PRINT A$(1/0)\n30 PRINT A$(0)\n40 END';
   const parsed = parseProgram(source, options);
   const dim = parsed.lines[0].statement;
   const print = parsed.lines[1].statement;
+  const valid = parsed.lines[2].statement;
   if (
     dim.type !== 'DimStatement' ||
     print.type !== 'PrintStatement' ||
-    print.items[0].type !== 'ArrayReference'
+    print.items[0].type !== 'ArrayReference' ||
+    valid.type !== 'PrintStatement' ||
+    valid.items[0].type !== 'ArrayReference'
   )
     throw Error('Expected string array fixture');
   const reference = print.items[0];
   const state = createBasicPlusMa2ArraySession(dim.declarations, {stringArrays: true});
   expect(state.readStringNode(reference)).toMatchObject({kind: 'numeric-event', code: 61});
+  expect(state.readStringNode(valid.items[0])).toEqual({kind: 'value', value: ''});
   expect(state.snapshotArrays()[0].values).toEqual(['', '']);
   expect(() => state.evaluateNode(reference)).toThrow('requires a numeric array');
   expect(() => createBasicPlusMa2ArraySession().validateStringReference(reference)).toThrow(

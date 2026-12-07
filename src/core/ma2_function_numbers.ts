@@ -1,5 +1,5 @@
 import {BASIC_PLUS_WORD_MAXIMUM} from './basic_plus_words.ts';
-import {isSelectedMa2ErrorRegister} from './intrinsics.ts';
+import {isSelectedMa2ErrorRegister, isSelectedMa2StringNumber} from './intrinsics.ts';
 import type {Expression, NodeOf} from './types.ts';
 
 export const maxMa2FunctionBodyNodes = 4096;
@@ -38,7 +38,10 @@ export function markMa2WordLiterals(
         pending.push(node.argument);
         break;
       case 'CallExpression':
-        wordMode ||= node.name.endsWith('%') || isSelectedMa2ErrorRegister(node.name);
+        wordMode ||=
+          node.name.endsWith('%') ||
+          isSelectedMa2ErrorRegister(node.name) ||
+          isSelectedMa2StringNumber(node.name);
         pending.push(...node.arguments.toReversed());
         break;
       case 'ArrayReference':

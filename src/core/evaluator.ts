@@ -15,7 +15,15 @@ import {
   type Ma2Function,
   type Ma2WordLiterals,
 } from './ma2_function_numbers.ts';
-import {isSelectedMa2ErrorRegister, nativeIntrinsic, type Ma2ErrorRegister} from './intrinsics.ts';
+import {
+  isSelectedMa2ErrorRegister,
+  isSelectedMa2StringNumber,
+  nativeIntrinsic,
+  selectedMa2StringSlice,
+  type Ma2ErrorRegister,
+} from './intrinsics.ts';
+import {BASIC_PLUS_STRING_LIMIT, sliceSelectedMa2String} from './basic_plus_strings.ts';
+import {SelectedMa2ErrorEvent} from './ma2_error_event.ts';
 import {EduSystem30Random} from './edusystem30_rng.ts';
 import {
   eduSystem30Exponential,
@@ -119,6 +127,7 @@ type Frame =
   | {node: Expression; ready: boolean}
   | {ma2FunctionExit: Ma2Function}
   | {ma2Assignment: Ma2BlockAssignment}
+  | {ma2SliceIndex: Location}
   | {functionName: string; parameter: string; prior: EduSystem30FloatingValue | undefined};
 
 const altairToken = Symbol('altair-evaluator');
@@ -337,7 +346,13 @@ interface EduSystem30Context {
   readonly arrays: ArrayStore;
   readonly random: EduSystem30Random;
 }
+interface Ma2Strings {
+  validateOperand(expression: Expression, formal?: string): void;
+  readScalar(name: string): string;
+}
 interface Ma2Context {
+  readonly strings?: Ma2Strings;
+  readonly stringResult?: true;
   readonly kind: 'ma2-conformance';
   readonly nextRandom?: () => Ma2Value;
   readonly functions?: ReadonlyMap<string, Ma2Function>;
@@ -348,11 +363,14 @@ interface Ma2Context {
   readonly arrays: ArrayStore | null;
   readonly defaultNumericScalars?: boolean;
 }
+type Ma2StringContext = Ma2Context & {readonly stringResult: true};
+
 const ma2Zero: Ma2Value = Object.freeze({kind: 'ma2', words: Object.freeze([0, 0] as const)});
 type Ma2OperationResult = Ma2BinaryResult | ReturnType<typeof ma2SquareRoot | typeof ma2Unary>;
 type Ma2Failure = Exclude<Ma2OperationResult, {kind: 'value'}>;
-export type Ma2ConstantResult =
-  Readonly<{kind: 'value'; value: Ma2Value}> | (Ma2Failure & Readonly<{location: Location}>);
+type Ma2ExpressionResult<T> =
+  Readonly<{kind: 'value'; value: T}> | (Ma2Failure & Readonly<{location: Location}>);
+export type Ma2ConstantResult = Ma2ExpressionResult<Ma2Value>;
 
 /** Internal source-only constant conformance; no Program or public dialect. */
 export function evaluateBasicPlusMa2Constant(
@@ -378,6 +396,7 @@ function requireMa2NumericSyntax(
   formal?: string,
   wordScalars = false,
   allowErrorRegisters = false,
+  strings?: Ma2Strings,
 ): void {
   const reject = (code: string, message: string, location: Location): never => {
     throw new BasicSyntaxError(code, message, location.start, location.label);
@@ -450,6 +469,16 @@ function requireMa2NumericSyntax(
         pending.push(node.right, node.left);
         break;
       case 'CallExpression':
+        if (strings && isSelectedMa2StringNumber(node.name)) {
+          if (node.arguments.length !== 1)
+            reject(
+              'INVALID_ARGUMENT_COUNT',
+              `${node.name} requires one argument`,
+              node.nameLocation,
+            );
+          strings.validateOperand(node.arguments[0], formal);
+          break;
+        }
         if (allowErrorRegisters && isSelectedMa2ErrorRegister(node.name)) {
           if (node.arguments.length !== 0)
             reject('INVALID_ARGUMENT_COUNT', 'Expected a bare error register', node.nameLocation);
@@ -497,6 +526,7 @@ export function createBasicPlusMa2ArraySession(
     defaultNumericScalars?: boolean;
     nextRandom?: () => Ma2Value;
     stringArrays?: boolean;
+    strings?: Ma2Strings;
     wordScalars?: boolean;
     functions?: ReadonlyMap<string, Ma2Function>;
     errorRegisters?: Readonly<Record<Ma2ErrorRegister, number>>;
@@ -518,6 +548,7 @@ export function createBasicPlusMa2ArraySession(
     options.functions,
     options.wordScalars === true,
     options.errorRegisters,
+    options.strings,
   );
 }
 
@@ -535,6 +566,7 @@ class Ma2ScalarSession {
     private readonly functions?: ReadonlyMap<string, Ma2Function>,
     private readonly wordScalars = false,
     private readonly errorRegisters?: Readonly<Record<Ma2ErrorRegister, number>>,
+    private readonly strings?: Ma2Strings,
   ) {
     this.#arrays =
       declarations === null ? null : createBasicPlusMa2ArrayStore(declarations, stringArrays);
@@ -550,6 +582,7 @@ class Ma2ScalarSession {
     return {
       kind: 'ma2-conformance',
       scalars: this.#scalars,
+      strings: this.strings,
       arrays: this.#arrays,
       defaultNumericScalars: this.defaultNumericScalars,
       nextRandom: this.nextRandom,
@@ -571,6 +604,11 @@ class Ma2ScalarSession {
     return evaluateTree(expression, this.context());
   }
 
+  /** The selected string state has already validated the same source expression. */
+  evaluateStringNode(expression: Expression): Ma2ExpressionResult<string> {
+    return evaluateTree(expression, {...this.context(), stringResult: true});
+  }
+
   validateNode(expression: Expression, formal?: string): void {
     this.requireNumericSyntax(expression, formal);
     this.markWordLiterals([expression]);
@@ -590,10 +628,11 @@ class Ma2ScalarSession {
       formal,
       this.wordScalars,
       this.errorRegisters !== undefined,
+      this.strings,
     );
   }
 
-  validateStringReference(reference: NodeOf<'ArrayReference'>): void {
+  validateStringReference(reference: NodeOf<'ArrayReference'>, formal?: string): void {
     if (!this.stringArrays || !this.#arrays || !/^[A-Z][0-9]?\$$/.test(reference.name))
       throw new BasicSyntaxError(
         'UNSUPPORTED_MA2_STRING',
@@ -602,7 +641,7 @@ class Ma2ScalarSession {
         reference.location.label,
       );
     this.#arrays.checkReference(reference);
-    for (const index of reference.indices) this.requireNumericSyntax(index);
+    for (const index of reference.indices) this.requireNumericSyntax(index, formal);
     this.markWordLiterals(reference.indices);
   }
 
@@ -875,19 +914,50 @@ function ma2Float(input: Ma2Number): Ma2Value {
   return typeof input === 'number' ? (injectMa2Value(input) as {value: Ma2Value}).value : input;
 }
 
-function ma2SignedWord(input: Ma2Number, location: Location, description: string): number {
+function ma2SignedWord(
+  input: Ma2Number,
+  location: Location,
+  description: string,
+  conversionError?: 51,
+): number {
   if (typeof input === 'number') return input;
   const converted = truncateMa2ToWord(input.words);
-  if (converted.kind !== 'value')
-    fail(
-      'MA2_INTEGER_CONVERSION',
-      `MA2 ${description} cannot be converted to a signed word`,
-      location,
-    );
+  if (converted.kind !== 'value') {
+    const message = `MA2 ${description} cannot be converted to a signed word`;
+    if (conversionError) throw new SelectedMa2ErrorEvent(conversionError, message, location);
+    fail('MA2_INTEGER_CONVERSION', message, location);
+  }
   return converted.value;
 }
 
+function evaluateMa2StringCall(
+  node: NodeOf<'CallExpression'>,
+  values: (BasicValue | Ma2Value | EduSystem30FloatingValue)[],
+): string | number {
+  const {name, arguments: args} = node;
+  if (name === 'LEN') return (values.pop()! as string).length;
+  if (name === 'ASCII') {
+    const source = values.pop()! as string;
+    return source.length === 0 ? 0 : source.charCodeAt(0);
+  }
+  if (name === 'CHR$') {
+    const word = ma2SignedWord(values.pop()! as Ma2Number, args[0].location, 'CHR$ argument', 51);
+    return String.fromCharCode(word & 0xff);
+  }
+  const count = args.length === 3 ? (values.pop()! as number) : undefined;
+  const first = values.pop()! as number;
+  const source = values.pop()! as string;
+  const length = count ?? (name === 'LEFT' ? first : BASIC_PLUS_STRING_LIMIT);
+  const result = sliceSelectedMa2String(source, name === 'LEFT' ? 1 : first, length);
+  if (result.kind !== 'value') throw Error('Validated selected MA2 slice changed');
+  return result.value;
+}
+
 function evaluateTree(expression: Expression, context: NativeContext): BasicValue;
+function evaluateTree(
+  expression: Expression,
+  context: Ma2StringContext,
+): Ma2ExpressionResult<string>;
 function evaluateTree(expression: Expression, context: Ma2Context): Ma2ConstantResult;
 function evaluateTree(
   expression: Expression,
@@ -896,7 +966,7 @@ function evaluateTree(
 function evaluateTree(
   expression: Expression,
   context: NativeContext | Ma2Context | EduSystem30Context,
-): BasicValue | Ma2ConstantResult | EduSystem30FloatingValue {
+): BasicValue | Ma2ExpressionResult<string | Ma2Value> | EduSystem30FloatingValue {
   // A flat expression can contain thousands of left-associated nodes. An
   // explicit traversal also preserves left-to-right host callback ordering.
   const pending: Frame[] = [{node: expression, ready: false}];
@@ -924,6 +994,10 @@ function evaluateTree(
           : ma2Float(result),
       );
       ma2Formal = undefined;
+      continue;
+    }
+    if ('ma2SliceIndex' in frame) {
+      values.push(ma2SignedWord(values.pop()! as Ma2Number, frame.ma2SliceIndex, 'slice index'));
       continue;
     }
     if ('ma2Assignment' in frame) {
@@ -983,6 +1057,10 @@ function evaluateTree(
           values.push(formals.get(name) ?? context.scalars.get(name) ?? eduSystem30Zero);
           break;
         }
+        if (ma2Context?.strings && name.endsWith('$')) {
+          values.push(ma2Context.strings.readScalar(name));
+          break;
+        }
         const value =
           context.kind === 'native'
             ? context.variables.get(name)
@@ -1028,7 +1106,9 @@ function evaluateTree(
               ? arrays.read(node, indices as BasicValue[])
               : context.kind === 'edu30'
                 ? arrays.readEduSystem30(node, indices as EduSystem30FloatingValue[])
-                : arrays.readMa2(node, ma2IntegerIndices(node, indices as Ma2Number[])),
+                : context.strings && node.name.endsWith('$')
+                  ? arrays.readMa2String(node, ma2IntegerIndices(node, indices as Ma2Number[]))
+                  : arrays.readMa2(node, ma2IntegerIndices(node, indices as Ma2Number[])),
           );
         }
         break;
@@ -1078,6 +1158,16 @@ function evaluateTree(
           const right = values.pop()!;
           const left = values.pop()!;
           if (context.kind === 'ma2-conformance') {
+            if (typeof left === 'string' && typeof right === 'string') {
+              if (left.length + right.length > BASIC_PLUS_STRING_LIMIT)
+                fail(
+                  'MA2_STRING_LIMIT',
+                  'Selected MA2 concatenation exceeds the byte-string limit',
+                  node.location,
+                );
+              values.push(left + right);
+              break;
+            }
             const operation =
               node.operator === '+'
                 ? 'add'
@@ -1178,8 +1268,11 @@ function evaluateTree(
             }
           }
           pending.push({node, ready: true});
+          const slice = ma2Context?.strings && selectedMa2StringSlice(node.name);
           for (let i = node.arguments.length - 1; i >= 0; i--) {
-            pending.push({node: node.arguments[i], ready: false});
+            const argument = node.arguments[i];
+            if (slice && i > 0) pending.push({ma2SliceIndex: argument.location});
+            pending.push({node: argument, ready: false});
           }
         } else if (context.kind === 'ma2-conformance') {
           const definition = context.functions?.get(node.name);
@@ -1208,6 +1301,13 @@ function evaluateTree(
                   {ma2Assignment: assignment},
                   {node: assignment.expression, ready: false},
                 );
+          } else if (
+            context.strings &&
+            (node.name === 'CHR$' ||
+              isSelectedMa2StringNumber(node.name) ||
+              selectedMa2StringSlice(node.name))
+          ) {
+            values.push(evaluateMa2StringCall(node, values));
           } else if (node.name === 'SQR') {
             ma2Operation = {
               result: ma2SquareRoot(ma2Float(values.pop()! as Ma2Number)),
@@ -1295,7 +1395,9 @@ function evaluateTree(
     }
   }
   if (context.kind === 'edu30') return values[0] as EduSystem30FloatingValue;
-  return context.kind === 'native'
-    ? (values[0] as BasicValue)
-    : Object.freeze({kind: 'value', value: ma2Float(values[0] as Ma2Number)});
+  if (context.kind === 'native') return values[0] as BasicValue;
+  return Object.freeze({
+    kind: 'value',
+    value: context.stringResult ? (values[0] as string) : ma2Float(values[0] as Ma2Number),
+  });
 }

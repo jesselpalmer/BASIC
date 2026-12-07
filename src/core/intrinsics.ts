@@ -49,6 +49,12 @@ export function selectedMa2StringSlice(name: string) {
   return selectedMa2StringSlices.find((slice) => slice.name === name);
 }
 
+export const selectedMa2CharacterIntrinsics = ['CHR$', 'ASCII', 'LEN'] as const;
+
+export function isSelectedMa2StringNumber(name: string): boolean {
+  return name === 'ASCII' || name === 'LEN';
+}
+
 export type Ma2ErrorRegister = 'ERR' | 'ERL';
 
 export function isSelectedMa2ErrorRegister(name: string): name is Ma2ErrorRegister {

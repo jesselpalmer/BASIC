@@ -224,8 +224,9 @@ spellings. [Selected MA2 computed dispatch](selected-ma2-dispatch.md)
 
 ### Selected BASIC-PLUS error handlers
 
-Top-level `ON ERROR GOTO label` installs a handler for negative square roots
-(error 54) and out-of-range array subscripts (error 55). `ON ERROR GOTO 0`
+Top-level `ON ERROR GOTO label` installs a handler for signed-word conversion
+failures in `CHR$` (error 51), negative square roots (error 54), and
+out-of-range array subscripts (error 55). `ON ERROR GOTO 0`
 disables it. Inside an active handler, this reissues the original diagnostic
 at the faulting location and ends the run. `ERR` and `ERL` are read-only
 signed-word expressions for the last trapped error number and its numbered
@@ -259,7 +260,7 @@ For example, `DEF FNA%(I%)=I%+2%` increments a signed word. The interpreter
 starts each expression, including a DEF body, in floating literal mode.
 Reading a `%` scalar or formal, an explicit word literal such as `2%`, or a `%`
 function name switches subsequent bare integers from 0 through 32,767 to word
-literals.
+literals. `ASCII` and `LEN` also switch to word mode at the function name.
 The switch takes effect before reading a typed call's argument and persists
 through groups, calls, array subscripts, and concatenation within that
 expression. A comparison shares the mode across both sides. Separate PRINT
@@ -342,13 +343,29 @@ bare function names with unsuffixed numeric arguments. Slice results can be
 printed, assigned to strings, or compared with `=` and `<>`.
 [Archive observations](rsts-string-slices.md)
 
+### Selected BASIC-PLUS character codes
+
+`CHR$(X)` truncates a numeric expression toward zero, checks that the result
+fits a signed 16-bit word, and returns its low byte as a one-character string.
+For example, `CHR$(321)` returns `"A"`. An out-of-range conversion raises
+error 51. `ASCII(S$)` returns the first unsigned byte of the string, or zero
+for an empty string. `LEN(S$)` counts every byte, including zero bytes and
+trailing blanks. Both return words and switch subsequent bare whole literals
+to word arithmetic. For example, `ASCII("A")/2` returns 32.
+
+Ordinary PRINT displays bytes 32–126 and 160–254 as printable ASCII. It emits
+bytes 7 and 135 as BEL without advancing the column. Other control bytes and
+DEL remain outside the selected terminal output domain. String operations
+preserve all byte values.
+[Archive and selected conversion behavior](rsts-v4a-ma2-character-codes.md)
+
 ### Selected BASIC-PLUS string concatenation
 
 `+` joins two byte strings in operand order. String assignments, `PRINT` items
 and string comparisons accept concatenation of literals, scalars, array elements
 and slice results. Concatenation preserves spaces, empty strings, and byte values
-from 0 through 255. For ordinary `PRINT`, the terminal text domain is printable
-ASCII and BEL. If the result exceeds 32,767 bytes, execution reports
+from 0 through 255. Ordinary `PRINT` applies the selected terminal byte rules
+above. If the result exceeds 32,767 bytes, execution reports
 `MA2_STRING_LIMIT` before committing the assignment or `PRINT`.
 [Archive observations](rsts-v4a-ma2-string-concat.md) ·
 [Terminal text domain](print-layout-conformance.md#closed-implementation-subset)
