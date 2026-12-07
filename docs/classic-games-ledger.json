@@ -1579,15 +1579,18 @@
         "title": "DOGS",
         "referencePage": 93,
         "dialectHint": "EduSystem 50",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 94
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
-      "dialectStatus": "unverified",
+      "sourceStatus": "reviewed-difference",
+      "dialectStatus": "printed-system-identified",
+      "printedSystem": "DIGITAL EduSystem 50 (Timeshared-8)",
+      "reviewRecord": "dogs-source-review.md#dogs-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "arrays": [10, 15, 20],
-        "file-or-program-services": [35, 40, 70, 75, 80, 240, 445, 975, 980, 990, 1085],
+        "file-or-program-services": [25, 30, 35, 40, 55, 70, 75, 80, 240, 445, 975, 980, 990, 1085],
         "randomization": [70, 450, 515],
         "gosub": [220, 910],
         "data": [235, 755, 1010, 1015],
