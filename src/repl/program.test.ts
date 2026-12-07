@@ -195,6 +195,41 @@ it.each([
   expect(stored.dirty).toBe(false);
 });
 
+it.each([
+  ['10 FNA=3%:B=1', 11, 'The function-result assignment must be the last assignment in block DEF'],
+  ['10 FNA=3%+SQR(1)', 11, 'Selected MA2 block DEF requires numeric scalar expressions'],
+  [
+    '10 PRINT 1:FNA=2',
+    4,
+    'Selected MA2 block DEF permits only unmodified numeric scalar assignments',
+  ],
+  [
+    '10 IF 1=1 THEN FNA=3%',
+    4,
+    'Selected MA2 block DEF permits only unmodified numeric scalar assignments',
+  ],
+  [
+    '10 IF 1=1 THEN PRINT 0 ELSE IF 2=2 THEN LET FNA=3%',
+    4,
+    'Selected MA2 block DEF permits only unmodified numeric scalar assignments',
+  ],
+  [
+    '10 FNA=3%:FNB=4%',
+    11,
+    'The function-result assignment must be the last assignment in block DEF',
+  ],
+])('rejects impossible MA2 result drafts atomically: %s', (row, column, message) => {
+  const stored = new StoredProgram();
+  const options = {dialect: 'basic-plus-v4a12-ma2'} as const;
+  stored.replace(parseProgram('10 PRINT 0\n20 END', options), 'before.basic.json');
+  const before = stored.document;
+
+  expect(() => stored.edit(row)).toThrow(`Line 10, column ${column}: ${message}`);
+  expect(stored.document).toEqual(before);
+  expect(stored.filename).toBe('before.basic.json');
+  expect(stored.dirty).toBe(false);
+});
+
 it('keeps ordinary MA2 editor rows and accepts a possible block row before its header', () => {
   const stored = new StoredProgram();
   const options = {dialect: 'basic-plus-v4a12-ma2'} as const;
@@ -205,8 +240,8 @@ it('keeps ordinary MA2 editor rows and accepts a possible block row before its h
   expect(() => parseProgram(stored.source, options)).toThrow(
     'Unsupported MA2 literal: integer-kind',
   );
+  stored.edit('50 LET FNA=X+1%');
   stored.edit('30 DEF FNA(X)');
-  stored.edit('50 FNA=X');
   stored.edit('60 FNEND');
   expect(parseProgram(stored.source, options).lines.map(({label}) => label)).toEqual([
     10, 30, 40, 50, 60, 90,

@@ -74,7 +74,16 @@ export function parseLine(source: string, options: SourceOptions = {}): ParsedLi
 /** An edit can precede its block header. Complete source checks the numbered scope. */
 export function parseEditableLine(source: string, options: SourceOptions): ParsedLine | null {
   try {
-    return parseLine(source, options);
+    const line = parseLine(source, options);
+    if (
+      line?.dialect === 'basic-plus-v4a12-ma2' &&
+      lineStatements(line).some(
+        (statement) =>
+          statement.type === 'LetStatement' && selectedMa2FunctionName.test(statement.target.name),
+      )
+    )
+      validateMa2BlockDraft(line.statement);
+    return line;
   } catch (error) {
     if (
       options.dialect !== 'basic-plus-v4a12-ma2' ||
