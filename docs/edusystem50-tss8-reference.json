@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "system": "TSS/8.24",
+  "basicCatalogEntry": "BASIC .SAV  38   12  31-MAR-76",
+  "simulator": {
+    "commit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+    "sourceArchive": "https://codeload.github.com/simh/simh/tar.gz/698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+    "sourceArchiveSha256": "5f4ef171c1d5e9458b9eb5c7fbccbc872f615663a2c140c1aa499cdff798db8f"
+  },
+  "kit": {
+    "source": "https://simh.trailing-edge.com/kits/tss8.zip",
+    "bytes": 218927,
+    "sha256": "eecfbc23d0837c5dbe4531a3a02ac3e5d71983700a53e616722d56dc178bced7",
+    "members": {
+      "tss8_init.bin": {
+        "bytes": 5378,
+        "sha256": "8f2f66e8084842330ab409ca5a77ee06c2b51ac87946d1fb64f9619112cf0a0e"
+      },
+      "tss8_rf.dsk": {
+        "bytes": 524288,
+        "sha256": "d096bddced87e311bc0eea1ce919fe8e8ae506b1b9a9a3427d04e33426a65e77"
+      }
+    }
+  },
+  "probes": [
+    {
+      "name": "CTL001",
+      "source": ["10 LET A=6", "20 PRINT \"CHECK\";A+1", "30 END"],
+      "listing": "  10 LET A=6\r\n  20 PRINT \"CHECK\";A+1\r\n  30 END\r\n\r\n\r\n",
+      "runs": [
+        {
+          "inputs": [],
+          "prompts": [],
+          "output": "\r\nCHECK 7\r\n\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "name": "LIN001",
+      "source": [
+        "10 DIM A$(3)",
+        "20 LINPUT A$(0),A$(1),A$(2),A$(3)",
+        "30 PRINT \"A:\";A$(0);\"/\"",
+        "40 PRINT \"B:\";A$(1);\"/\"",
+        "50 PRINT \"C:\";A$(2);\"/\"",
+        "60 PRINT \"D:\";A$(3);\"/\"",
+        "70 END"
+      ],
+      "listing": "  10 DIM A$(3)\r\n  20 LINPUT A$(0),A$(1),A$(2),A$(3) \r\n  30 PRINT \"A:\";A$(0);\"/\" \r\n  40 PRINT \"B:\";A$(1);\"/\" \r\n  50 PRINT \"C:\";A$(2);\"/\" \r\n  60 PRINT \"D:\";A$(3);\"/\" \r\n  70 END\r\n\r\n\r\n",
+      "runs": [
+        {
+          "inputs": ["A,B\"C DEFGH!"],
+          "prompts": ["\r\n? "],
+          "output": "A:A,B\"C /\r\nB:DEFGH!/\r\nC:/\r\nD:/\r\n\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "name": "LIMIT1",
+      "source": [
+        "10 DIM A$(8)",
+        "20 LINPUT A$(0),A$(1),A$(2),A$(3),A$(4),A$(5),A$(6),A$(7),A$(8)",
+        "30 PRINT \"FIRST:\";A$(0);\"/\"",
+        "40 PRINT \"TAIL:\";A$(7);\"/\";A$(8);\"/\"",
+        "50 END"
+      ],
+      "listing": "  10 DIM A$(8)\r\n  20 LINPUT A$(0),A$(1),A$(2),A$(3),A$(4),A$(5),A$(6),A$(7),A$(8) \r\n  30 PRINT \"FIRST:\";A$(0);\"/\" \r\n  40 PRINT \"TAIL:\";A$(7);\"/\";A$(8);\"/\"\r\n  50 END\r\n\r\n\r\n",
+      "runs": [
+        {
+          "inputs": ["0123456789012345678901234567890123456789012345678"],
+          "prompts": ["\r\n? "],
+          "output": "FIRST:012345/\r\nTAIL:234567/8/\r\n\r\n\r\n"
+        },
+        {
+          "inputs": ["01234567890123456789012345678901234567890123456789", "SHORT"],
+          "prompts": ["\r\n? ", "LINE TOO LONG\r\nMORE? "],
+          "output": "FIRST:SHORT/\r\nTAIL://\r\n\r\n\r\n"
+        },
+        {
+          "inputs": ["012345678901234567890123456789012345678901234567890", "SHORT"],
+          "prompts": ["\r\n? ", "LINE TOO LONG\r\nMORE? "],
+          "output": "FIRST:SHORT/\r\nTAIL://\r\n\r\n\r\n"
+        },
+        {
+          "inputs": ["012345678901234567890123456789012345678901234567890123", "SHORT"],
+          "prompts": ["\r\n? ", "LINE TOO LONG\r\nMORE? "],
+          "output": "FIRST:SHORT/\r\nTAIL://\r\n\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "name": "CHG001",
+      "source": [
+        "10 DIM A(6),B$(2)",
+        "20 LET B$(1)=\"HI?\"",
+        "30 CHANGE B$(1) TO A",
+        "40 PRINT A(0);A(1);A(2);A(3);A(4);A(5);A(6)",
+        "50 LET A(1)=81",
+        "60 CHANGE A TO B$(2)",
+        "70 PRINT B$(2)",
+        "80 END"
+      ],
+      "listing": "  10 DIM A(6),B$(2) \r\n  20 LET B$(1)=\"HI?\"\r\n  30 CHANGE B$(1) TO A\r\n  40 PRINT A(0);A(1);A(2);A(3);A(4);A(5);A(6) \r\n  50 LET A(1)=81\r\n  60 CHANGE A TO B$(2)\r\n  70 PRINT B$(2)\r\n  80 END\r\n\r\n\r\n",
+      "runs": [
+        {
+          "inputs": [],
+          "prompts": [],
+          "output": "\r\n 3  72  73  63  0  0  0\r\nQI?\r\n\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "name": "RCD001",
+      "source": [
+        "10 RECORD A,B$",
+        "20 OPEN 8,\"ZREC\"",
+        "30 LET I=0",
+        "40 LET A=17",
+        "50 LET B$=\"ALFA\"",
+        "60 PUT 8,10,I",
+        "70 PRINT \"PUT\";I",
+        "80 CLOSE 8",
+        "90 OPEN 8,\"ZREC\"",
+        "100 LET I=0",
+        "110 LET A=0",
+        "120 LET B$=\"Z\"",
+        "130 GET 8,10,I",
+        "140 PRINT \"GET\";I;A;B$",
+        "150 UNSAVE 8",
+        "160 END"
+      ],
+      "listing": "  10 RECORD A,B$\r\n  20 OPEN 8,\"ZREC\"\r\n  30 LET I=0\r\n  40 LET A=17 \r\n  50 LET B$=\"ALFA\"\r\n  60 PUT 8,10,I \r\n  70 PRINT \"PUT\";I\r\n  80 CLOSE 8\r\n  90 OPEN 8,\"ZREC\"\r\n 100 LET I=0\r\n 110 LET A=0\r\n 120 LET B$=\"Z\" \r\n 130 GET 8,10,I \r\n 140 PRINT \"GET\";I;A;B$ \r\n 150 UNSAVE 8 \r\n 160 END\r\n\r\n\r\n",
+      "runs": [
+        {
+          "inputs": [],
+          "prompts": [],
+          "output": "\r\nPUT 1\r\nGET 1  17 ALFA\r\n\r\n\r\n"
+        },
+        {
+          "inputs": [],
+          "prompts": [],
+          "output": "\r\nPUT 1\r\nGET 1  17 ALFA\r\n\r\n\r\n"
+        }
+      ]
+    }
+  ]
+}
