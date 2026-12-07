@@ -46,6 +46,7 @@ import {
 } from './edusystem30_support.ts';
 import {preflightBasicPlusMa2Candidate} from './ma2_candidate_support.ts';
 import {selectedMa2FunctionName} from './lexical_policy.ts';
+import {validateMa2BlockDraft} from './ma2_block_functions.ts';
 
 export {validateProgram} from './program_validation.ts';
 import {tokenize} from './tokenizer.ts';
@@ -72,7 +73,26 @@ export function parseLine(source: string, options: SourceOptions = {}): ParsedLi
 
 /** An edit can precede its block header. Complete source checks the numbered scope. */
 export function parseEditableLine(source: string, options: SourceOptions): ParsedLine | null {
-  return parseNumberedLine(source, options, true);
+  try {
+    return parseLine(source, options);
+  } catch (error) {
+    if (
+      options.dialect !== 'basic-plus-v4a12-ma2' ||
+      !(error instanceof BasicSyntaxError) ||
+      error.diagnostic.code !== 'UNSUPPORTED_NUMERIC_LITERAL' ||
+      error.diagnostic.message !== 'Unsupported MA2 literal: integer-kind'
+    )
+      throw error;
+
+    try {
+      const draft = parseNumberedLine(source, options, true);
+      if (draft) validateMa2BlockDraft(draft.statement);
+      return draft;
+    } catch (draftError) {
+      if (!(draftError instanceof BasicSyntaxError)) throw draftError;
+      throw error;
+    }
+  }
 }
 
 function parseNumberedLine(

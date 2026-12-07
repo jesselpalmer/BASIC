@@ -171,3 +171,44 @@ it('stores MA2 floating block assignments with word literals in their numbered c
   );
   expect(writes).toEqual([' 5 \n']);
 });
+
+it.each([
+  '10 IF 1=1 THEN B=3%',
+  '10 B=3% IF X=1',
+  '10 B=3% FOR I=1 TO 2',
+  '10 PRINT 1:B=3%',
+  '10 B=3%:B$="TEXT"',
+  '10 B=A(1)+3%',
+  '10 B=SQR(4)+3%',
+  '10 FNA=1:B=3%',
+])('rejects impossible MA2 block drafts atomically: %s', (row) => {
+  const stored = new StoredProgram();
+  const options = {dialect: 'basic-plus-v4a12-ma2'} as const;
+  stored.replace(parseProgram('10 PRINT 0\n20 END', options), 'before.basic.json');
+  const before = stored.document;
+
+  expect(() => stored.edit(row)).toThrow(
+    `Line 10, column ${row.indexOf('3%') + 1}: Unsupported MA2 literal: integer-kind`,
+  );
+  expect(stored.document).toEqual(before);
+  expect(stored.filename).toBe('before.basic.json');
+  expect(stored.dirty).toBe(false);
+});
+
+it('keeps ordinary MA2 editor rows and accepts a possible block row before its header', () => {
+  const stored = new StoredProgram();
+  const options = {dialect: 'basic-plus-v4a12-ma2'} as const;
+  stored.replace(parseProgram('10 PRINT 0\n90 END', options), 'block.basic.json');
+  stored.edit('10 IF 1=1 THEN B%=3%');
+  stored.edit('40 B=3%/2*2:LET X=X+B');
+  expect(stored.source).toBe('10 IF 1=1 THEN B%=3%\n40 B=3%/2*2:LET X=X+B\n90 END');
+  expect(() => parseProgram(stored.source, options)).toThrow(
+    'Unsupported MA2 literal: integer-kind',
+  );
+  stored.edit('30 DEF FNA(X)');
+  stored.edit('50 FNA=X');
+  stored.edit('60 FNEND');
+  expect(parseProgram(stored.source, options).lines.map(({label}) => label)).toEqual([
+    10, 30, 40, 50, 60, 90,
+  ]);
+});
