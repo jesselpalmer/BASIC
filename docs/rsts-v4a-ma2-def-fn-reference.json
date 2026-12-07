@@ -984,6 +984,34 @@
       "entryResponses": [],
       "listing": "10 PRINT FNA%(2.5),FNB(3%)\r\n20 END\r\n30 DEF FNA%(X)\r\n40 LET FNA%=X+.75\r\n50 FNEND\r\n60 DEF FNB(I%)\r\n70 LET FNB=I%+.75\r\n80 FNEND\r\n",
       "runs": [" 3             3.75 \r\n", " 3             3.75 \r\n"]
+    },
+    {
+      "name": "BLFWOR",
+      "keys": [
+        "10 PRINT FNA(1)\r",
+        "20 END\r",
+        "30 DEF FNA(X)\r",
+        "40 B=3%/2*2\r",
+        "50 FNA=X+B\r",
+        "60 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNA(1)\r\n20 END\r\n30 DEF FNA(X)\r\n40 B=3%/2*2\r\n50 FNA=X+B\r\n60 FNEND\r\n",
+      "runs": [" 3 \r\n", " 3 \r\n"]
+    },
+    {
+      "name": "BLFARG",
+      "keys": [
+        "10 PRINT FNA(1)\r",
+        "20 END\r",
+        "30 DEF FNA(X)\r",
+        "40 LET X=X+3%\r",
+        "50 LET FNA=X\r",
+        "60 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNA(1)\r\n20 END\r\n30 DEF FNA(X)\r\n40 LET X=X+3%\r\n50 LET FNA=X\r\n60 FNEND\r\n",
+      "runs": [" 4 \r\n", " 4 \r\n"]
     }
   ]
 }

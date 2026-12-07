@@ -116,8 +116,10 @@ The `LETBLK` capture verifies that a jump to the numbered DEF header skips
 the body in ordinary flow and that both ordinary and result assignments can
 use an explicit `LET`. The `BLMODE` capture verifies that each assignment
 starts a fresh literal mode and that word operands can switch it within the
-right-hand side. `BLTYES` verifies that a block can have a floating formal and
-word result or a word formal and floating result. The `BLKERR` capture reports
+right-hand side. `BLFWOR` assigns a signed-word arithmetic result to a floating
+scalar, and `BLFARG` uses an explicit word literal when updating a floating
+formal. `BLTYES` verifies that a block can have a floating formal and word
+result or a word formal and floating result. The `BLKERR` capture reports
 division by zero on the body's numbered line. The selected interpreter locates
 the error at the operator and preserves completed global assignments.
 

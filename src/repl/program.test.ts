@@ -1,4 +1,5 @@
 import {expect, it} from 'bun:test';
+import Basic from '../core/runtime.ts';
 import StoredProgram from './program.ts';
 import {parseProgram} from '../parser/parser.ts';
 import type {Program} from '../core/types.ts';
@@ -136,4 +137,24 @@ it('keeps the numbered break after empty continued rows through edits and deleti
   ]);
   stored.edit('20');
   expect(stored.source).toBe(first + '\r\n' + last + '\r\n');
+});
+
+it('stores MA2 floating block assignments with word literals in their numbered context', () => {
+  const stored = new StoredProgram();
+  const options = {dialect: 'basic-plus-v4a12-ma2'} as const;
+  stored.replace(parseProgram('10 PRINT 0\n90 END', options), 'block.basic.json');
+  for (const row of ['20 DEF FNA(X)', '30 B=3%/2*2', '40 FNA=X+B', '50 FNEND', '10 PRINT FNA(1)'])
+    stored.edit(row);
+  const {source} = stored.document;
+  expect(() => stored.edit('70 B=3%')).toThrow('Unsupported MA2 literal: integer-kind');
+  expect(stored.document.source).toBe(source);
+
+  const reopened = new StoredProgram();
+  reopened.replace(parseProgram(source, options), 'block.basic.json');
+  reopened.edit('30 LET B=5%/2*2');
+  const writes: string[] = [];
+  expect(new Basic({write: (text) => writes.push(text)}, options).run(reopened.source).status).toBe(
+    'halted',
+  );
+  expect(writes).toEqual([' 5 \n']);
 });

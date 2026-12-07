@@ -52,6 +52,7 @@ import {tokenize} from './tokenizer.ts';
 
 const maxNesting = 256;
 const comparisonOperators = new Set(['=', '<>', '<', '<=', '>', '>=']);
+const selectedMa2FormalName = /^[A-Z]%?$/;
 
 // Selected inline branches cover the statement forms verified in the V4A capture.
 const selectedMa2InlineBodies = new Set<SimpleStatement['type']>([
@@ -66,9 +67,21 @@ const selectedMa2InlineBodies = new Set<SimpleStatement['type']>([
 ]);
 
 export function parseLine(source: string, options: SourceOptions = {}): ParsedLine | null {
+  return parseEditableLine(source, options);
+}
+
+/** A selected edit can use the block boundaries already in the stored program. */
+export function parseEditableLine(
+  source: string,
+  options: SourceOptions,
+  storedBoundaries: Iterable<Ma2BlockBoundary> = [],
+): ParsedLine | null {
   const dialect = validateDialect(options.dialect);
   const selectedMa2 = dialect === 'basic-plus-v4a12-ma2';
-  const lines = new Parser(source, {...options, dialect}, selectedMa2, selectedMa2).parse();
+  const parser = new Parser(source, {...options, dialect}, selectedMa2, selectedMa2);
+  const scope =
+    selectedMa2 && source.includes('%') ? ma2BlockBodyScope([...storedBoundaries]) : undefined;
+  const lines = parser.parse(scope);
   if (lines.length > 1) {
     const extra = lines[1];
     throw new BasicSyntaxError(
@@ -140,11 +153,60 @@ export function parseBasicPlusMa2Candidate(
   source: string,
   dialect: Dialect = 'native',
 ): readonly ParsedLine[] {
-  return freezeTree(
-    new Parser(source, {dialect}, true, true)
-      .parse()
-      .sort((left, right) => left.label - right.label),
-  );
+  const parser = new Parser(source, {dialect}, true, true);
+  const scope = source.includes('%')
+    ? ma2BlockBodyScope(ma2BlockBoundaries(parser.tokens))
+    : undefined;
+  return freezeTree(parser.parse(scope).sort((left, right) => left.label - right.label));
+}
+
+type Ma2BlockBoundary = {label: number; opens: boolean};
+
+function atNumberedLineEnd(token?: Token): boolean {
+  return token?.type === 'NEWLINE' || token?.type === 'EOF';
+}
+
+function ma2BlockBoundaries(tokens: readonly Token[]): Ma2BlockBoundary[] {
+  const boundaries: Ma2BlockBoundary[] = [];
+  for (const [index, label] of tokens.entries()) {
+    if (label.type !== 'LABEL') continue;
+    const command = tokens[index + 1];
+    if (command.type !== 'KEYWORD') continue;
+    if (command.value === 'FNEND' && atNumberedLineEnd(tokens[index + 2]))
+      boundaries.push({label: label.value, opens: false});
+    if (command.value !== 'DEF') continue;
+    // A numbered DEF header ends just after its single parenthesized formal.
+    const [name, open, parameter, close, end] = tokens.slice(index + 2, index + 7);
+    if (
+      name?.type === 'KEYWORD' &&
+      selectedMa2FunctionName.test(name.value) &&
+      open?.type === 'PUNCTUATION' &&
+      open.value === '(' &&
+      parameter?.type === 'IDENTIFIER' &&
+      selectedMa2FormalName.test(parameter.value) &&
+      close?.type === 'PUNCTUATION' &&
+      close.value === ')' &&
+      atNumberedLineEnd(end)
+    )
+      boundaries.push({label: label.value, opens: true});
+  }
+  return boundaries;
+}
+
+function ma2BlockBodyScope(boundaries: Ma2BlockBoundary[]) {
+  if (boundaries.length === 0) return undefined;
+  boundaries.sort((left, right) => left.label - right.label);
+  // Source can be entered out of order. The closest earlier label owns the scope.
+  return (label: number): boolean => {
+    let start = 0;
+    let end = boundaries.length;
+    while (start < end) {
+      const middle = start + Math.floor((end - start) / 2);
+      if (boundaries[middle].label < label) start = middle + 1;
+      else end = middle;
+    }
+    return boundaries[start - 1]?.opens ?? false;
+  };
 }
 
 function ma2Parser(
@@ -169,6 +231,7 @@ class Parser {
   branchDepth = 0;
   lineStatementCount = 0;
   allowWordLiterals = false;
+  inMa2BlockBody = false;
   constructor(
     source: string,
     {line = 1, offset = 0, dialect}: SourceOptions = {},
@@ -222,7 +285,7 @@ class Parser {
   }
 
   atEnd() {
-    return this.at('NEWLINE') || this.at('EOF');
+    return atNumberedLineEnd(this.peek());
   }
 
   atStatementEnd() {
@@ -288,7 +351,7 @@ class Parser {
     }
   }
 
-  parse() {
+  parse(isMa2BlockBody?: (label: number) => boolean) {
     const lines: ParsedLine[] = [];
     while (!this.at('EOF')) {
       if (this.at('NEWLINE')) {
@@ -297,6 +360,7 @@ class Parser {
       }
       const label = this.expect('LABEL', undefined, 'Expected a line label');
       this.label = label.value;
+      this.inMa2BlockBody = isMa2BlockBody?.(label.value) ?? false;
       this.lineStatementCount = 0;
       const statement = this.sequence();
       if (!this.atEnd()) {
@@ -683,7 +747,9 @@ class Parser {
     const expression = this.wordOperands(
       this.candidate &&
         target.type === 'Variable' &&
-        (target.name.endsWith('%') || name.type === 'KEYWORD'),
+        (target.name.endsWith('%') ||
+          name.type === 'KEYWORD' ||
+          (this.inMa2BlockBody && !target.name.endsWith('$'))),
       () => this.expression(),
     );
     const forModifier = this.forModifier(command, expression);
@@ -1169,7 +1235,7 @@ class Parser {
   functionParameter(): NodeOf<'Variable'> {
     if (!this.candidate) return this.loopVariable();
     const parameter = this.expect('IDENTIFIER', undefined, 'Expected a numeric function parameter');
-    if (!/^[A-Z]%?$/.test(parameter.value))
+    if (!selectedMa2FormalName.test(parameter.value))
       this.fail(
         'UNSUPPORTED_MA2_FUNCTION',
         'Selected MA2 DEF requires a one-letter numeric parameter, optionally suffixed with %',

@@ -13,7 +13,7 @@ import Basic from './runtime.ts';
 const options = {dialect: 'basic-plus-v4a12-ma2'} as const;
 const archived = (name: string) => reference.probes.find((probe) => probe.name === name)!;
 
-test.each(['FALLTH', 'CASTBL', 'LETBLK', 'BLMODE', 'BLTYES'])(
+test.each(['FALLTH', 'CASTBL', 'LETBLK', 'BLMODE', 'BLTYES', 'BLFWOR', 'BLFARG'])(
   'selected numeric block DEF matches both archived %s runs',
   (name) => {
     const {listing, runs} = archived(name);
@@ -101,6 +101,37 @@ test('block declarations use numbered order and later rows retain physical locat
     'halted',
   );
   expect(writes).toEqual(['-5  9 \n']);
+});
+
+test('word literals in floating block assignments follow label order and keep physical spans', () => {
+  const {listing} = archived('BLFWOR');
+  const rows = listing.trimEnd().split('\r\n');
+  const source = [rows[5], rows[0], rows[3], rows[2], rows[4], rows[1]].join('\r\n');
+  const program = parseProgram(source, options);
+  const assignment = program.lines.find(({label}) => label === 40)?.statement;
+  expect(assignment).toMatchObject({
+    type: 'LetStatement',
+    expression: {location: {label: 40, start: {line: 3, column: 6}}},
+  });
+  const writes: string[] = [];
+  expect(new Basic({write: (text) => writes.push(text)}, options).run(program).status).toBe(
+    'halted',
+  );
+  expect(writes).toEqual([' 3 \n']);
+});
+
+test('a numbered block leaves the surrounding floating assignment syntax unchanged', () => {
+  expect(() => parseLine('40 B=3%', options)).toThrow('Unsupported MA2 literal: integer-kind');
+  const {listing} = archived('BLFWOR');
+  const source = '70 B=3%\r\n' + listing;
+  try {
+    parseProgram(source, options);
+    throw new Error('Expected a top-level word literal to be rejected');
+  } catch (error) {
+    expect(error).toMatchObject({
+      diagnostic: {code: 'UNSUPPORTED_NUMERIC_LITERAL', label: 70, line: 1, column: 6},
+    });
+  }
 });
 
 test.each(
