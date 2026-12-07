@@ -190,6 +190,10 @@ result; the unresolved rows and release blockers below remain authoritative.
 - **queen.bas:** label 99999 exceeds native 65535, but DECsystem-10's manual
   documents a 99999 command limit. Verify the listing's dialect before changing
   accepted ranges; a native diagnostic is not proof of an invalid label.
+- **stock.bas:** the [source review](stock-source-review.md) identifies the
+  printed authors, differences that affect trade acceptance and price
+  calculations, and the terminal bell and indexed input dependencies.
+  The original interpreter and complete execution remain open.
 - **Other rows:** no absence-of-defect claim. Certify them in #115, attach required
   feature tickets and execute behavioral acceptance in #129.
 
