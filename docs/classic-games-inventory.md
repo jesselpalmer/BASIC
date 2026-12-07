@@ -159,6 +159,10 @@ result; the unresolved rows and release blockers below remain authoritative.
 - **awari.bas:** the [source review](awari-source-review.md) verifies DIGITAL
   PDP-11 BASIC attribution and the zero history count in both listings. The
   original interpreter and complete execution remain open.
+- **banner.bas:** the [source review](banner-source-review.md) verifies DIGITAL
+  EduSystem 50 attribution and documents the string-array declaration, buffer
+  indexing and output differences. The original `LINPUT` limits and complete
+  banner rendering remain open.
 - **canam.bas:** NOTES warns about O$/Q$ transcription; later Dartmouth functions,
   MAT, numeric/string behavior and line continuations need edition-specific evidence.
 - **bull.bas:** the [source review](bull-source-review.md) records the printed
