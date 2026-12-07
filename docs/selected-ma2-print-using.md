@@ -35,3 +35,7 @@ PRINT before the cursor or host output advances. Earlier successful statements
 retain their effects. The public native parser/runtime continue to use their
 own documented bounded PRINT USING contract. This internal improvement alone
 does not activate the selected public profile or certify the full game corpus.
+
+The archived interpreter also provides exact evidence for value separators,
+cursor behavior, and formatted output in conditional arms.
+[PRINT USING archive probes](rsts-v4a-ma2-print-using.md)
