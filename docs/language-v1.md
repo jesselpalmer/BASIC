@@ -225,9 +225,10 @@ spellings. [Selected MA2 computed dispatch](selected-ma2-dispatch.md)
 ### Selected BASIC-PLUS error handlers
 
 Top-level `ON ERROR GOTO label` installs a handler for signed-word conversion
-failures in `CHR$` (error 51), negative square roots (error 54), and
-out-of-range array subscripts (error 55). `ON ERROR GOTO 0`
-disables it. Inside an active handler, this reissues the original diagnostic
+failures in `CHR$` (error 51), malformed numeric fields during indexed INPUT
+(error 52), negative square roots (error 54), and out-of-range array subscripts
+(error 55). `ON ERROR GOTO 0` disables it. Inside an active handler, this
+reissues the original diagnostic
 at the faulting location and ends the run. `ERR` and `ERL` are read-only
 signed-word expressions for the last trapped error number and its numbered
 line. They start at zero on each run.
@@ -235,7 +236,8 @@ line. They start at zero on each run.
 `RESUME` and `RESUME 0` require an active error and restart its numbered line
 from the first statement. `RESUME label` jumps to the given label even with no
 active error. Both forms end the active handler and keep the registers readable.
-A fault inside an active handler follows the normal runtime diagnostic path.
+An indexed INPUT with a malformed field retries inside an active handler.
+Other faults inside an active handler follow the runtime diagnostic path.
 All nonzero targets must exist before execution.
 [Archive observations and selected runtime policy](rsts-v4a-ma2-errors.md)
 

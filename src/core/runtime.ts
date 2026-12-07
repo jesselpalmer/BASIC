@@ -652,7 +652,7 @@ export default class Basic {
         const selectedStatement = statement as
           NodeOf<'InputStatement'> | NodeOf<'InputTargetsStatement'>;
         const selected = this.#selectedDriver!;
-        const result = await selected.readInput(
+        const pending = selected.readInput(
           {
             readLine: (prompt, options) => {
               this.#executing = true;
@@ -684,12 +684,18 @@ export default class Basic {
             }
           },
         );
+        const result = await pending.catch((error: unknown) => {
+          if (generation !== this.#generation || controller.signal.aborted) throw abortError();
+          if (!selected.trapInputError(error)) throw error;
+        });
         if (generation !== this.#generation || controller.signal.aborted) throw abortError();
-        this.#executing = true;
-        try {
-          selected.commitInput(selectedStatement, result);
-        } finally {
-          this.#executing = false;
+        if (result) {
+          this.#executing = true;
+          try {
+            selected.commitInput(selectedStatement, result);
+          } finally {
+            this.#executing = false;
+          }
         }
       } else {
         const host: Pick<Host, 'readLine' | 'write'> = {

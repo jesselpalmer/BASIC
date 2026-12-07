@@ -1,12 +1,14 @@
 import {abortable, abortError, isAbortError} from './cancellation.ts';
 import {BasicRuntimeError} from './diagnostic.ts';
 import {basicPlusMa2ReadNumeric} from './basic_plus_ma2_conversion.ts';
+import {SelectedMa2ErrorEvent} from './ma2_error_event.ts';
 import {bindMa2Words, type Ma2Value} from './ma2_value.ts';
 import {inputTargets, maxInputResponseLength} from './input.ts';
 import type {Host, NodeOf} from './types.ts';
 
 export type SelectedMa2InputStatement = NodeOf<'InputStatement'> | NodeOf<'InputTargetsStatement'>;
 export type SelectedMa2InputCommit = (index: number, value: Ma2Value) => void;
+export type SelectedMa2InputHost = Pick<Host, 'readLine'> & Partial<Pick<Host, 'write'>>;
 
 type Result =
   | Readonly<{kind: 'row'}>
@@ -18,13 +20,14 @@ type Result =
 
 /** Scalar results commit after reading; numeric rows use a guarded per-field callback. */
 export async function readSelectedMa2Input(
-  host: Pick<Host, 'readLine'> & Partial<Pick<Host, 'write'>>,
+  host: SelectedMa2InputHost,
   statement: SelectedMa2InputStatement,
   signal: AbortSignal,
   commit?: SelectedMa2InputCommit,
+  canTrapMalformedField = false,
 ): Promise<Result> {
   if (statement.type === 'InputTargetsStatement')
-    return readNumericRow(host, statement, signal, commit);
+    return readNumericRow(host, statement, signal, commit, canTrapMalformedField);
   const target = statement.target.name;
   if (!/^[A-Z][0-9]?\$?$/.test(target))
     return Object.freeze({kind: 'unsupported', reason: 'target'});
@@ -57,20 +60,18 @@ export async function readSelectedMa2Input(
   return Object.freeze({kind: 'value', target, value: bound.value});
 }
 
-/** Scalar targets only: source admission checks the same boundary before effects. */
 async function readNumericRow(
-  host: Pick<Host, 'readLine'> & Partial<Pick<Host, 'write'>>,
+  host: SelectedMa2InputHost,
   statement: NodeOf<'InputTargetsStatement'>,
   signal: AbortSignal,
-  commit?: SelectedMa2InputCommit,
+  commit: SelectedMa2InputCommit | undefined,
+  canTrapMalformedField: boolean,
 ): Promise<Result> {
   const targets = inputTargets(statement);
-  if (
-    !commit ||
-    targets.length === 0 ||
-    targets.some((target) => target.type !== 'Variable' || !/^[A-Z][0-9]?$/.test(target.name))
-  )
+  if (!commit || targets.length === 0 || targets.some(({name}) => !/^[A-Z][0-9]?$/.test(name)))
     return Object.freeze({kind: 'unsupported', reason: 'target'});
+  const trapMalformedField =
+    canTrapMalformedField && targets.some((target) => target.type === 'ArrayReference');
   let index = 0;
   for (;;) {
     const text = await response(
@@ -92,6 +93,12 @@ async function readNumericRow(
       const raw = field.replace(/^ +| +$/g, '') || '0';
       if (raw.length > 255) return Object.freeze({kind: 'unsupported', reason: 'numeric-response'});
       if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:E[+-]?\d+)?$/.test(raw)) {
+        if (trapMalformedField)
+          throw new SelectedMa2ErrorEvent(
+            52,
+            'Selected MA2 INPUT: illegal number',
+            statement.location,
+          );
         if (!host.write) return Object.freeze({kind: 'unsupported', reason: 'numeric-response'});
         host.write(`ILLEGAL NUMBER at line ${statement.location.label} \n`);
         if (signal.aborted) throw abortError();

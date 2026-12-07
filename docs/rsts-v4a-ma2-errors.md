@@ -66,13 +66,19 @@ while evaluating a `SLEEP` duration can enter the handler without starting a
 host wait. These steps still count toward the async scheduler's yield interval.
 
 The selected runner stops with its source-located diagnostic on an unarmed
-error or another fault during handling. The archived monitor's default
+error or another fault during handling. Malformed numeric fields during
+indexed INPUT are an exception. An armed handler receives error 52 for that
+case, and INPUT retries the row when it cannot enter a handler.
+[Archived indexed INPUT](rsts-v4a-ma2-indexed-input.md)
+
+The archived monitor's default
 continuation value for negative `SQR` is outside this slice. Assignment and
 PRINT keep their existing commit points. `READ` consumes the current DATA item
 before computing the target subscript. The selected handler mapping also covers
 `CHR$` conversion from the character-code archive. Archived sequential-file
-errors have separate reference captures. ANIMAL’s full save, reload, and fallback sequence still
-requires verification. [Character-code evidence](rsts-v4a-ma2-character-codes.md) ·
+errors have separate reference captures. ANIMAL’s full save, reload, and
+fallback sequence still requires verification.
+[Character-code evidence](rsts-v4a-ma2-character-codes.md) ·
 [File-channel evidence](rsts-v4a-ma2-file-channels.md) ·
 [ANIMAL source review](animal-source-review.md#execution-evidence-still-required)
 

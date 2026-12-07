@@ -1,10 +1,12 @@
 # Selected BASIC-PLUS numeric INPUT rows
 
-The `basic-plus-v4a12-ma2` profile accepts numeric scalar lists such as
-`INPUT X,Y`, including an optional literal prompt. Targets retain the shared
-`InputTargetsStatement` AST and physical locations. Each name must be a short
-numeric scalar (`A`, `A0`). Indexed targets, string lists, integer-suffixed
-names and other scanner forms remain outside this selected slice.
+The `basic-plus-v4a12-ma2` profile accepts floating numeric target rows such as
+`INPUT X,Y`, `INPUT A(1),I,A(I)`, and a single indexed target such as
+`INPUT "VALUE";A(1,2)`. These forms retain the shared `InputTargetsStatement`
+AST and physical locations. Scalar and array names have one letter and an
+optional digit. Indexed targets use the selected numeric array rules for
+dimensions, rank, and integer conversion. Default arrays have upper bound ten
+in each dimension.
 
 The [archived probes](ma2-input-rows-reference.json) run on reconstructed
 RSTS V4A-12 MA2 and archived V04B-17. Both systems agree on these observations:
@@ -22,13 +24,23 @@ RSTS V4A-12 MA2 and archived V04B-17. Both systems agree on these observations:
 The monitors differ in retry wording. V4A-12 prints `ILLEGAL NUMBER at line N`;
 V04B-17 prints `DATA FORMAT ERROR at line N`. The selected V4A profile uses the
 former text, including its captured trailing space and newline. The reference
-records V04B's differing output separately. Quoted numeric fields take this
-retry path. Complete signed decimal/scientific fields use MA2 conversion;
-conversion events and broader historical handlers remain unsupported outcomes.
+records V04B's differing output separately. Quoted numeric fields follow the
+same invalid-field path. Complete signed decimal and scientific fields use MA2
+conversion. Unsupported conversion events remain source-located failures.
 
-The existing single-scalar contract is retained. In particular, this row scanner
-does not silently add trimming, continuation, quoting or retries to scalar INPUT.
-The response limit is 65,536 characters per physical row, and a selected numeric
+The [archived indexed INPUT probes](rsts-v4a-ma2-indexed-input.md) cover
+single elements, mixed target rows, and the interaction with
+`ON ERROR GOTO`. After converting a field, INPUT evaluates that target's
+subscripts and assigns the value before moving to the next field. Earlier
+assignments remain committed if a later subscript fails. An installed handler
+that is ready to take a fault receives error 52 for an invalid numeric field
+in a row with an indexed target, error 54 for a negative square root in the
+subscript, and error 55 for an out-of-range subscript. A malformed indexed row
+retries when the handler is absent, disabled, or already handling an error.
+String and integer-suffixed targets stay outside these numeric rows.
+
+Single-scalar INPUT still uses strict one-field input. Scalar-only lists keep
+the original retry path. The response limit is 65,536 characters per physical row, and a selected numeric
 field is limited to 255 characters. Printable ASCII is accepted; tabs, line
 breaks and other controls remain gated. Source target count retains the shared
 4,096-target limit.

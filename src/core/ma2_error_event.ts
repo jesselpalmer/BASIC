@@ -3,6 +3,7 @@ import type {Location} from './types.ts';
 
 const diagnosticCodes = {
   51: 'MA2_INTEGER_CONVERSION',
+  52: 'MA2_INPUT_ERROR',
   54: 'MA2_NUMERIC_EVENT',
   55: 'MA2_SUBSCRIPT_BOUNDS',
 } as const;

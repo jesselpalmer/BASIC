@@ -149,7 +149,9 @@ test('failed replacement retains a pending row; valid replacement rejects late f
   );
   const running = basic.runAsync('10 INPUT X,Y\n20 PRINT X;Y\n30 END');
   await waiting;
-  expect(() => basic.reset('10 PRINT "WRONG"\n20 END\n30 INPUT A$,B')).toThrow('numeric scalars');
+  expect(() => basic.reset('10 PRINT "WRONG"\n20 END\n30 INPUT A$,B')).toThrow(
+    'floating numeric targets',
+  );
   expect(basic.status).toBe('waiting');
   expect(basic.variables).toEqual([{name: 'X', value: 7}]);
   basic.run('10 PRINT "FRESH"\n20 END');
@@ -160,13 +162,13 @@ test('failed replacement retains a pending row; valid replacement rejects late f
   expect(basic.variables).toEqual([]);
 });
 
-test('selected row source rejects arrays, string lists and long names before effects', () => {
+test('selected row source rejects unsupported array and scalar targets before effects', () => {
   let effects = 0;
   const basic = new Basic(
     {write: () => effects++, readLine: () => (effects++, Promise.resolve('1,2'))},
     options,
   );
-  for (const tail of ['INPUT A(0),B', 'INPUT A$,B', 'INPUT A,B$', 'INPUT LONG,B', 'INPUT A%,B'])
+  for (const tail of ['INPUT A$(0),B', 'INPUT A$,B', 'INPUT A,B$', 'INPUT LONG,B', 'INPUT A%,B'])
     expect(() => basic.run('10 PRINT "WRONG"\n20 END\n30 ' + tail)).toThrow();
   expect(effects).toBe(0);
   expect(() => basic.run('10 INPUT X,Y')).toThrow('runAsync');
@@ -188,7 +190,7 @@ test('internal source-bound row continuation shares the normal stepping owner', 
 test('low-level row decoder bounds unsupported targets, fields, controls and numeric events', async () => {
   const signal = new AbortController().signal;
   const discard = () => {};
-  for (const statement of [row('10 INPUT A$,B'), row('10 INPUT A(0),B'), {...row(), targets: []}])
+  for (const statement of [row('10 INPUT A$,B'), row('10 INPUT A$(0),B'), {...row(), targets: []}])
     expect(
       await readSelectedMa2Input(
         {readLine: () => Promise.resolve('1,2')},
@@ -270,7 +272,7 @@ test('failed replacement also preserves an async selected run between batches', 
   await waiting;
   const before = basic.state;
   expect(basic.variables).toEqual([{name: 'X', value: 1}]);
-  expect(() => basic.reset('10 INPUT A$,B')).toThrow('numeric scalars');
+  expect(() => basic.reset('10 INPUT A$,B')).toThrow('floating numeric targets');
   expect(basic.state).toEqual(before);
   release();
   expect((await operation).status).toBe('halted');

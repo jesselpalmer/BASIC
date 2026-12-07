@@ -38,8 +38,9 @@ is a scalar in a list with an indexed target. After entering the handler,
 disabling its handler with `ON ERROR GOTO 0`.
 
 The probes cover numeric arrays declared with `DIM` and chosen index
-expressions. The selected runtime still rejects indexed INPUT. Other target types
-and input-device paths need separate evidence.
+expressions. The selected runtime uses these captures for its bounded indexed
+numeric INPUT support. Other target types and input-device paths need
+separate evidence.
 [Selected numeric INPUT](ma2-input-rows.md) · [Archived error handlers](rsts-v4a-ma2-errors.md)
 
 ## Replay
