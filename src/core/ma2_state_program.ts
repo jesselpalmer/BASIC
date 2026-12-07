@@ -9,7 +9,12 @@ import {basicPlusStringLength} from './basic_plus_strings.ts';
 import {SelectedMa2Data} from './ma2_statement_data.ts';
 import {Ma2StatementOutput} from './ma2_statement_output.ts';
 import {inputTargets} from './input.ts';
-import {readSelectedMa2Input, type SelectedMa2InputStatement} from './ma2_statement_input.ts';
+import {
+  readSelectedMa2Input,
+  type SelectedMa2InputCommit,
+  type SelectedMa2InputHost,
+  type SelectedMa2InputStatement,
+} from './ma2_statement_input.ts';
 import {SelectedMa2StringState} from './ma2_replay_strings.ts';
 import {selectedMa2CandidateImages} from './ma2_using_image.ts';
 import {abortError} from './cancellation.ts';
@@ -186,15 +191,16 @@ function prepareSelectedMa2Program(
     } else if (statement.type === 'InputStatement' || statement.type === 'InputTargetsStatement') {
       for (const target of inputTargets(statement)) {
         const pattern = statement.type === 'InputStatement' ? /^[A-Z][0-9]?\$?$/ : /^[A-Z][0-9]?$/;
-        if (target.type !== 'Variable' || !pattern.test(target.name))
+        if (!pattern.test(target.name))
           throw new BasicSyntaxError(
             'UNSUPPORTED_MA2_INPUT',
             statement.type === 'InputStatement'
               ? 'Selected MA2 input requires a short numeric or string scalar'
-              : 'Selected MA2 INPUT lists require short numeric scalars',
+              : 'Selected MA2 INPUT rows require short floating numeric targets',
             target.location.start,
             statement.location.label,
           );
+        if (target.type === 'ArrayReference') state.validateNode(target);
       }
       if (statement.prompt) {
         const valid = basicPlusStringLength(statement.prompt.value);
@@ -549,10 +555,7 @@ function prepareSelectedMa2Program(
     return snapshot('halted', null);
   }
 
-  async function resumeInput(
-    host: Pick<Host, 'readLine'> & Partial<Pick<Host, 'write'>>,
-    signal: AbortSignal,
-  ) {
+  async function resumeInput(host: SelectedMa2InputHost, signal: AbortSignal) {
     if (terminated) throw new Error('Selected MA2 run has ended');
     if (reading) throw new Error('Selected MA2 input is already pending');
     const instruction = flow.nextInstruction;
@@ -571,15 +574,34 @@ function prepareSelectedMa2Program(
       );
     const statement = instruction.statement;
     reading = true;
+    flow.takeInstruction();
     const ownedSignal = AbortSignal.any([signal, cancellation.signal]);
+    let hostWriteFailed = false;
+    function guardHostWrite<T>(write: () => T): T {
+      try {
+        return write();
+      } catch (error) {
+        hostWriteFailed = true;
+        throw error;
+      }
+    }
+    const guardedHost: SelectedMa2InputHost = {
+      readLine: (prompt, options) => host.readLine(prompt, options),
+      get write() {
+        const write = guardHostWrite(() => host.write);
+        return write && ((text: string) => guardHostWrite(() => write.call(host, text)));
+      },
+    };
     try {
-      const result = await readSelectedMa2Input(host, statement, ownedSignal, (index, value) => {
+      const result = await readInput(guardedHost, statement, ownedSignal, (index, value) => {
         if (ownedSignal.aborted) throw abortError();
         commitInputField(statement, index, value);
+      }).catch((error: unknown) => {
+        if (ownedSignal.aborted) throw abortError();
+        if (hostWriteFailed || !trapInputError(error)) throw error;
       });
       if (ownedSignal.aborted) throw abortError();
-      commitInput(statement, result);
-      flow.takeInstruction();
+      if (result) commitInput(statement, result);
       executed++;
       flow.finishInstruction();
     } catch (error) {
@@ -592,6 +614,29 @@ function prepareSelectedMa2Program(
       reading = false;
     }
     return advance();
+  }
+
+  function readInput(
+    host: SelectedMa2InputHost,
+    statement: SelectedMa2InputStatement,
+    signal: AbortSignal,
+    commit: SelectedMa2InputCommit,
+  ) {
+    state.resetFunctionBudget();
+    return readSelectedMa2Input(
+      host,
+      statement,
+      signal,
+      commit,
+      handlerTarget !== null && activeError === null,
+    );
+  }
+
+  function trapInputError(error: unknown): boolean {
+    if (!trap(error, flow)) return false;
+    // The handler runs after the host has accepted a complete input line.
+    output.reset();
+    return true;
   }
 
   function commitInput(
@@ -619,11 +664,8 @@ function prepareSelectedMa2Program(
   }
 
   function commitInputField(statement: SelectedMa2InputStatement, index: number, value: Ma2Value) {
-    // Whole-source INPUT admission limits these targets to numeric scalars.
-    const target = inputTargets(statement)[index] as NodeOf<'Variable'>;
-    const observed = observeMa2Value(value);
-    const input = 'value' in observed ? observed.value : fail(observed, target.location);
-    const committed = state.injectNode(target, input);
+    const target = inputTargets(statement)[index];
+    const committed = state.assignWordsNode(target, value.words);
     if (committed.kind !== 'value') fail(committed, target.location);
   }
 
@@ -654,7 +696,8 @@ function prepareSelectedMa2Program(
     },
     variables: () => Object.freeze([...state.snapshot(), ...strings.snapshot()]),
     arrays: () => state.snapshotArrays(),
-    readInput: readSelectedMa2Input,
+    readInput,
+    trapInputError,
     sleepDuration,
     commitInput,
     commitInputField,
