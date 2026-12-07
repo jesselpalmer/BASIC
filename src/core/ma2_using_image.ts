@@ -1,5 +1,5 @@
 import {BasicSyntaxError} from './diagnostic.ts';
-import type {Location} from './types.ts';
+import type {Location, SimpleStatement} from './types.ts';
 import {validateBasicPlusMa2Candidate} from '../parser/ma2_candidate_validation.ts';
 
 const MAX_SELECTED_IMAGE_LENGTH = 72;
@@ -74,6 +74,20 @@ export interface CandidateImage {
 /** Conservative static image facts; no statement execution or output oracle. */
 export function selectedMa2CandidateImages(source: string): readonly CandidateImage[] {
   const candidate = validateBasicPlusMa2Candidate(source);
+  const literalDefinitions = new Map<SimpleStatement, string>();
+  for (const {statement} of candidate.lines) {
+    const roots = statement.type === 'StatementSequence' ? statement.statements : [statement];
+    for (const root of roots) {
+      // Branch bodies and colon successors depend on a condition on this numbered line.
+      if (root.type === 'IfStatement' || root.type === 'InlineIfStatement') break;
+      if (
+        root.type === 'LetStatement' &&
+        !root.ifModifier &&
+        root.expression.type === 'StringLiteral'
+      )
+        literalDefinitions.set(root, root.expression.value);
+    }
+  }
   const writes = new Map<string, {value: string | null; index: number}[]>();
   for (const [index, {statement}] of candidate.instructions.entries()) {
     const targets =
@@ -81,21 +95,13 @@ export function selectedMa2CandidateImages(source: string): readonly CandidateIm
         ? [statement.target]
         : statement.type === 'InputStatement' || statement.type === 'InputLineStatement'
           ? [statement.target]
-          : statement.type === 'InputTargetsStatement'
+          : statement.type === 'InputTargetsStatement' || statement.type === 'ReadStatement'
             ? statement.targets
             : [];
     for (const target of targets) {
       if (target.type !== 'Variable' || !target.name.endsWith('$')) continue;
       const entries = writes.get(target.name) ?? [];
-      entries.push({
-        value:
-          statement.type === 'LetStatement' &&
-          !statement.ifModifier &&
-          statement.expression.type === 'StringLiteral'
-            ? statement.expression.value
-            : null,
-        index,
-      });
+      entries.push({value: literalDefinitions.get(statement) ?? null, index});
       writes.set(target.name, entries);
     }
   }

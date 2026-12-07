@@ -27,9 +27,9 @@ bodies agreed for every program. [Exact terminal reference](rsts-v4a-ma2-print-u
 
 The decimal observation also occurs in ordinary inline PRINT and assignments.
 The decimal image makes the change in scaling visible in the formatted output.
-The selected interpreter retains its bounded integer-image contract. These
-captures supply evidence for formatted branches, value separators, and
-additional images. [Selected integer image contract](selected-ma2-print-using.md) ·
+The selected interpreter runs `UTHEN`, `UARMS`, `USEMEL` and `UCONT` with its
+bounded integer-image contract. The probes also record other separators and
+images for future compatibility work. [Selected integer image contract](selected-ma2-print-using.md) ·
 [Inline conditional evidence](rsts-v4a-ma2-inline-if.md#decimal-literals-before-else)
 
 ## Replay

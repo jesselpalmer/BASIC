@@ -1,15 +1,29 @@
 import {describe, expect, test} from 'bun:test';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import reference from '../../docs/rsts-v4a-ma2-print-using-reference.json';
 import * as publicAPI from '../index.ts';
 import {formatSelectedMa2Using, selectedMa2CandidateImages} from './ma2_using_image.ts';
 import {formatPrintUsing} from './print_using.ts';
 import Basic from './runtime.ts';
 
+const dialect = 'basic-plus-v4a12-ma2' as const;
+
 const fixture = readFileSync(
   join(import.meta.dir, '../../scripts/package/fixtures/classic/1check-mar75-text.bas'),
   'utf8',
 );
+
+function imageDiagnostic(source: string, output: string[]) {
+  const basic = new Basic({write: (text) => output.push(text)}, {dialect});
+  try {
+    basic.run(source);
+  } catch (error) {
+    if (!(error instanceof publicAPI.BasicSyntaxError)) throw error;
+    return error.diagnostic;
+  }
+  throw new Error('Expected PRINT USING preflight to reject the source');
+}
 
 describe('source-bound selected MA2 PRINT USING image', () => {
   test('retains the reviewed fixture image and eight numbered fields', () => {
@@ -72,25 +86,112 @@ describe('source-bound selected MA2 PRINT USING image', () => {
     expect(() => selectedMa2CandidateImages(source)).toThrow();
   });
 
-  test.each(['', 'B$="##":'])(
-    'a guarded write disqualifies a static image with prefix %s',
-    (prefix) => {
-      const source = `10 PRINT "EARLY"\n20 ${prefix}B$="##" IF 1=0\n30 PRINT USING B$,1\n40 END`;
-      const output: string[] = [];
-      const basic = new Basic(
-        {write: (text) => output.push(text)},
-        {dialect: 'basic-plus-v4a12-ma2'},
-      );
+  test.each([
+    'B$="##" IF 1=0',
+    'B$="##":B$="##" IF 1=0',
+    'IF 1=1 THEN B$="##"',
+    'IF 1=0 THEN PRINT 0 ELSE B$="##"',
+    'IF 1=0 THEN PRINT 0:B$="##"',
+    'B$="##":IF 1=0 THEN B$="M##"',
+    'B$="##":READ B$',
+  ])('only an unguarded literal assignment defines an image in %s', (definition) => {
+    const source = `10 PRINT "EARLY"\n20 ${definition}\n30 PRINT USING B$,1\n40 END\n50 DATA "M##"`;
+    const output: string[] = [];
+    expect(imageDiagnostic(source, output)).toMatchObject({
+      code: 'UNSUPPORTED_MA2_IMAGE',
+      label: 30,
+      column: 16,
+    });
+    expect(output).toEqual([]);
+  });
 
-      try {
-        basic.run(source);
-        throw new Error('Expected image preflight to reject the guarded definition');
-      } catch (error) {
-        expect(error).toMatchObject({
-          diagnostic: {code: 'UNSUPPORTED_MA2_IMAGE', label: 30, column: 16},
-        });
-      }
+  test('an earlier unguarded assignment can share a line with formatted output', () => {
+    const source = '10 PRINT "START":B$="M##":IF 1=1 THEN PRINT USING B$,7\n20 END';
+    const output: string[] = [];
+    const basic = new Basic({write: (text) => output.push(text)}, {dialect});
+    expect(basic.run(source).status).toBe('halted');
+    expect(output).toEqual(['START\n', 'M 7\n']);
+  });
+});
+
+describe('selected MA2 inline integer PRINT USING', () => {
+  test.each(['UTHEN', 'UARMS', 'USEMEL', 'UCONT'])(
+    'matches the exact archive listing for %s',
+    (name) => {
+      const {listing, runs} = reference.probes.find((probe) => probe.name === name)!;
+      const program = publicAPI.parseProgram(listing, {dialect});
+      const output: string[] = [];
+      const basic = new Basic({write: (text) => output.push(text)}, {dialect});
+
+      expect(program.source).toBe(listing);
+      expect(program.lines.map(({source}) => source + '\r\n').join('')).toBe(listing);
+      expect(basic.run(program).status).toBe('halted');
+      expect(output.join('')).toBe(runs[0].replaceAll('\r\n', '\n'));
+      output.length = 0;
+      expect(basic.run().status).toBe('halted');
+      expect(output.join('')).toBe(runs[1].replaceAll('\r\n', '\n'));
+    },
+  );
+
+  test('steps a continued ELSE at its physical location and preserves the cursor', async () => {
+    const {listing} = reference.probes.find(({name}) => name === 'UCONT')!;
+    const output: string[] = [];
+    const basic = new Basic({write: (text) => output.push(text)}, {dialect});
+    const condition = {label: 20, start: {line: 2, column: 4, offset: listing.indexOf('IF')}};
+    const formatted = {
+      label: 20,
+      start: {line: 3, column: 6, offset: listing.lastIndexOf('PRINT USING')},
+    };
+    const successor = {
+      label: 20,
+      start: {line: 3, column: 24, offset: listing.indexOf('PRINT "TAIL"')},
+    };
+    basic.reset(listing);
+    expect(basic.step().nextLocation).toMatchObject(condition);
+    expect(basic.step()).toMatchObject({currentLocation: condition, nextLocation: formatted});
+    expect(output).toEqual([]);
+    expect(basic.step()).toMatchObject({currentLocation: formatted, nextLocation: successor});
+    expect(output).toEqual(['M 4']);
+    expect(basic.step().currentLocation).toMatchObject(successor);
+    expect(basic.step().status).toBe('halted');
+    expect(output.join('')).toBe('M 4TAIL\n');
+
+    output.length = 0;
+    const failure = await basic
+      .runAsync(listing, {instructionLimit: 2})
+      .catch((error: unknown) => error);
+    expect(failure).toMatchObject({
+      diagnostic: {code: 'INSTRUCTION_LIMIT', label: 20, ...formatted.start},
+    });
+    expect(output).toEqual([]);
+  });
+
+  test.each(['UBADTH', 'UBADET'])(
+    'rejects the archive image delimiter before effects for %s',
+    (name) => {
+      const {keys} = reference.probes.find((probe) => probe.name === name)!;
+      const source = keys.map((key) => key.slice(0, -1) + '\r\n').join('');
+      const output: string[] = [];
+      expect(imageDiagnostic(source, output)).toMatchObject({
+        code: 'EXPECTED_TOKEN',
+        label: 30,
+        offset: source.indexOf(';'),
+      });
       expect(output).toEqual([]);
     },
   );
+
+  test.each([
+    '1=0 THEN PRINT USING B$,2,3 ELSE PRINT USING B$,1',
+    '1=1 THEN PRINT USING B$,1 ELSE PRINT USING B$,2,3',
+  ])('checks the unchosen arm image/value count for %s', (branch) => {
+    const source = `10 PRINT "EARLY"\n20 B$="M##"\n30 IF ${branch}\n40 END`;
+    const output: string[] = [];
+    expect(imageDiagnostic(source, output)).toMatchObject({
+      code: 'UNSUPPORTED_MA2_IMAGE',
+      label: 30,
+      offset: source.indexOf('B$,2,3'),
+    });
+    expect(output).toEqual([]);
+  });
 });
