@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "probes": [
+    {
+      "name": "UCOMMA",
+      "keys": ["10 B$=\"MARK(##)/###\"\r", "20 PRINT USING B$,7,-23\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 B$=\"MARK(##)/###\"\r\n20 PRINT USING B$,7,-23\r\n30 END\r\n",
+      "runs": ["MARK( 7)/-23\r\n", "MARK( 7)/-23\r\n"]
+    },
+    {
+      "name": "USEMIM",
+      "keys": [
+        "10 B$=\"M##\"\r",
+        "20 PRINT \"START\"\r",
+        "30 PRINT USING B$;7\r",
+        "40 PRINT \"AFTER\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 3,
+          "text": "SYNTAX ERROR at line 30 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 B$=\"M##\"\r\n20 PRINT \"START\"\r\n?30 PRINT USING B$;7\r\n40 PRINT \"AFTER\"\r\n50 END\r\n",
+      "runs": [
+        "START\r\nILLEGAL STATEMENT at line 30 \r\n",
+        "START\r\nILLEGAL STATEMENT at line 30 \r\n"
+      ]
+    },
+    {
+      "name": "USEMIV",
+      "keys": ["10 B$=\"M##/##\"\r", "20 PRINT USING B$,7;8\r", "30 PRINT \"AFTER\"\r", "40 END\r"],
+      "entryResponses": [],
+      "listing": "10 B$=\"M##/##\"\r\n20 PRINT USING B$,7;8\r\n30 PRINT \"AFTER\"\r\n40 END\r\n",
+      "runs": ["M 7/ 8\r\nAFTER\r\n", "M 7/ 8\r\nAFTER\r\n"]
+    },
+    {
+      "name": "UCURSR",
+      "keys": [
+        "10 B$=\"M##\"\r",
+        "20 PRINT \"LEFT\";:PRINT USING B$,5;\r",
+        "30 PRINT \"RIGHT\"\r",
+        "40 PRINT USING B$,6:PRINT \"COLON\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 B$=\"M##\"\r\n20 PRINT \"LEFT\";:PRINT USING B$,5;\r\n30 PRINT \"RIGHT\"\r\n40 PRINT USING B$,6:PRINT \"COLON\"\r\n50 END\r\n",
+      "runs": ["LEFTM 5RIGHT\r\nM 6\r\nCOLON\r\n", "LEFTM 5RIGHT\r\nM 6\r\nCOLON\r\n"]
+    },
+    {
+      "name": "UTRLCO",
+      "keys": ["10 B$=\"M##\"\r", "20 PRINT USING B$,12,\r", "30 PRINT \"AFTER\"\r", "40 END\r"],
+      "entryResponses": [],
+      "listing": "10 B$=\"M##\"\r\n20 PRINT USING B$,12,\r\n30 PRINT \"AFTER\"\r\n40 END\r\n",
+      "runs": ["M12\r\nAFTER\r\n", "M12\r\nAFTER\r\n"]
+    },
+    {
+      "name": "UTHEN",
+      "keys": [
+        "10 B$=\"M##\"\r",
+        "20 IF 1=1 THEN PRINT USING B$,7:PRINT \"COLON\"\r",
+        "30 IF 1=0 THEN PRINT USING B$,8:PRINT \"SKIPPED\"\r",
+        "40 PRINT \"NEXT\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 B$=\"M##\"\r\n20 IF 1=1 THEN PRINT USING B$,7:PRINT \"COLON\"\r\n30 IF 1=0 THEN PRINT USING B$,8:PRINT \"SKIPPED\"\r\n40 PRINT \"NEXT\"\r\n50 END\r\n",
+      "runs": ["M 7\r\nCOLON\r\nNEXT\r\n", "M 7\r\nCOLON\r\nNEXT\r\n"]
+    },
+    {
+      "name": "UARMS",
+      "keys": [
+        "10 B$=\"M##\"\r",
+        "20 IF 1=1 THEN PRINT USING B$,1 ELSE PRINT USING B$,2:PRINT \"WRONG\"\r",
+        "30 IF 1=0 THEN PRINT USING B$,3 ELSE PRINT USING B$,4:PRINT \"ELSE TAIL\"\r",
+        "40 PRINT \"NEXT\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 B$=\"M##\"\r\n20 IF 1=1 THEN PRINT USING B$,1 ELSE PRINT USING B$,2:PRINT \"WRONG\"\r\n30 IF 1=0 THEN PRINT USING B$,3 ELSE PRINT USING B$,4:PRINT \"ELSE TAIL\"\r\n40 PRINT \"NEXT\"\r\n50 END\r\n",
+      "runs": ["M 1\r\nM 4\r\nELSE TAIL\r\nNEXT\r\n", "M 1\r\nM 4\r\nELSE TAIL\r\nNEXT\r\n"]
+    },
+    {
+      "name": "USEMEL",
+      "keys": [
+        "10 B$=\"M##\"\r",
+        "20 IF 1=1 THEN PRINT USING B$,1; ELSE PRINT USING B$,2\r",
+        "30 PRINT \"RIGHT\"\r",
+        "40 IF 1=0 THEN PRINT USING B$,3 ELSE PRINT USING B$,4;:PRINT \"TAIL\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 B$=\"M##\"\r\n20 IF 1=1 THEN PRINT USING B$,1; ELSE PRINT USING B$,2\r\n30 PRINT \"RIGHT\"\r\n40 IF 1=0 THEN PRINT USING B$,3 ELSE PRINT USING B$,4;:PRINT \"TAIL\"\r\n50 END\r\n",
+      "runs": ["M 1RIGHT\r\nM 4TAIL\r\n", "M 1RIGHT\r\nM 4TAIL\r\n"]
+    },
+    {
+      "name": "UCONT",
+      "keys": [
+        "10 B$=\"M##\"\r",
+        "20 IF 1=0 THEN PRINT USING B$,3\n",
+        "ELSE PRINT USING B$,4;:PRINT \"TAIL\"\r",
+        "30 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 B$=\"M##\"\r\n20 IF 1=0 THEN PRINT USING B$,3\n\rELSE PRINT USING B$,4;:PRINT \"TAIL\"\r\n30 END\r\n",
+      "runs": ["M 4TAIL\r\n", "M 4TAIL\r\n"]
+    },
+    {
+      "name": "UBADTH",
+      "keys": [
+        "10 B$=\"M##\"\r",
+        "20 PRINT \"START\"\r",
+        "30 IF 1=0 THEN PRINT USING B$;1 ELSE PRINT USING B$,2\r",
+        "40 END\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 3,
+          "text": "SYNTAX ERROR at line 30 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 B$=\"M##\"\r\n20 PRINT \"START\"\r\n?30 IF 1=0 THEN PRINT USING B$;1 ELSE PRINT USING B$,2\r\n40 END\r\n",
+      "runs": [
+        "START\r\nILLEGAL STATEMENT at line 30 \r\n",
+        "START\r\nILLEGAL STATEMENT at line 30 \r\n"
+      ]
+    },
+    {
+      "name": "UBADET",
+      "keys": [
+        "10 B$=\"M##\"\r",
+        "20 PRINT \"START\"\r",
+        "30 IF 1=1 THEN PRINT USING B$,1 ELSE PRINT USING B$;2\r",
+        "40 END\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 3,
+          "text": "SYNTAX ERROR at line 30 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 B$=\"M##\"\r\n20 PRINT \"START\"\r\n?30 IF 1=1 THEN PRINT USING B$,1 ELSE PRINT USING B$;2\r\n40 END\r\n",
+      "runs": [
+        "START\r\nILLEGAL STATEMENT at line 30 \r\n",
+        "START\r\nILLEGAL STATEMENT at line 30 \r\n"
+      ]
+    },
+    {
+      "name": "USTRNG",
+      "keys": [
+        "10 A$=\"A##\"\r",
+        "20 B$=\"B##\"\r",
+        "30 PRINT USING \"L##\",1\r",
+        "40 IF 1=1 THEN PRINT USING A$,2 ELSE PRINT USING B$,3\r",
+        "50 IF 1=0 THEN PRINT USING A$,4 ELSE PRINT USING B$,5\r",
+        "60 B$=\"C##\"\r",
+        "70 PRINT USING B$,6\r",
+        "80 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A$=\"A##\"\r\n20 B$=\"B##\"\r\n30 PRINT USING \"L##\",1\r\n40 IF 1=1 THEN PRINT USING A$,2 ELSE PRINT USING B$,3\r\n50 IF 1=0 THEN PRINT USING A$,4 ELSE PRINT USING B$,5\r\n60 B$=\"C##\"\r\n70 PRINT USING B$,6\r\n80 END\r\n",
+      "runs": ["L 1\r\nA 2\r\nB 5\r\nC 6\r\n", "L 1\r\nA 2\r\nB 5\r\nC 6\r\n"]
+    },
+    {
+      "name": "UDECN",
+      "keys": [
+        "10 B$=\"N##.##\"\r",
+        "20 IF 1=1 THEN PRINT USING B$,.25 ELSE PRINT \"WRONG\"\r",
+        "30 IF 1=1 THEN PRINT USING B$,(.25) ELSE PRINT \"WRONG\"\r",
+        "40 IF 1=1 THEN PRINT USING B$,.25; ELSE PRINT \"WRONG\"\r",
+        "50 PRINT \"TAIL\"\r",
+        "60 PRINT USING B$,.25\r",
+        "70 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 B$=\"N##.##\"\r\n20 IF 1=1 THEN PRINT USING B$,.25 ELSE PRINT \"WRONG\"\r\n30 IF 1=1 THEN PRINT USING B$,(.25) ELSE PRINT \"WRONG\"\r\n40 IF 1=1 THEN PRINT USING B$,.25; ELSE PRINT \"WRONG\"\r\n50 PRINT \"TAIL\"\r\n60 PRINT USING B$,.25\r\n70 END\r\n",
+      "runs": [
+        "N25.00\r\nN 0.25\r\nN 0.25TAIL\r\nN 0.25\r\n",
+        "N25.00\r\nN 0.25\r\nN 0.25TAIL\r\nN 0.25\r\n"
+      ]
+    },
+    {
+      "name": "USMDLM",
+      "keys": [
+        "10 B$=\"M##/##\"\r",
+        "20 PRINT USING B$,7,8;\r",
+        "30 PRINT \"STAYS\"\r",
+        "40 IF 1=1 THEN PRINT USING B$,1;2 ELSE PRINT \"BAD\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 B$=\"M##/##\"\r\n20 PRINT USING B$,7,8;\r\n30 PRINT \"STAYS\"\r\n40 IF 1=1 THEN PRINT USING B$,1;2 ELSE PRINT \"BAD\"\r\n50 END\r\n",
+      "runs": ["M 7/ 8STAYS\r\nM 1/ 2\r\n", "M 7/ 8STAYS\r\nM 1/ 2\r\n"]
+    },
+    {
+      "name": "USEMIT",
+      "keys": ["10 B$=\"M##\"\r", "20 PRINT USING B$;\r", "30 PRINT \"AFTER\"\r", "40 END\r"],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "SYNTAX ERROR at line 20 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 B$=\"M##\"\r\n?20 PRINT USING B$;\r\n30 PRINT \"AFTER\"\r\n40 END\r\n",
+      "runs": ["ILLEGAL STATEMENT at line 20 \r\n", "ILLEGAL STATEMENT at line 20 \r\n"]
+    }
+  ]
+}
