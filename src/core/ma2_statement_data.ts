@@ -2,6 +2,7 @@ import {dataItems, DataReader} from './data.ts';
 import {basicPlusMa2ReadNumeric} from './basic_plus_ma2_conversion.ts';
 import {basicPlusStringLength} from './basic_plus_strings.ts';
 import {BasicRuntimeError, BasicSyntaxError} from './diagnostic.ts';
+import {ma2NumericRuntimeError} from './ma2_error_event.ts';
 import type {SelectedMa2StringState} from './ma2_replay_strings.ts';
 import type {createBasicPlusMa2ArraySession} from './evaluator.ts';
 import type {NodeOf, ParsedLine} from './types.ts';
@@ -90,10 +91,16 @@ export class SelectedMa2Data {
           return;
         }
         const result = this.numeric.assignWordsNode(target, value.words);
+        if (result.kind === 'numeric-event')
+          throw ma2NumericRuntimeError(
+            result.code,
+            `Selected MA2 READ: ${result.code}`,
+            result.location,
+          );
         if (result.kind !== 'value')
           throw new BasicRuntimeError(
-            result.kind === 'numeric-event' ? 'MA2_NUMERIC_EVENT' : 'UNSUPPORTED_MA2_VALUE',
-            `Selected MA2 READ: ${result.kind === 'numeric-event' ? result.code : result.reason}`,
+            'UNSUPPORTED_MA2_VALUE',
+            `Selected MA2 READ: ${result.reason}`,
             result.location.start,
             result.location.label,
           );

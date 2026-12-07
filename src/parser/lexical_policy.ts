@@ -1,4 +1,8 @@
-import {historicalNumericIntrinsicNames, selectedMa2StringSlices} from '../core/intrinsics.ts';
+import {
+  historicalNumericIntrinsicNames,
+  isSelectedMa2ErrorRegister,
+  selectedMa2StringSlices,
+} from '../core/intrinsics.ts';
 
 // Internal scanner conformance is deliberately separate from public Dialect.
 // A token stream alone cannot supply a historical program's runtime semantics.
@@ -142,18 +146,28 @@ function matchWord(
 
 export const selectedMa2FunctionName = /^FN[A-Z]%?$/;
 
-const selectedMa2StringWords = selectedMa2StringSlices.map(({name}) => ({
-  word: name,
-  role: 'function' as const,
-}));
+const selectedMa2Words: readonly HistoricalWord[] = [
+  {word: 'DEF', role: 'statement'},
+  {word: 'RESUME', role: 'statement'},
+  {word: 'ERROR', role: 'delimiter'},
+  ...selectedMa2StringSlices.map(({name}) => ({word: name, role: 'function' as const})),
+];
+
+const compactMa2RegisterClause = /^(?:THEN|ELSE|IF|UNLESS|FOR|TO|STEP|GOTO|GO[ \t]+TO|GOSUB)/;
 
 function selectedMa2Word(source: string, index: number): HistoricalWord | undefined {
+  const register = source.slice(index, index + 3);
+  if (
+    isSelectedMa2ErrorRegister(register) &&
+    (!/[A-Za-z0-9$%]/.test(source[index + 3] ?? '') ||
+      compactMa2RegisterClause.test(source.slice(index + 3)))
+  )
+    return {word: register, role: 'function'};
   const end = index + (source[index + 3] === '%' ? 4 : 3);
   const name = source.slice(index, end);
   if (selectedMa2FunctionName.test(name) && !/[A-Za-z0-9$%]/.test(source[end] ?? ''))
     return {word: name, role: 'function'};
-  const word = matchWord(selectedMa2StringWords, source, index) ?? historicalWord(source, index);
-  return word?.word === 'DEF' ? {word: 'DEF', role: 'statement'} : word;
+  return matchWord(selectedMa2Words, source, index) ?? historicalWord(source, index);
 }
 
 const altairExtraWords: readonly HistoricalWord[] = [

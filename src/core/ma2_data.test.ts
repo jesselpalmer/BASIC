@@ -160,6 +160,17 @@ describe('selected MA2 DATA execution', () => {
     expect(session.advance()).toMatchObject({status: 'halted', executed: 3});
   });
 
+  test('keeps a READ subscript conversion failure outside the selected handler mapping', () => {
+    const source =
+      '10 ON ERROR GOTO 100\n20 READ I,A(SIN(-1E20))\n30 END\n40 DATA 7,8\n100 PRINT "HANDLER"';
+    const writes: string[] = [];
+    const basic = new Basic({write: (text) => writes.push(text)}, options);
+    expect(() => basic.run(source)).toThrow('Selected MA2 READ: signed-zero');
+    expect(basic.state.diagnostic).toMatchObject({code: 'UNSUPPORTED_MA2_VALUE', label: 20});
+    expect(basic.variables).toEqual([{name: 'I', value: 7}]);
+    expect(writes).toEqual([]);
+  });
+
   test('numeric-index events leave DATA assignment incomplete', () => {
     const basic = new Basic({}, options);
     expect(() => basic.run('10 READ I,A(1/0)\n20 END\n30 DATA 7,8')).toThrow();

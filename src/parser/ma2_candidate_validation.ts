@@ -44,6 +44,8 @@ export function validateBasicPlusMa2Candidate(
       statement.type === 'IfStatement'
     ) {
       targets = [statement.target];
+    } else if (statement.type === 'OnErrorStatement' || statement.type === 'ResumeStatement') {
+      if (statement.target && statement.target.value !== 0) targets = [statement.target];
     } else if (statement.type === 'InlineIfStatement') {
       targets = [statement.consequent, statement.alternate].filter(
         (node) => node?.type === 'NumberLiteral',

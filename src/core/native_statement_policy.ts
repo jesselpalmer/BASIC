@@ -75,6 +75,14 @@ export function createNativeStatementPolicy(services: {
           else context.controlFlow.call(target, statement.location);
           break;
         }
+        case 'OnErrorStatement':
+        case 'ResumeStatement':
+          throw new BasicRuntimeError(
+            'UNSUPPORTED_STATEMENT',
+            'ON ERROR and RESUME require the selected BASIC-PLUS profile',
+            statement.location.start,
+            statement.location.label,
+          );
         case 'ReturnStatement':
           context.controlFlow.returnFromCall(statement.location);
           break;

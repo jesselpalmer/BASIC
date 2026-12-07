@@ -1,9 +1,10 @@
 import {BASIC_PLUS_WORD_MAXIMUM} from './basic_plus_words.ts';
+import {isSelectedMa2ErrorRegister} from './intrinsics.ts';
 import type {Expression, NodeOf} from './types.ts';
 
 export type Ma2WordLiterals = WeakSet<NodeOf<'Ma2NumberLiteral'>>;
 
-/** A % token changes how subsequent whole literals in the expression are read. */
+/** Word tokens switch subsequent whole literals to signed-word arithmetic. */
 export function markMa2WordLiterals(
   expressions: readonly Expression[],
   literals: Ma2WordLiterals,
@@ -23,7 +24,7 @@ export function markMa2WordLiterals(
         pending.push(node.argument);
         break;
       case 'CallExpression':
-        wordMode ||= node.name.endsWith('%');
+        wordMode ||= node.name.endsWith('%') || isSelectedMa2ErrorRegister(node.name);
         pending.push(...node.arguments.toReversed());
         break;
       case 'ArrayReference':

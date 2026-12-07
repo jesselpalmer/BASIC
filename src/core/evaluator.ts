@@ -9,7 +9,7 @@ import {firstMa2Literal} from './foreign_literal.ts';
 import {truncateMa2ToWord} from './ma2_word_conversion.ts';
 import {basicPlusWordArithmetic, basicPlusWordNegate} from './basic_plus_words.ts';
 import {markMa2WordLiterals, type Ma2WordLiterals} from './ma2_function_numbers.ts';
-import {nativeIntrinsic} from './intrinsics.ts';
+import {isSelectedMa2ErrorRegister, nativeIntrinsic, type Ma2ErrorRegister} from './intrinsics.ts';
 import {EduSystem30Random} from './edusystem30_rng.ts';
 import {
   eduSystem30Exponential,
@@ -334,6 +334,7 @@ interface Ma2Context {
   readonly kind: 'ma2-conformance';
   readonly nextRandom?: () => Ma2Value;
   readonly functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>;
+  readonly errorRegisters?: Readonly<Record<Ma2ErrorRegister, number>>;
   readonly wordLiterals?: Ma2WordLiterals;
   readonly functionBudget?: {remaining: number};
   readonly scalars: ReadonlyMap<string, Ma2Number> | null;
@@ -370,6 +371,7 @@ function requireMa2NumericSyntax(
   functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>,
   formal?: string,
   wordScalars = false,
+  allowErrorRegisters = false,
 ): void {
   const reject = (code: string, message: string, location: Location): never => {
     throw new BasicSyntaxError(code, message, location.start, location.label);
@@ -442,6 +444,11 @@ function requireMa2NumericSyntax(
         pending.push(node.right, node.left);
         break;
       case 'CallExpression':
+        if (allowErrorRegisters && isSelectedMa2ErrorRegister(node.name)) {
+          if (node.arguments.length !== 0)
+            reject('INVALID_ARGUMENT_COUNT', 'Expected a bare error register', node.nameLocation);
+          break;
+        }
         if (allowRandom && node.name === 'RND' && node.arguments.length <= 1) {
           pending.push(...node.arguments);
           break;
@@ -486,6 +493,7 @@ export function createBasicPlusMa2ArraySession(
     stringArrays?: boolean;
     wordScalars?: boolean;
     functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>;
+    errorRegisters?: Readonly<Record<Ma2ErrorRegister, number>>;
   }> = {},
 ) {
   if (!Array.isArray(declarations)) throw new TypeError('Expected explicit array declarations');
@@ -503,6 +511,7 @@ export function createBasicPlusMa2ArraySession(
     options.stringArrays === true,
     options.functions,
     options.wordScalars === true,
+    options.errorRegisters,
   );
 }
 
@@ -519,14 +528,13 @@ class Ma2ScalarSession {
     private readonly stringArrays = false,
     private readonly functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>,
     private readonly wordScalars = false,
+    private readonly errorRegisters?: Readonly<Record<Ma2ErrorRegister, number>>,
   ) {
     this.#arrays =
       declarations === null ? null : createBasicPlusMa2ArrayStore(declarations, stringArrays);
-    if (wordScalars || functions?.size) {
-      this.#wordLiterals = new WeakSet();
-      for (const definition of functions?.values() ?? [])
-        markMa2WordLiterals([definition.expression], this.#wordLiterals);
-    }
+    if (wordScalars || errorRegisters || functions?.size) this.#wordLiterals = new WeakSet();
+    for (const definition of functions?.values() ?? [])
+      this.markWordLiterals([definition.expression]);
   }
 
   private context(): Ma2Context {
@@ -537,6 +545,7 @@ class Ma2ScalarSession {
       defaultNumericScalars: this.defaultNumericScalars,
       nextRandom: this.nextRandom,
       functions: this.functions,
+      errorRegisters: this.errorRegisters,
       wordLiterals: this.#wordLiterals,
       functionBudget: this.#functionBudget,
     };
@@ -571,6 +580,7 @@ class Ma2ScalarSession {
       this.functions,
       formal,
       this.wordScalars,
+      this.errorRegisters !== undefined,
     );
   }
 
@@ -1154,7 +1164,9 @@ function evaluateTree(
           }
         } else if (context.kind === 'ma2-conformance') {
           const definition = context.functions?.get(node.name);
-          if (node.name === 'RND') {
+          if (context.errorRegisters && isSelectedMa2ErrorRegister(node.name)) {
+            values.push(context.errorRegisters[node.name]);
+          } else if (node.name === 'RND') {
             if (node.arguments.length) values.pop();
             values.push(context.nextRandom!());
           } else if (definition) {

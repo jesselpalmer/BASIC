@@ -374,13 +374,12 @@ export default class Basic {
           if (generation !== this.#generation) throw abortError();
           this.#checkAbort(controller.signal);
         }
-        await this.#stepAsync(controller.signal);
+        const {waited} = await this.#stepAsync(controller.signal);
         if (generation !== this.#generation) throw abortError();
         this.#checkAbort(controller.signal);
         executed++;
-        // WAIT already yields a task. Begin a fresh batch so the next small
-        // animation frame is not split because of work before that boundary.
-        statementsSinceYield = isDelayStatement(line?.statement) ? 0 : statementsSinceYield + 1;
+        // A completed wait begins a fresh batch, keeping the next small animation frame together.
+        statementsSinceYield = waited ? 0 : statementsSinceYield + 1;
         if (
           (this.#status === 'ready' || this.#status === 'running') &&
           statementsSinceYield >= yieldEvery &&
@@ -453,11 +452,12 @@ export default class Basic {
 
   async stepAsync({signal}: InputOptions = {}): Promise<RunResult> {
     this.#assertAvailable();
-    return this.#stepAsync(signal);
+    return (await this.#stepAsync(signal)).state;
   }
 
-  async #stepAsync(signal?: AbortSignal): Promise<RunResult> {
-    if (this.#status === 'halted' || this.#status === 'error') return this.state;
+  async #stepAsync(signal?: AbortSignal): Promise<{state: RunResult; waited: boolean}> {
+    if (this.#status === 'halted' || this.#status === 'error')
+      return {state: this.state, waited: false};
     this.#checkAbort(signal);
     const line = this.#controlFlow.nextInstruction;
     if (
@@ -465,18 +465,18 @@ export default class Basic {
       this.#immediate ||
       (!isInputStatement(line.statement) && !isDelayStatement(line.statement))
     )
-      return this.#step();
+      return {state: this.#step(), waited: false};
     const generation = this.#generation;
     if (this.#privateSelected) this.#consumePrivateSelectedStep(line);
     this.#controlFlow.takeInstruction();
-    await this.#executeSuspension(line, line.statement, signal);
+    const waited = await this.#executeSuspension(line, line.statement, signal);
     if (generation !== this.#generation) throw abortError();
     this.#checkAbort(signal);
     this.#status = 'running';
     if (!this.#controlFlow.nextInstruction) {
       this.#halt();
     }
-    return this.state;
+    return {state: this.state, waited};
   }
 
   /** Legacy immediate execution for library callers, separate from terminal editing. */
@@ -611,7 +611,7 @@ export default class Basic {
     line: Instruction,
     statement: InputStatement | DelayStatement,
     signal?: AbortSignal,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const generation = this.#generation;
     const controller = new AbortController();
     const onAbort = () => controller.abort();
@@ -620,26 +620,33 @@ export default class Basic {
     this.#pendingStatement = controller;
     this.#current = line;
     this.#status = 'waiting';
+    let waited = false;
     try {
       if (isDelayStatement(statement)) {
         // waitFor evaluates and calls the host before its first await, so the
         // same synchronous callback guard covers both phases of this statement.
-        let pending: Promise<void>;
+        let pending: Promise<void> | undefined;
         this.#executing = true;
         try {
-          pending =
-            statement.type === 'WaitStatement'
-              ? waitFor(this.#host, this.#evaluator, statement, controller.signal)
-              : waitForMilliseconds(
-                  this.#host,
-                  this.#selectedDriver!.sleepDuration(statement),
-                  statement.location,
-                  controller.signal,
-                );
+          if (statement.type === 'WaitStatement')
+            pending = waitFor(this.#host, this.#evaluator, statement, controller.signal);
+          else {
+            const duration = this.#selectedDriver!.sleepDuration(statement);
+            if (duration !== null)
+              pending = waitForMilliseconds(
+                this.#host,
+                duration,
+                statement.location,
+                controller.signal,
+              );
+          }
         } finally {
           this.#executing = false;
         }
-        await pending;
+        if (pending) {
+          await pending;
+          waited = true;
+        }
       } else if (this.#internalSelected) {
         // Whole-source selected admission excludes other suspending forms.
         const selectedStatement = statement as
@@ -736,6 +743,7 @@ export default class Basic {
       }
       if (generation !== this.#generation || controller.signal.aborted) throw abortError();
       if (!this.#immediate) this.#controlFlow.finishInstruction();
+      return waited;
     } catch (error) {
       if (generation === this.#generation) {
         if (isAbortError(error)) {

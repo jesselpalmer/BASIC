@@ -22,6 +22,8 @@ const candidateStatements = new Set<SimpleStatement['type']>([
   'GotoStatement',
   'GosubStatement',
   'OnStatement',
+  'OnErrorStatement',
+  'ResumeStatement',
   'ReturnStatement',
   'ForStatement',
   'NextStatement',

@@ -49,6 +49,12 @@ export function selectedMa2StringSlice(name: string) {
   return selectedMa2StringSlices.find((slice) => slice.name === name);
 }
 
+export type Ma2ErrorRegister = 'ERR' | 'ERL';
+
+export function isSelectedMa2ErrorRegister(name: string): name is Ma2ErrorRegister {
+  return name === 'ERR' || name === 'ERL';
+}
+
 const unaryForm = Object.freeze({syntax: 'parenthesized', arity: 1} as const);
 const bareForm = Object.freeze({syntax: 'bare', arity: 0} as const);
 const unaryForms = Object.freeze([unaryForm]);

@@ -252,6 +252,8 @@ export interface NodeFields {
     readonly transfer: 'goto' | 'gosub';
     readonly targets: readonly NodeOf<'NumberLiteral'>[];
   };
+  OnErrorStatement: {readonly target: NodeOf<'NumberLiteral'>};
+  ResumeStatement: {readonly target: NodeOf<'NumberLiteral'> | null};
   ReturnStatement: Record<never, never>;
   DataStatement: {readonly items: readonly (NodeOf<'NumberLiteral'> | NodeOf<'StringLiteral'>)[]};
   ReadStatement: {readonly targets: readonly AssignmentTarget[]};
@@ -365,6 +367,8 @@ export type SimpleStatement = Nodes<
   | 'GosubStatement'
   | 'ChainStatement'
   | 'OnStatement'
+  | 'OnErrorStatement'
+  | 'ResumeStatement'
   | 'ReturnStatement'
   | 'DataStatement'
   | 'ReadStatement'
