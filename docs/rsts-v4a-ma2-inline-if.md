@@ -69,17 +69,19 @@ revision open. [AWARI description][awari-description] ·
 
 The selected `basic-plus-v4a12-ma2` profile accepts the 25 archive-accepted
 listings above, including explicit LF CR continued rows. Inline branches can
-contain a literal target, assignment, ordinary `PRINT`, another `IF`, `GOTO`,
-`GOSUB` or `RETURN`. The condition and its chosen statement each count as one
-Step and one instruction. A literal target transfers within the condition's
-instruction. The profile preflights both arms before running any statement.
+contain a literal target, assignment, ordinary `PRINT`, bounded integer
+`PRINT USING`, another `IF`, `GOTO`, `GOSUB` or `RETURN`. The condition and its
+chosen statement each count as one Step and one instruction. A literal target
+transfers within the condition's instruction. The profile preflights both arms
+before running any statement.
 
 A colon before `ELSE` or a backslash between statements reports
 `UNSUPPORTED_LEXICAL_FORM` before execution. The profile applies the archived
 decimal scaling rule before `ELSE` and supports the physical row endings for
 open strings described above. [Language reference](language-v1.md#if-and-goto) ·
 [Native inline conditionals](inline-conditionals.md) ·
-[Archive continuation evidence](rsts-v4a-ma2-continuation.md)
+[Archive continuation evidence](rsts-v4a-ma2-continuation.md) ·
+[Integer `PRINT USING`](selected-ma2-print-using.md)
 
 ## Replay
 

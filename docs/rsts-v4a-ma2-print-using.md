@@ -1,7 +1,7 @@
 # PRINT USING delimiters and branches on RSTS V4A-12 MA2
 
-Fifteen authored BASIC-PLUS programs exercised formatted output on the pinned
-`RSTS V4A-12 V4A12MA2` build. Eleven entered without diagnostics. Four produced
+Seventeen authored BASIC-PLUS programs exercised formatted output on the pinned
+`RSTS V4A-12 V4A12MA2` build. Thirteen entered without diagnostics. Four produced
 an entry diagnostic and LIST marked the rejected row with `?`. The two RUN
 bodies agreed for every program. [Exact terminal reference](rsts-v4a-ma2-print-using-reference.json) ·
 [V4A build](rsts-v4a-build.md) · [Formatted output issue #120][format] ·
@@ -27,10 +27,19 @@ bodies agreed for every program. [Exact terminal reference](rsts-v4a-ma2-print-u
 
 The decimal observation also occurs in ordinary inline PRINT and assignments.
 The decimal image makes the change in scaling visible in the formatted output.
-The selected interpreter retains its bounded integer-image contract. These
-captures supply evidence for formatted branches, value separators, and
-additional images. [Selected integer image contract](selected-ma2-print-using.md) ·
+The selected interpreter runs `UTHEN`, `UARMS`, `USEMEL` and `UCONT` with its
+bounded integer-image contract. The probes also record other separators and
+images for future compatibility work. [Selected integer image contract](selected-ma2-print-using.md) ·
 [Inline conditional evidence](rsts-v4a-ma2-inline-if.md#decimal-literals-before-else)
+
+## Integer field overflow
+
+`UOVFL` shows that each overflowing integer retains its complete value after
+the `%` marker, followed by one space. For example, the image `N#|#X` formats
+`17,2` as `N% 17 |2X` and `2,-17` as `N2|%-17 X`. Values that fit keep their
+field width. `UOVEND` verifies the space at the end of an image, both before
+a newline and before a subsequent PRINT when a semicolon carries the cursor.
+The selected interpreter matches both probes.
 
 ## Replay
 

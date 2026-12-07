@@ -197,16 +197,22 @@ describe('selected MA2 statement output', () => {
     expect(writes).toEqual([' '.repeat(72) + '\n.5 ', 'X' + ' '.repeat(10) + ' .1E 8 \n']);
   });
 
-  test('keeps selected PRINT USING margin rejection atomic', () => {
-    const writes: string[] = [];
-    const basic = new Basic(
-      {write: (text) => writes.push(text)},
-      {dialect: 'basic-plus-v4a12-ma2'},
-    );
-    const source = '10 B$="##"\n20 PRINT TAB(71);\n30 PRINT USING B$,1\n40 END';
-    expect(() => basic.run(source)).toThrow('line-width');
-    expect(writes).toEqual([' '.repeat(71)]);
-  });
+  test.each([
+    {image: '##', column: 71, value: 1},
+    {image: '#', column: 68, value: 12},
+  ])(
+    'keeps selected PRINT USING margin rejection atomic for $image at column $column',
+    ({image, column, value}) => {
+      const writes: string[] = [];
+      const basic = new Basic(
+        {write: (text) => writes.push(text)},
+        {dialect: 'basic-plus-v4a12-ma2'},
+      );
+      const source = `10 B$="${image}"\n20 PRINT TAB(${column});\n30 PRINT USING B$,${value}\n40 END`;
+      expect(() => basic.run(source)).toThrow('line-width');
+      expect(writes).toEqual([' '.repeat(column)]);
+    },
+  );
 
   test('keeps PRINT USING terminal semicolon separate from ordinary comma metadata', () => {
     const parsed = parseBasicPlusMa2Candidate('10 PRINT USING B$,1;')[0].statement;
@@ -233,7 +239,7 @@ describe('selected MA2 statement output', () => {
     });
 
     const overflow = '10 B$="#"\n20 PRINT USING B$,12;\n30 PRINT "X"\n40 END';
-    expect(createSelectedMa2Session(overflow).advance().output).toBe('% 12X\n');
+    expect(createSelectedMa2Session(overflow).advance().output).toBe('% 12 X\n');
     expect(() => new Basic().run(overflow)).toThrow();
   });
 

@@ -208,6 +208,37 @@
       ],
       "listing": "10 B$=\"M##\"\r\n?20 PRINT USING B$;\r\n30 PRINT \"AFTER\"\r\n40 END\r\n",
       "runs": ["ILLEGAL STATEMENT at line 20 \r\n", "ILLEGAL STATEMENT at line 20 \r\n"]
+    },
+    {
+      "name": "UOVFL",
+      "keys": [
+        "10 B$=\"N#|#X\"\r",
+        "20 IF 1=1 THEN PRINT USING B$,17,2 ELSE PRINT \"WRONG\"\r",
+        "30 IF 1=0 THEN PRINT \"WRONG\" ELSE PRINT USING B$,2,-17\r",
+        "40 PRINT USING B$,-1,17\r",
+        "50 PRINT USING B$,2,3\r",
+        "60 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 B$=\"N#|#X\"\r\n20 IF 1=1 THEN PRINT USING B$,17,2 ELSE PRINT \"WRONG\"\r\n30 IF 1=0 THEN PRINT \"WRONG\" ELSE PRINT USING B$,2,-17\r\n40 PRINT USING B$,-1,17\r\n50 PRINT USING B$,2,3\r\n60 END\r\n",
+      "runs": [
+        "N% 17 |2X\r\nN2|%-17 X\r\nN%-1 |% 17 X\r\nN2|3X\r\n",
+        "N% 17 |2X\r\nN2|%-17 X\r\nN%-1 |% 17 X\r\nN2|3X\r\n"
+      ]
+    },
+    {
+      "name": "UOVEND",
+      "keys": [
+        "10 B$=\"N#\"\r",
+        "20 PRINT USING B$,17\r",
+        "30 IF 1=0 THEN PRINT \"WRONG\" ELSE PRINT USING B$,-17\r",
+        "40 IF 1=1 THEN PRINT USING B$,-1; ELSE PRINT \"WRONG\"\r",
+        "50 PRINT \"TAIL\"\r",
+        "60 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 B$=\"N#\"\r\n20 PRINT USING B$,17\r\n30 IF 1=0 THEN PRINT \"WRONG\" ELSE PRINT USING B$,-17\r\n40 IF 1=1 THEN PRINT USING B$,-1; ELSE PRINT \"WRONG\"\r\n50 PRINT \"TAIL\"\r\n60 END\r\n",
+      "runs": ["N% 17 \r\nN%-17 \r\nN%-1 TAIL\r\n", "N% 17 \r\nN%-17 \r\nN%-1 TAIL\r\n"]
     }
   ]
 }

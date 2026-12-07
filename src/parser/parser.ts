@@ -57,6 +57,7 @@ const comparisonOperators = new Set(['=', '<>', '<', '<=', '>', '>=']);
 const selectedMa2InlineBodies = new Set<SimpleStatement['type']>([
   'LetStatement',
   'PrintStatement',
+  'PrintUsingStatement',
   'IfStatement',
   'InlineIfStatement',
   'GotoStatement',
@@ -995,6 +996,8 @@ class Parser {
 
   isPrintUsing(): boolean {
     if (!this.at('IDENTIFIER', 'USING')) return false;
+    // The selected scanner recognizes USING as a contextual word after PRINT.
+    if (this.candidate) return true;
     let depth = 0;
     // Tokens always end in EOF. Only a top-level comma distinguishes this new
     // syntax from ordinary PRINT, including USING arrays and adjacent items.
