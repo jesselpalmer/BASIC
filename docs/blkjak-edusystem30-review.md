@@ -5,8 +5,8 @@ is titled BLKJAK. Its sample run banner reads `BLJACK EDUSYSTEM 30`.
 It corresponds to the corpus [`blkjak.bas`](../scripts/package/fixtures/classic/blkjak.bas),
 SHA-256 `7f1a2e9c60e540534ab1aebacb8784e380a8b83a8e542649981d685278eecbac`.
 The corpus file named [`blkjac.bas`](https://github.com/maurymarkowitz/101-BASIC-Computer-Games/blob/45f75052be3f436f2e575f58d4aa611484268227/blkjac.bas)
-starts with an instructions prompt and corresponds to the separate BLKJAC
-listing beginning on printed page 39.
+starts with an instructions prompt and corresponds to the separate
+[RSTS-11 BLKJAC listing](blkjac-source-review.md) on printed pages 40 and 41.
 
 The [reviewed BLKJAK source](../scripts/package/fixtures/classic/blkjak-mar75-text.bas)
 restores the printed prompts and punctuation, line labels 115 and 990, the

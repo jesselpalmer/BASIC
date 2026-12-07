@@ -647,11 +647,14 @@
         "title": "BLKJAC",
         "referencePage": 39,
         "dialectHint": "BASIC-PLUS",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 40
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
-      "dialectStatus": "unverified",
+      "sourceStatus": "reviewed-difference",
+      "dialectStatus": "printed-system-identified",
+      "printedSystem": "DIGITAL RSTS-11",
+      "reviewRecord": "blkjac-source-review.md#blkjac-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "randomization": [165],
