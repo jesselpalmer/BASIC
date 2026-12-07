@@ -6,7 +6,6 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   --accent: #c6f16d;
-  --muted: #69726a;
   --line: #d9dcd2;
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 }
@@ -48,7 +47,7 @@ button {
 
 .playground {
   max-width: 1440px;
-  padding: 30px 48px 24px;
+  padding: 24px 48px 24px;
   margin: auto;
 }
 .classic-panel {
@@ -79,8 +78,7 @@ button {
 .page-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding-bottom: 27px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--line);
 }
 .wordmark {
@@ -95,39 +93,15 @@ button {
 .wordmark span {
   color: #668d2e;
 }
-.edition {
-  font-size: 12px;
-  color: var(--muted);
-}
 .intro {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 40px;
-  margin: 43px 0 34px;
-}
-.eyebrow {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: #638036;
-  margin: 0 0 13px;
+  margin: 18px 0 20px;
 }
 h1 {
   font:
-    500 clamp(34px, 3.6vw, 48px)/1.08 'Space Grotesk',
+    500 18px/1.4 'Space Grotesk',
     system-ui,
     sans-serif;
-  letter-spacing: -2px;
   margin: 0;
-}
-.intro-description {
-  width: 305px;
-  max-width: 100%;
-  font-size: 13px;
-  line-height: 1.8;
-  color: #5e685f;
-  margin: 0 0 3px;
 }
 .workspace {
   display: grid;
@@ -444,10 +418,6 @@ select {
 }
 
 @media (min-width: 1400px) {
-  .intro {
-    margin-top: 56px;
-    margin-bottom: 42px;
-  }
   #source {
     height: 420px;
   }
@@ -455,12 +425,6 @@ select {
 @media (max-width: 900px) {
   .playground {
     padding: 24px;
-  }
-  .intro {
-    gap: 24px;
-  }
-  .intro-description {
-    width: 250px;
   }
   .panel-heading,
   .document-controls,
@@ -475,29 +439,6 @@ select {
 @media (max-width: 700px) {
   .playground {
     padding: 20px 16px;
-  }
-  .page-header {
-    padding-bottom: 19px;
-  }
-  .edition {
-    max-width: 150px;
-    text-align: right;
-    font-size: 10px;
-    line-height: 1.6;
-  }
-  .intro {
-    display: block;
-    margin: 30px 0 25px;
-  }
-  h1 {
-    font-size: 36px;
-    letter-spacing: -1.5px;
-  }
-  .intro-description {
-    width: 100%;
-    margin: 18px 0 0;
-    font-size: 12px;
-    max-width: 380px;
   }
   .workspace {
     grid-template-columns: 1fr;
