@@ -3637,16 +3637,20 @@
         "title": "STOCK",
         "referencePage": 209,
         "dialectHint": "BASIC-PLUS",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 210
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "arrays": [110],
         "randomization": [113],
         "gosub": [280, 720],
+        "character-conversion": [753],
+        "indexed-input": [440, 460, 480, 500, 520],
+        "terminal-layout": [109, 122, 340, 412, 430, 753, 769],
         "spaced-jump": [397, 600, 616, 660, 810, 917, 922, 927, 966]
       },
       "firstNativeDiagnostic": {
@@ -3658,6 +3662,7 @@
         "offset": 569
       },
       "behaviorStatus": "not-run",
+      "reviewRecord": "stock-source-review.md#stock-source-review",
       "blockers": [
         "source-certification",
         "dialect-certification",
