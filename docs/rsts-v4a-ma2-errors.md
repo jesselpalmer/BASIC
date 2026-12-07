@@ -45,8 +45,9 @@ zero. The other recorded pairs each produced equal RUN bodies.
 
 Top-level `ON ERROR GOTO label` installs a run-owned handler. `ON ERROR GOTO 0`
 disables it. Disabling an active handler reissues the original fault at its
-source location and ends the run. An armed handler transfers on negative
-`SQR` (54) and out-of-range array subscripts (55). Bare signed-word `ERR` and
+source location and ends the run. An armed handler transfers on out-of-range
+`CHR$` conversion (51), negative `SQR` (54), and out-of-range array subscripts
+(55). Bare signed-word `ERR` and
 `ERL` record the latest trapped error number and faulting label, including the
 definition label for a fault in a function body. Both start at zero on every
 selected run. They can precede compact clause words such as `THEN` and `TO`
@@ -68,10 +69,11 @@ The selected runner stops with its source-located diagnostic on an unarmed
 error or another fault during handling. The archived monitor's default
 continuation value for negative `SQR` is outside this slice. Assignment and
 PRINT keep their existing commit points. `READ` consumes the current DATA item
-before computing the target subscript. The selected handler mapping covers the
-two recorded runtime events. Archived sequential-file errors have separate
-reference captures. ANIMAL’s full save, reload, and fallback sequence still
-requires verification. [File-channel evidence](rsts-v4a-ma2-file-channels.md) ·
+before computing the target subscript. The selected handler mapping also covers
+`CHR$` conversion from the character-code archive. Archived sequential-file
+errors have separate reference captures. ANIMAL’s full save, reload, and fallback sequence still
+requires verification. [Character-code evidence](rsts-v4a-ma2-character-codes.md) ·
+[File-channel evidence](rsts-v4a-ma2-file-channels.md) ·
 [ANIMAL source review](animal-source-review.md#execution-evidence-still-required)
 
 ## Replay

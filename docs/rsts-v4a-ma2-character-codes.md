@@ -1,6 +1,6 @@
 # Character-code conversions on archived RSTS V4A-12 MA2
 
-Eight authored BASIC-PLUS programs ran on the reconstructed `RSTS V4A-12
+Twelve authored BASIC-PLUS programs ran on the reconstructed `RSTS V4A-12
 V4A12MA2` image. The terminal reference records exact source keystrokes, entry
 responses, LIST output, and two identical RUN bodies for each program.
 [Terminal reference](rsts-v4a-ma2-character-codes-reference.json) ·
@@ -24,20 +24,48 @@ probes use `ON ERROR GOTO 100` and `RESUME 50`.
 [Signed-word conversion](rsts-v4a-ma2-word-scalars.md#arithmetic-and-error-paths) ·
 [Archived error handlers](rsts-v4a-ma2-errors.md)
 
-## ASCII results and PRINT
+## ASCII, LEN and PRINT
 
-| Probe    | Archived observation                                                                                                      |
-| -------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `ASCEMP` | `ASCII("AB")` returns 65 and `LEN(CHR$(0)+"X")` returns 2. `ASCII("")` returns 0 with no handler output.                  |
-| `ASCWOR` | `ASCII("A")/2` prints 32 and `ASCII("A")+.5` prints 65.5. `ASCII("A")+3/2` prints 66, while `3/2+ASCII("A")` prints 66.5. |
-| `CHRADJ` | `PRINT "["CHR$(65%)"]"` prints `[A]` followed by CR LF. `PRINT "A";CHR$(7%);"B"` emits A, BEL (byte 7), B, and CR LF.     |
+| Probe    | Archived observation                                                                                                                                                                                                  |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ASCEMP` | `ASCII("AB")` returns 65 and `LEN(CHR$(0)+"X")` returns 2. `ASCII("")` returns 0 with no handler output.                                                                                                              |
+| `ASCWOR` | `ASCII("A")/2` prints 32 and `ASCII("A")+.5` prints 65.5. `ASCII("A")+3/2` prints 66, while `3/2+ASCII("A")` prints 66.5.                                                                                             |
+| `CHRADJ` | `PRINT "["CHR$(65%)"]"` prints `[A]` followed by CR LF. `PRINT "A";CHR$(7%);"B"` emits A, BEL (byte 7), B, and CR LF.                                                                                                 |
+| `LENWOR` | LEN returns a word, counts trailing spaces and accepts the empty string. Its argument also uses word mode.                                                                                                            |
+| `CHRCOL` | `ASCII(CHR$(135))` returns 135. Between A and B on the console, that string emits BEL. A subsequent `TAB(3)` inserts one space before C.                                                                              |
+| `CHRPAR` | Printing every value from 160 through 254 emits printable ASCII bytes 32 through 126 in order.                                                                                                                        |
+| `CHRBND` | A typed numeric DEF formal works inside `CHR$` and a string-array subscript. Concatenation and equality preserve high and zero bytes. A numeric comparison beginning with `ASCII(CHR$(1))` equals `3/2` in word mode. |
 
-The operand order in `ASCWOR` shows the same bare-literal behavior as the
-archived signed-word expressions. The `CHRADJ` transcript records the terminal
-control byte directly. The probes cover only the shown conversion, error, and
-terminal paths. Public MA2 execution of both intrinsics remains unsupported.
-[Signed-word literal mode](rsts-v4a-ma2-word-scalars.md#literal-mode-and-comparisons) ·
-[Current internal string helper limits](string-conformance.md#closed-implementation-boundary)
+`ASCII` and `LEN` return signed words and switch bare whole literals to word
+mode from the function name, including inside nested arguments. The operand
+order in `ASCWOR` and `LENWOR` demonstrates the change. `LEN("ABC")/2`
+returns 1, `LEN("ABC")+3/2` returns 4, and `3/2+LEN("ABC")` returns 4.5.
+`ASCII(CHR$(3/2*2))` and `LEN(MID("ABCDE",1,3/2*2))` both return 2. `CHRADJ`,
+`CHRCOL` and `CHRPAR` record terminal bytes directly.
+[Signed-word literal mode](rsts-v4a-ma2-word-scalars.md#literal-mode-and-comparisons)
+
+## Selected interpreter behavior
+
+Choose `basic-plus-v4a12-ma2` to run these numbered programs. `CHR$` accepts
+one numeric expression and preserves the low byte after signed-word
+conversion. `ASCII` and `LEN` accept one selected string expression.
+`ASCII` reads the first byte or returns zero for an empty string, and `LEN`
+counts all bytes. These operations support selected scalars, array elements,
+concatenation and slice expressions according to their existing operand rules.
+
+A `CHR$` range failure enters an armed error handler with `ERR=51` and the
+faulting numbered line in `ERL`. Without a handler, execution reports
+`MA2_INTEGER_CONVERSION` at the numeric argument. A failed assignment keeps
+the previous value, and a failed PRINT writes no part of its item list.
+
+Ordinary PRINT displays the verified printable bytes and BEL, including the
+high-bit forms captured by the archive. It strips that parity bit at the
+terminal boundary. Stored strings, equality, length and character-code
+inspection preserve every byte. Other controls and DEL are outside the
+selected PRINT domain. The host API uses LF for logical newlines.
+[Language reference](language-v1.md#selected-basic-plus-character-codes) ·
+[Selected error handling](rsts-v4a-ma2-errors.md#selected-interpreter-behavior) ·
+[Terminal text domain](print-layout-conformance.md#closed-implementation-subset)
 
 ## Replay
 

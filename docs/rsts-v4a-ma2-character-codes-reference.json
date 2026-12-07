@@ -93,6 +93,73 @@
       "entryResponses": [],
       "listing": "10 ON ERROR GOTO 100\r\n20 PRINT ASCII(CHR$(32767.75))\r\n30 PRINT ASCII(CHR$(-32768.75))\r\n40 PRINT ASCII(CHR$(-32769))\r\n50 END\r\n100 PRINT ERR;ERL:RESUME 50\r\n",
       "runs": [" 255 \r\n 0 \r\n 51  40 \r\n", " 255 \r\n 0 \r\n 51  40 \r\n"]
+    },
+    {
+      "name": "LENWOR",
+      "keys": [
+        "10 PRINT LEN(\"ABC\")/2;LEN(\"ABC\")+3/2;3/2+LEN(\"ABC\");LEN(\"\")\r",
+        "20 PRINT ASCII(CHR$(3/2*2));LEN(CHR$(3/2*2));LEN(CHR$(0)+\"A\")\r",
+        "30 PRINT LEN(MID(\"ABCDE\",1,3/2*2));LEN(\"AB \")\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT LEN(\"ABC\")/2;LEN(\"ABC\")+3/2;3/2+LEN(\"ABC\");LEN(\"\")\r\n20 PRINT ASCII(CHR$(3/2*2));LEN(CHR$(3/2*2));LEN(CHR$(0)+\"A\")\r\n30 PRINT LEN(MID(\"ABCDE\",1,3/2*2));LEN(\"AB \")\r\n40 END\r\n",
+      "runs": [
+        " 1  4  4.5  0 \r\n 2  1  2 \r\n 2  3 \r\n",
+        " 1  4  4.5  0 \r\n 2  1  2 \r\n 2  3 \r\n"
+      ]
+    },
+    {
+      "name": "CHRCOL",
+      "keys": [
+        "10 PRINT ASCII(CHR$(135))\r",
+        "20 PRINT \"A\";CHR$(135);\"B\";\r",
+        "30 PRINT TAB(3);\"C\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT ASCII(CHR$(135))\r\n20 PRINT \"A\";CHR$(135);\"B\";\r\n30 PRINT TAB(3);\"C\"\r\n40 END\r\n",
+      "runs": [" 135 \r\nA\u0007B C\r\n", " 135 \r\nA\u0007B C\r\n"]
+    },
+    {
+      "name": "CHRPAR",
+      "keys": [
+        "10 FOR I=160 TO 191\r",
+        "20 PRINT CHR$(I);\r",
+        "30 NEXT I\r",
+        "40 PRINT\r",
+        "50 FOR I=192 TO 223\r",
+        "60 PRINT CHR$(I);\r",
+        "70 NEXT I\r",
+        "80 PRINT\r",
+        "90 FOR I=224 TO 254\r",
+        "100 PRINT CHR$(I);\r",
+        "110 NEXT I\r",
+        "120 PRINT\r",
+        "130 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 FOR I=160 TO 191\r\n20 PRINT CHR$(I);\r\n30 NEXT I\r\n40 PRINT\r\n50 FOR I=192 TO 223\r\n60 PRINT CHR$(I);\r\n70 NEXT I\r\n80 PRINT\r\n90 FOR I=224 TO 254\r\n100 PRINT CHR$(I);\r\n110 NEXT I\r\n120 PRINT\r\n130 END\r\n",
+      "runs": [
+        " !\"#$%&'()*+,-./0123456789:;<=>?\r\n@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_\r\n`abcdefghijklmnopqrstuvwxyz{|}~\r\n",
+        " !\"#$%&'()*+,-./0123456789:;<=>?\r\n@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_\r\n`abcdefghijklmnopqrstuvwxyz{|}~\r\n"
+      ]
+    },
+    {
+      "name": "CHRBND",
+      "keys": [
+        "10 DIM A$(2)\r",
+        "20 A$(1)=CHR$(193)+CHR$(0)\r",
+        "30 DEF FNA(I%)=ASCII(CHR$(I%))+LEN(A$(I%-64))\r",
+        "40 N%=FNA(65%)\r",
+        "50 PRINT N%;LEN(A$(1));ASCII(LEFT(CHR$(193)+A$(2),1))\r",
+        "60 IF A$(1)=CHR$(193)+CHR$(0) THEN PRINT \"[\"MID(A$(1),1,1)\"]\"\r",
+        "70 IF ASCII(CHR$(1))=3/2 THEN PRINT \"ONE\"\r",
+        "80 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 DIM A$(2)\r\n20 A$(1)=CHR$(193)+CHR$(0)\r\n30 DEF FNA(I%)=ASCII(CHR$(I%))+LEN(A$(I%-64))\r\n40 N%=FNA(65%)\r\n50 PRINT N%;LEN(A$(1));ASCII(LEFT(CHR$(193)+A$(2),1))\r\n60 IF A$(1)=CHR$(193)+CHR$(0) THEN PRINT \"[\"MID(A$(1),1,1)\"]\"\r\n70 IF ASCII(CHR$(1))=3/2 THEN PRINT \"ONE\"\r\n80 END\r\n",
+      "runs": [" 67  2  193 \r\n[A]\r\nONE\r\n", " 67  2  193 \r\n[A]\r\nONE\r\n"]
     }
   ]
 }

@@ -21,6 +21,7 @@ import {BasicSyntaxError} from '../core/diagnostic.ts';
 import {expressionType} from '../core/comparison.ts';
 import {
   isSelectedMa2ErrorRegister,
+  isSelectedMa2StringNumber,
   nativeIntrinsic,
   selectedMa2StringSlice,
 } from '../core/intrinsics.ts';
@@ -1047,6 +1048,8 @@ class Parser {
                 (this.candidate &&
                   (next.value === 'SGN' ||
                     next.value === 'SQR' ||
+                    next.value === 'CHR$' ||
+                    isSelectedMa2StringNumber(next.value) ||
                     isSelectedMa2ErrorRegister(next.value) ||
                     selectedMa2FunctionName.test(next.value) ||
                     selectedMa2StringSlice(next.value) !== undefined)) ||
@@ -1410,7 +1413,10 @@ class Parser {
     if (this.ma2 && token.type === 'KEYWORD') {
       if (
         this.candidate &&
-        (selectedMa2FunctionName.test(token.value) || selectedMa2StringSlice(token.value))
+        (selectedMa2FunctionName.test(token.value) ||
+          token.value === 'CHR$' ||
+          isSelectedMa2StringNumber(token.value) ||
+          selectedMa2StringSlice(token.value))
       )
         return this.call();
       if (this.candidate && (token.value === 'RND' || isSelectedMa2ErrorRegister(token.value))) {
@@ -1453,7 +1459,7 @@ class Parser {
     const open = this.expect('PUNCTUATION', '(', `Expected ( after ${name.value}`);
     return this.nested(open, () => {
       const args = this.wordOperands(
-        this.candidate && selectedMa2FunctionName.test(name.value),
+        this.candidate && (selectedMa2FunctionName.test(name.value) || name.value === 'CHR$'),
         () => {
           const expressions: Expression[] = [];
           if (!this.at('PUNCTUATION', ')')) {

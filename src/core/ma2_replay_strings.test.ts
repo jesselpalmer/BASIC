@@ -2,6 +2,7 @@ import {describe, expect, test} from 'bun:test';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import * as publicAPI from '../index.ts';
+import {BASIC_PLUS_STRING_LIMIT} from './basic_plus_strings.ts';
 import {preflightBasicPlusMa2Candidate} from '../parser/ma2_candidate_support.ts';
 import {readSelectedMa2Input} from './ma2_statement_input.ts';
 import {SelectedMa2StringState} from './ma2_replay_strings.ts';
@@ -88,32 +89,56 @@ describe('selected MA2 replay string state', () => {
     expect(state.snapshot()).toEqual([]);
   });
 
-  test('rejects a malformed slice call before validating or evaluating indices', () => {
-    const program = publicAPI.parseProgram('10 PRINT MID("ABC",2,1)', {
-      dialect: 'basic-plus-v4a12-ma2',
-    });
-    const statement = program.lines[0].statement;
-    const operand = statement.type === 'PrintStatement' ? statement.items[0] : undefined;
-    if (operand?.type !== 'CallExpression') throw Error('Expected a slice call');
-
-    const calls: string[] = [];
-    const state = new SelectedMa2StringState(undefined, {
-      validate: () => calls.push('validate'),
-      evaluate: () => {
-        calls.push('evaluate');
-        return 2;
-      },
-    });
-    const incomplete = {...operand, arguments: operand.arguments.slice(0, 2)};
-
-    try {
-      state.resolve(incomplete);
-      throw new Error('Expected the string state to reject the malformed call');
-    } catch (error) {
-      expect(error).toMatchObject({
-        diagnostic: {code: 'UNSUPPORTED_MA2_STRING', label: 10, line: 1, column: 10},
-      });
-    }
-    expect(calls).toEqual([]);
+  test('joins scalar strings and preserves the target after a concatenation limit', () => {
+    const state = new SelectedMa2StringState();
+    const program = publicAPI.parseProgram('10 A$="A"+("B"+"C")\n20 A$=A$+"X"');
+    const complete = program.lines[0].statement;
+    const oversized = program.lines[1].statement;
+    if (complete.type !== 'LetStatement' || oversized.type !== 'LetStatement')
+      throw Error('Expected string assignments');
+    state.assignSource(complete);
+    expect(state.readScalar('A$')).toBe('ABC');
+    const limit = 'X'.repeat(BASIC_PLUS_STRING_LIMIT);
+    state.commitInput(input(), {kind: 'value', target: 'A$', value: limit});
+    expect(() => state.assignSource(oversized)).toThrow('exceeds the byte-string limit');
+    expect(state.readScalar('A$')).toBe(limit);
   });
+
+  test.each([
+    ['MID("ABC",2,1)', 'MID requires 3 arguments', 2],
+    ['CHR$(65)', 'CHR$ requires one argument', 0],
+  ])(
+    'rejects a malformed string call before validating its operands',
+    (expression, message, argumentCount) => {
+      const program = publicAPI.parseProgram('10 PRINT ' + expression, {
+        dialect: 'basic-plus-v4a12-ma2',
+      });
+      const statement = program.lines[0].statement;
+      const operand = statement.type === 'PrintStatement' ? statement.items[0] : undefined;
+      if (operand?.type !== 'CallExpression') throw Error('Expected a string call');
+
+      const calls: string[] = [];
+      const state = new SelectedMa2StringState({
+        validateNumber: () => calls.push('validate'),
+        evaluate: () => {
+          calls.push('evaluate');
+          return 'B';
+        },
+        validateArray: () => calls.push('validate array'),
+        writeArray: () => calls.push('write array'),
+        markWordLiterals: () => {},
+      });
+      const incomplete = {...operand, arguments: operand.arguments.slice(0, argumentCount)};
+
+      try {
+        state.resolve(incomplete);
+        throw new Error('Expected the string state to reject the malformed call');
+      } catch (error) {
+        expect(error).toMatchObject({
+          diagnostic: {code: 'UNSUPPORTED_MA2_STRING', label: 10, line: 1, column: 10, message},
+        });
+      }
+      expect(calls).toEqual([]);
+    },
+  );
 });

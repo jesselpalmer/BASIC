@@ -14,7 +14,6 @@ import {SelectedMa2StringState} from './ma2_replay_strings.ts';
 import {selectedMa2CandidateImages} from './ma2_using_image.ts';
 import {abortError} from './cancellation.ts';
 import {expressionType} from './comparison.ts';
-import {truncateMa2ToWord} from './ma2_word_conversion.ts';
 import type {Comparison, Expression, Host, Location, NodeOf, ParsedLine} from './types.ts';
 import type {Instruction} from './instructions.ts';
 
@@ -68,38 +67,24 @@ function prepareSelectedMa2Program(
     nextRandom: entropyHost ? nextRandom : undefined,
     functions: candidate.functions,
     errorRegisters,
+    strings: {
+      validateOperand: (expression, formal): void => strings.validateOperand(expression, formal),
+      readScalar: (name): string => strings.readScalar(name),
+    },
   });
-  const strings = new SelectedMa2StringState(
-    {
-      validate: (reference) => state.validateStringReference(reference),
-      read: (reference) => {
-        const result = state.readStringNode(reference);
-        if (result.kind !== 'value') return fail(result, reference.location);
-        return result.value;
-      },
-      write: (reference, value) => {
-        const result = state.writeStringNode(reference, value);
-        if (result.kind !== 'value') fail(result, reference.location);
-      },
+  const strings = new SelectedMa2StringState({
+    validateArray: (reference, formal) => state.validateStringReference(reference, formal),
+    writeArray: (reference, value) => {
+      const result = state.writeStringNode(reference, value);
+      if (result.kind !== 'value') fail(result, reference.location);
     },
-    {
-      validate: (expression) => state.validateNode(expression),
-      evaluate: (expression) => {
-        const result = state.evaluateNode(expression);
-        if (result.kind !== 'value') return fail(result, expression.location);
-        const converted = truncateMa2ToWord(result.value.words);
-        if (converted.kind !== 'value')
-          throw new BasicRuntimeError(
-            'MA2_INTEGER_CONVERSION',
-            'MA2 slice index cannot be converted to a signed word',
-            expression.location.start,
-            expression.location.label,
-          );
-        return converted.value;
-      },
+    validateNumber: (expression, formal) => state.validateNode(expression, formal),
+    markWordLiterals: (expressions) => state.markWordLiterals(expressions),
+    evaluate: (expression) => {
+      const result = state.evaluateStringNode(expression);
+      return result.kind === 'value' ? result.value : fail(result, expression.location);
     },
-    (expressions) => state.markWordLiterals(expressions),
-  );
+  });
   const data = new SelectedMa2Data(candidate.lines, state, strings);
   const chunks: string[] = [];
   let outputLength = 0;

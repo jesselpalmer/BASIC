@@ -1,8 +1,4 @@
-import {
-  BASIC_PLUS_STRING_LIMIT,
-  basicPlusStringLength,
-  sliceSelectedMa2String,
-} from './basic_plus_strings.ts';
+import {BASIC_PLUS_STRING_LIMIT, basicPlusStringLength} from './basic_plus_strings.ts';
 import {compareBasicPlusStringRelation} from './comparison.ts';
 import {BasicRuntimeError, BasicSyntaxError} from './diagnostic.ts';
 import {selectedMa2StringSlice} from './intrinsics.ts';
@@ -17,15 +13,12 @@ function unsupported(message: string, location: Location): never {
 
 const shortStringName = /^[A-Z][0-9]?\$$/;
 
-interface StringArrayAccess {
-  validate(reference: NodeOf<'ArrayReference'>): void;
-  read(reference: NodeOf<'ArrayReference'>): string;
-  write(reference: NodeOf<'ArrayReference'>, value: string): void;
-}
-
-interface StringSliceIndices {
-  validate(expression: Expression): void;
-  evaluate(expression: Expression): number;
+interface StringExpressionAccess {
+  validateArray(reference: NodeOf<'ArrayReference'>, formal?: string): void;
+  writeArray(reference: NodeOf<'ArrayReference'>, value: string): void;
+  validateNumber(expression: Expression, formal?: string): void;
+  markWordLiterals(expressions: readonly Expression[]): void;
+  evaluate(expression: Expression): string;
 }
 
 type StringStep = Expression | {combine: NodeOf<'BinaryExpression'>};
@@ -47,11 +40,7 @@ function* stringSteps(expression: Expression): Generator<StringStep> {
 export class SelectedMa2StringState {
   readonly #values = new Map<string, string>();
 
-  constructor(
-    private readonly arrays?: StringArrayAccess,
-    private readonly sliceIndices?: StringSliceIndices,
-    private readonly markWordLiterals?: (expressions: readonly Expression[]) => void,
-  ) {}
+  constructor(private readonly expressions?: StringExpressionAccess) {}
 
   reset(): void {
     this.#values.clear();
@@ -63,21 +52,22 @@ export class SelectedMa2StringState {
 
   validateAssignment(statement: NodeOf<'LetStatement'>): void {
     const {target, expression} = statement;
-    if (!shortStringName.test(target.name) || (target.type !== 'Variable' && !this.arrays))
+    if (!shortStringName.test(target.name) || (target.type !== 'Variable' && !this.expressions))
       unsupported(
         'Selected string assignment requires a short scalar target or selected array',
         target.location,
       );
-    if (target.type === 'ArrayReference') this.arrays!.validate(target);
+    if (target.type === 'ArrayReference') this.expressions!.validateArray(target);
     this.validateOperand(expression);
   }
 
   /** Validate the whole source before writes, then copy the current string value. */
   assignSource(statement: NodeOf<'LetStatement'>): void {
     this.validateAssignment(statement);
-    const value = this.joinTerms(statement.expression);
+    const value = this.evaluate(statement.expression);
     this.#validate(value, statement.expression.location);
-    if (statement.target.type === 'ArrayReference') this.arrays!.write(statement.target, value);
+    if (statement.target.type === 'ArrayReference')
+      this.expressions!.writeArray(statement.target, value);
     else this.#values.set(statement.target.name, value);
   }
 
@@ -93,32 +83,40 @@ export class SelectedMa2StringState {
     this.#values.set(statement.target.name, result.value);
   }
 
-  validateOperand(expression: Expression): void {
-    this.validateExpressions([expression]);
+  validateOperand(expression: Expression, formal?: string): void {
+    this.validateExpressions([expression], formal);
   }
 
-  private validateExpressions(expressions: readonly Expression[]): void {
-    this.markWordLiterals?.(expressions);
+  private validateExpressions(expressions: readonly Expression[], formal?: string): void {
+    this.expressions?.markWordLiterals(expressions);
     for (const expression of expressions)
-      for (const step of stringSteps(expression)) if (!('combine' in step)) this.validateTerm(step);
+      for (const step of stringSteps(expression))
+        if (!('combine' in step)) this.validateTerm(step, formal);
   }
 
-  private validateTerm(expression: Expression): void {
-    if (expression.type === 'CallExpression' && this.sliceIndices) {
+  private validateTerm(expression: Expression, formal?: string): void {
+    if (expression.type === 'CallExpression' && this.expressions) {
       const slice = selectedMa2StringSlice(expression.name);
       if (slice) {
         if (expression.arguments.length !== slice.arity)
           unsupported(`${slice.name} requires ${slice.arity} arguments`, expression.nameLocation);
         const [source, ...indices] = expression.arguments;
-        for (const step of stringSteps(source)) if (!('combine' in step)) this.validateAtom(step);
-        for (const index of indices) this.sliceIndices.validate(index);
+        for (const step of stringSteps(source))
+          if (!('combine' in step)) this.validateAtom(step, formal);
+        for (const index of indices) this.expressions.validateNumber(index, formal);
         return;
       }
     }
-    this.validateAtom(expression);
+    this.validateAtom(expression, formal);
   }
 
-  private validateAtom(expression: Expression): void {
+  private validateAtom(expression: Expression, formal?: string): void {
+    if (this.expressions && expression.type === 'CallExpression' && expression.name === 'CHR$') {
+      if (expression.arguments.length !== 1)
+        unsupported('CHR$ requires one argument', expression.nameLocation);
+      this.expressions.validateNumber(expression.arguments[0], formal);
+      return;
+    }
     if (expression.type === 'StringLiteral') {
       this.#validate(expression.value, expression.location);
       return;
@@ -126,9 +124,9 @@ export class SelectedMa2StringState {
     if (
       expression.type === 'ArrayReference' &&
       shortStringName.test(expression.name) &&
-      this.arrays
+      this.expressions
     ) {
-      this.arrays.validate(expression);
+      this.expressions.validateArray(expression, formal);
       return;
     }
     if (expression.type !== 'Variable' || !shortStringName.test(expression.name))
@@ -137,6 +135,11 @@ export class SelectedMa2StringState {
 
   resolve(expression: Expression): string {
     this.validateOperand(expression);
+    return this.evaluate(expression);
+  }
+
+  private evaluate(expression: Expression): string {
+    if (this.expressions) return this.expressions.evaluate(expression);
     return this.joinTerms(expression);
   }
 
@@ -157,7 +160,11 @@ export class SelectedMa2StringState {
         }
         lengths.push(length);
       } else {
-        const value = this.resolveTerm(step);
+        // The fallback validator admits only string literals and scalar names.
+        const value =
+          step.type === 'StringLiteral'
+            ? step.value
+            : this.readScalar((step as NodeOf<'Variable'>).name);
         chunks.push(value);
         lengths.push(value.length);
       }
@@ -165,28 +172,10 @@ export class SelectedMa2StringState {
     return chunks.join('');
   }
 
-  private resolveTerm(expression: Expression): string {
-    if (expression.type === 'CallExpression') {
-      const [source, first, count] = expression.arguments;
-      const text = this.joinTerms(source);
-      const index = this.sliceIndices!.evaluate(first);
-      const start = expression.name === 'LEFT' ? 1 : index;
-      const defaultLength = expression.name === 'LEFT' ? index : BASIC_PLUS_STRING_LIMIT;
-      const length = count ? this.sliceIndices!.evaluate(count) : defaultLength;
-      const result = sliceSelectedMa2String(text, start, length);
-      if (result.kind !== 'value') unsupported(result.reason, source.location);
-      return result.value;
-    }
-    return this.resolveAtom(expression);
-  }
-
-  private resolveAtom(expression: Expression): string {
-    if (expression.type === 'StringLiteral') return expression.value;
-    if (expression.type === 'ArrayReference') return this.arrays!.read(expression);
-    if (expression.type !== 'Variable') throw Error('Validated string operand changed');
+  readScalar(name: string): string {
     // BASIC-PLUS §§2.5.2/3.6.2/5.1.2 read an unassigned string as empty.
     // Keep the default implicit so a read does not become a stored assignment.
-    return this.#values.get(expression.name) ?? '';
+    return this.#values.get(name) ?? '';
   }
 
   validateReplay(condition: Comparison): void {
@@ -197,8 +186,8 @@ export class SelectedMa2StringState {
 
   compareReplay(condition: Comparison): boolean {
     this.validateReplay(condition);
-    const left = this.joinTerms(condition.left);
-    const right = this.joinTerms(condition.right);
+    const left = this.evaluate(condition.left);
+    const right = this.evaluate(condition.right);
     // Equality and inequality accept the complete selected byte domain.
     const result = compareBasicPlusStringRelation(left, condition.operator, right);
     if (result.kind !== 'value') unsupported(result.reason, condition.location);

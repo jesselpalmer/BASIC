@@ -1,19 +1,20 @@
 import {BasicRuntimeError} from './diagnostic.ts';
 import type {Location} from './types.ts';
 
+const diagnosticCodes = {
+  51: 'MA2_INTEGER_CONVERSION',
+  54: 'MA2_NUMERIC_EVENT',
+  55: 'MA2_SUBSCRIPT_BOUNDS',
+} as const;
+
 /** Runtime events with a verified selected MA2 error-handler number. */
 export class SelectedMa2ErrorEvent extends BasicRuntimeError {
   constructor(
-    readonly errorNumber: 54 | 55,
+    readonly errorNumber: keyof typeof diagnosticCodes,
     message: string,
     location: Location,
   ) {
-    super(
-      errorNumber === 54 ? 'MA2_NUMERIC_EVENT' : 'MA2_SUBSCRIPT_BOUNDS',
-      message,
-      location.start,
-      location.label,
-    );
+    super(diagnosticCodes[errorNumber], message, location.start, location.label);
   }
 }
 
