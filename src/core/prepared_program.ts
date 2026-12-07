@@ -8,7 +8,8 @@ import {sameTree} from '../parser/canonical_tree.ts';
 import {preflightBasicPlusMa2Candidate} from '../parser/ma2_candidate_support.ts';
 import type {Instruction} from './instructions.ts';
 import type {LoopPair} from './loops.ts';
-import type {ArrayDeclaration, Dialect, NodeOf, ParsedLine, Program} from './types.ts';
+import type {ArrayDeclaration, Dialect, ParsedLine, Program} from './types.ts';
+import type {Ma2Function} from './ma2_function_numbers.ts';
 
 /** A snapshot and its derived lookup tables always travel together. */
 export interface PreparedProgram {
@@ -29,7 +30,7 @@ export type PreparedMa2Candidate = Pick<
   readonly source: string;
   readonly lines: readonly ParsedLine[];
   readonly arrayDeclarations: readonly ArrayDeclaration[];
-  readonly functions: ReadonlyMap<string, NodeOf<'DefStatement'>>;
+  readonly functions: ReadonlyMap<string, Ma2Function>;
 };
 
 // A nominal, source-bound internal Program transport. No caller-owned tree or

@@ -101,9 +101,34 @@ covered by the compatible probes. It supports explicit `%` literals inside
 function bodies and arguments, keeps its existing whole-source checks, and
 stops at numeric execution errors. The archived entry warnings and continuation
 paths remain archive evidence. Numeric expression results such as `3.5` are
-usable in assignments and ordinary `PRINT`. String results or parameters,
-zero or multiple arguments, and the `FNEND` block cases remain outside this
-slice. [Selected numeric PRINT](rsts-v4a-ma2-float-print.md#selected-profile-implementation)
+usable in assignments and ordinary `PRINT`.
+[Selected numeric PRINT](rsts-v4a-ma2-float-print.md#selected-profile-implementation)
+
+## Straight-line numeric blocks in the selected interpreter
+
+The selected interpreter runs the numbered numeric bodies in `FALLTH`,
+`CASTBL`, and the V04B-17 `multilineBody` comparison. A block's last assignment
+sets its result. Earlier numeric scalar assignments run left to right,
+including colon-separated assignments. Updates to the formal stay local to the
+call. Updates to other numeric scalars remain visible after each assignment.
+
+The `LETBLK` capture verifies that a jump to the numbered DEF header skips
+the body in ordinary flow and that both ordinary and result assignments can
+use an explicit `LET`. The `BLMODE` capture verifies that each assignment
+starts a fresh literal mode and that word operands can switch it within the
+right-hand side. `BLFWOR` enters the floating scalar assignment before the
+block header, then lists the sorted program and returns the signed-word
+arithmetic result. `BLFARG` uses an explicit word literal when updating a
+floating formal. `BLTYES` verifies that a block can have a floating formal and word
+result or a word formal and floating result. The `BLKERR` capture reports
+division by zero on the body's numbered line. The selected interpreter locates
+the error at the operator and preserves completed global assignments.
+
+Block admission covers scalar arithmetic and supports the same typed numeric
+names as expression functions. Direct transfers into body labels, branches in
+bodies, intrinsic and user-function calls in bodies, array operations, string
+parameters and results, and multi-argument definitions remain archival
+observations. [Language reference](language-v1.md#selected-basic-plus-numeric-functions)
 
 ## Replay
 

@@ -1,6 +1,7 @@
 import {BasicSyntaxError} from '../core/diagnostic.ts';
 import type {Dialect, NodeOf, ParsedLine, SimpleStatement} from '../core/types.ts';
 import type {Instruction} from '../core/instructions.ts';
+import type {Ma2BlockFunction, Ma2Function} from '../core/ma2_function_numbers.ts';
 import {selectedMa2FunctionName} from './lexical_policy.ts';
 import {validateBasicPlusMa2Candidate} from './ma2_candidate_validation.ts';
 
@@ -9,6 +10,7 @@ const candidateStatements = new Set<SimpleStatement['type']>([
   'DimStatement',
   'DataStatement',
   'DefStatement',
+  'DefBlockStatement',
   'ReadStatement',
   'RestoreStatement',
   'ChangeStatement',
@@ -53,15 +55,26 @@ export function preflightBasicPlusMa2Candidate(
         statement.location.label,
       );
   }
-  return Object.freeze({...candidate, functions: bindFunctions(candidate.instructions)});
+  return Object.freeze({
+    ...candidate,
+    functions: bindFunctions(candidate.instructions, candidate.blocks),
+  });
 }
 
 function bindFunctions(
   instructions: readonly Instruction[],
-): ReadonlyMap<string, NodeOf<'DefStatement'>> {
-  const definitions = new Map<string, NodeOf<'DefStatement'>>();
+  blocks: ReadonlyMap<NodeOf<'DefBlockStatement'>, Ma2BlockFunction>,
+): ReadonlyMap<string, Ma2Function> {
+  const definitions = new Map<string, Ma2Function>();
   for (const {statement} of instructions) {
-    if (statement.type !== 'DefStatement') continue;
+    if (statement.type === 'LetStatement' && selectedMa2FunctionName.test(statement.target.name))
+      throw new BasicSyntaxError(
+        'UNSUPPORTED_MA2_FUNCTION',
+        'Function-result assignment requires a matching block DEF',
+        statement.target.location.start,
+        statement.target.location.label,
+      );
+    if (statement.type !== 'DefStatement' && statement.type !== 'DefBlockStatement') continue;
     if (definitions.has(statement.name))
       throw new BasicSyntaxError(
         'DUPLICATE_FUNCTION',
@@ -69,7 +82,10 @@ function bindFunctions(
         statement.location.start,
         statement.location.label,
       );
-    definitions.set(statement.name, statement);
+    definitions.set(
+      statement.name,
+      statement.type === 'DefBlockStatement' ? blocks.get(statement)! : statement,
+    );
   }
   for (const {statement} of instructions) {
     const pending: unknown[] = [statement];

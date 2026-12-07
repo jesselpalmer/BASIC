@@ -8,7 +8,13 @@ import {compareValues, compareMa2Relation, type Ma2RelationResult} from './compa
 import {firstMa2Literal} from './foreign_literal.ts';
 import {truncateMa2ToWord} from './ma2_word_conversion.ts';
 import {basicPlusWordArithmetic, basicPlusWordNegate} from './basic_plus_words.ts';
-import {markMa2WordLiterals, type Ma2WordLiterals} from './ma2_function_numbers.ts';
+import {
+  markMa2WordLiterals,
+  maxMa2FunctionBodyNodes,
+  type Ma2BlockAssignment,
+  type Ma2Function,
+  type Ma2WordLiterals,
+} from './ma2_function_numbers.ts';
 import {isSelectedMa2ErrorRegister, nativeIntrinsic, type Ma2ErrorRegister} from './intrinsics.ts';
 import {EduSystem30Random} from './edusystem30_rng.ts';
 import {
@@ -111,7 +117,8 @@ function binary(node: NodeOf<'BinaryExpression'>, left: BasicValue, right: Basic
 
 type Frame =
   | {node: Expression; ready: boolean}
-  | {ma2FunctionExit: NodeOf<'DefStatement'>}
+  | {ma2FunctionExit: Ma2Function}
+  | {ma2Assignment: Ma2BlockAssignment}
   | {functionName: string; parameter: string; prior: EduSystem30FloatingValue | undefined};
 
 const altairToken = Symbol('altair-evaluator');
@@ -333,15 +340,14 @@ interface EduSystem30Context {
 interface Ma2Context {
   readonly kind: 'ma2-conformance';
   readonly nextRandom?: () => Ma2Value;
-  readonly functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>;
+  readonly functions?: ReadonlyMap<string, Ma2Function>;
   readonly errorRegisters?: Readonly<Record<Ma2ErrorRegister, number>>;
   readonly wordLiterals?: Ma2WordLiterals;
   readonly functionBudget?: {remaining: number};
-  readonly scalars: ReadonlyMap<string, Ma2Number> | null;
+  readonly scalars: Map<string, Ma2Number> | null;
   readonly arrays: ArrayStore | null;
   readonly defaultNumericScalars?: boolean;
 }
-const maxMa2FunctionBodyNodes = 4096;
 const ma2Zero: Ma2Value = Object.freeze({kind: 'ma2', words: Object.freeze([0, 0] as const)});
 type Ma2OperationResult = Ma2BinaryResult | ReturnType<typeof ma2SquareRoot | typeof ma2Unary>;
 type Ma2Failure = Exclude<Ma2OperationResult, {kind: 'value'}>;
@@ -368,7 +374,7 @@ function requireMa2NumericSyntax(
   scalars: boolean,
   arrays: ArrayStore | null = null,
   allowRandom = false,
-  functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>,
+  functions?: ReadonlyMap<string, Ma2Function>,
   formal?: string,
   wordScalars = false,
   allowErrorRegisters = false,
@@ -492,7 +498,7 @@ export function createBasicPlusMa2ArraySession(
     nextRandom?: () => Ma2Value;
     stringArrays?: boolean;
     wordScalars?: boolean;
-    functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>;
+    functions?: ReadonlyMap<string, Ma2Function>;
     errorRegisters?: Readonly<Record<Ma2ErrorRegister, number>>;
   }> = {},
 ) {
@@ -526,15 +532,18 @@ class Ma2ScalarSession {
     private readonly defaultNumericScalars = false,
     private readonly nextRandom?: () => Ma2Value,
     private readonly stringArrays = false,
-    private readonly functions?: ReadonlyMap<string, NodeOf<'DefStatement'>>,
+    private readonly functions?: ReadonlyMap<string, Ma2Function>,
     private readonly wordScalars = false,
     private readonly errorRegisters?: Readonly<Record<Ma2ErrorRegister, number>>,
   ) {
     this.#arrays =
       declarations === null ? null : createBasicPlusMa2ArrayStore(declarations, stringArrays);
     if (wordScalars || errorRegisters || functions?.size) this.#wordLiterals = new WeakSet();
-    for (const definition of functions?.values() ?? [])
+    for (const definition of functions?.values() ?? []) {
+      if (definition.type === 'DefBlockStatement')
+        for (const {expression} of definition.assignments) this.markWordLiterals([expression]);
       this.markWordLiterals([definition.expression]);
+    }
   }
 
   private context(): Ma2Context {
@@ -899,11 +908,11 @@ function evaluateTree(
   let functionCalls = 0;
   // Selected MA2 preflight excludes calls to other FN functions within a body.
   let ma2Formal: {name: string; value: Ma2Number; callLocation: Location} | undefined;
-  const ma2FunctionBudget =
-    context.kind === 'ma2-conformance' && context.functions?.size
-      ? (context.functionBudget ?? {remaining: maxMa2FunctionBodyNodes})
-      : undefined;
-  const wordLiterals = context.kind === 'ma2-conformance' ? context.wordLiterals : undefined;
+  const ma2Context = context.kind === 'ma2-conformance' ? context : undefined;
+  const ma2FunctionBudget = ma2Context?.functions?.size
+    ? (ma2Context.functionBudget ?? {remaining: maxMa2FunctionBodyNodes})
+    : undefined;
+  const wordLiterals = ma2Context?.wordLiterals;
   while (pending.length) {
     const frame = pending.pop()!;
     if ('ma2FunctionExit' in frame) {
@@ -915,6 +924,16 @@ function evaluateTree(
           : ma2Float(result),
       );
       ma2Formal = undefined;
+      continue;
+    }
+    if ('ma2Assignment' in frame) {
+      const {target, expression} = frame.ma2Assignment;
+      const result = values.pop()! as Ma2Number;
+      const value = target.name.endsWith('%')
+        ? ma2SignedWord(result, expression.location, 'assignment value')
+        : ma2Float(result);
+      if (ma2Formal!.name === target.name) ma2Formal!.value = value;
+      else ma2Context!.scalars!.set(target.name, value);
       continue;
     }
     if ('functionName' in frame) {
@@ -1183,6 +1202,12 @@ function evaluateTree(
               {ma2FunctionExit: definition},
               {node: definition.expression, ready: false},
             );
+            if (definition.type === 'DefBlockStatement')
+              for (const assignment of definition.assignments.toReversed())
+                pending.push(
+                  {ma2Assignment: assignment},
+                  {node: assignment.expression, ready: false},
+                );
           } else if (node.name === 'SQR') {
             ma2Operation = {
               result: ma2SquareRoot(ma2Float(values.pop()! as Ma2Number)),

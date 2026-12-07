@@ -918,6 +918,100 @@
         "IMAGINARY SQUARE ROOTS at line 120 \r\nAFTER          40            9 \r\n",
         "IMAGINARY SQUARE ROOTS at line 120 \r\nAFTER          40            9 \r\n"
       ]
+    },
+    {
+      "name": "LETBLK",
+      "keys": [
+        "10 X=8:B=2\r",
+        "20 GOTO 40\r",
+        "30 B=99\r",
+        "40 DEF FNA(X)\r",
+        "50 LET X=X+3:LET B=B+1\r",
+        "60 LET FNA=X+B\r",
+        "70 FNEND\r",
+        "80 PRINT X;B;FNA(2);X;B\r",
+        "90 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 X=8:B=2\r\n20 GOTO 40\r\n30 B=99\r\n40 DEF FNA(X)\r\n50 LET X=X+3:LET B=B+1\r\n60 LET FNA=X+B\r\n70 FNEND\r\n80 PRINT X;B;FNA(2);X;B\r\n90 END\r\n",
+      "runs": [" 8  2  8  8  3 \r\n", " 8  2  8  8  3 \r\n"]
+    },
+    {
+      "name": "BLKERR",
+      "keys": [
+        "10 X=8:B=2:Y=9\r",
+        "20 Y=FNA(2)\r",
+        "30 END\r",
+        "40 DEF FNA(X)\r",
+        "50 X=X+3:B=B+1\r",
+        "60 FNA=1/(X-X)\r",
+        "70 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 X=8:B=2:Y=9\r\n20 Y=FNA(2)\r\n30 END\r\n40 DEF FNA(X)\r\n50 X=X+3:B=B+1\r\n60 FNA=1/(X-X)\r\n70 FNEND\r\n",
+      "runs": ["DIVISION BY 0 at line 60 \r\n", "DIVISION BY 0 at line 60 \r\n"]
+    },
+    {
+      "name": "BLMODE",
+      "keys": [
+        "10 PRINT FNA%(1%);FNB(1)\r",
+        "20 END\r",
+        "30 DEF FNA%(I%)\r",
+        "40 A%=3/2*2:I%=I%+2\r",
+        "50 FNA%=3/2*2+A%+I%\r",
+        "60 FNEND\r",
+        "70 DEF FNB(X)\r",
+        "80 B%=3%/2*2\r",
+        "90 FNB=3%/2*2+B%+X\r",
+        "100 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNA%(1%);FNB(1)\r\n20 END\r\n30 DEF FNA%(I%)\r\n40 A%=3/2*2:I%=I%+2\r\n50 FNA%=3/2*2+A%+I%\r\n60 FNEND\r\n70 DEF FNB(X)\r\n80 B%=3%/2*2\r\n90 FNB=3%/2*2+B%+X\r\n100 FNEND\r\n",
+      "runs": [" 9  5 \r\n", " 9  5 \r\n"]
+    },
+    {
+      "name": "BLTYES",
+      "keys": [
+        "10 PRINT FNA%(2.5),FNB(3%)\r",
+        "20 END\r",
+        "30 DEF FNA%(X)\r",
+        "40 LET FNA%=X+.75\r",
+        "50 FNEND\r",
+        "60 DEF FNB(I%)\r",
+        "70 LET FNB=I%+.75\r",
+        "80 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNA%(2.5),FNB(3%)\r\n20 END\r\n30 DEF FNA%(X)\r\n40 LET FNA%=X+.75\r\n50 FNEND\r\n60 DEF FNB(I%)\r\n70 LET FNB=I%+.75\r\n80 FNEND\r\n",
+      "runs": [" 3             3.75 \r\n", " 3             3.75 \r\n"]
+    },
+    {
+      "name": "BLFWOR",
+      "keys": [
+        "40 B=3%/2*2\r",
+        "60 FNEND\r",
+        "10 PRINT FNA(1)\r",
+        "50 FNA=X+B\r",
+        "30 DEF FNA(X)\r",
+        "20 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNA(1)\r\n20 END\r\n30 DEF FNA(X)\r\n40 B=3%/2*2\r\n50 FNA=X+B\r\n60 FNEND\r\n",
+      "runs": [" 3 \r\n", " 3 \r\n"]
+    },
+    {
+      "name": "BLFARG",
+      "keys": [
+        "10 PRINT FNA(1)\r",
+        "20 END\r",
+        "30 DEF FNA(X)\r",
+        "40 LET X=X+3%\r",
+        "50 LET FNA=X\r",
+        "60 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT FNA(1)\r\n20 END\r\n30 DEF FNA(X)\r\n40 LET X=X+3%\r\n50 LET FNA=X\r\n60 FNEND\r\n",
+      "runs": [" 4 \r\n", " 4 \r\n"]
     }
   ]
 }

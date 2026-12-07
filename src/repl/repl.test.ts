@@ -1,5 +1,6 @@
 import {expect, it} from 'bun:test';
 import {getEventListeners} from 'node:events';
+import defFnReference from '../../docs/rsts-v4a-ma2-def-fn-reference.json' with {type: 'json'};
 import Repl from './repl.ts';
 import {createHost} from '../core/host.ts';
 import type {ProgramFiles} from './program_files.ts';
@@ -46,6 +47,37 @@ it('loads, lists, runs and saves a portable document without normalizing its sou
   expect(s.output.filter((t) => t === 'portable\n')).toHaveLength(2);
   expect(JSON.parse(saved)).toEqual(document);
   expect(s.prompts.filter((p) => p.startsWith('Discard'))).toEqual([]);
+});
+
+it('enters a selected MA2 block in archived key order and runs its numbered body', async () => {
+  const probe = defFnReference.probes.find(({name}) => name === 'BLFWOR')!;
+  const document = {
+    format: 'basic-program',
+    version: 1,
+    dialect: 'basic-plus-v4a12-ma2',
+    source: '90 END',
+  };
+  const {repl, output, errors} = session(
+    [
+      'LOAD "selected.basic.json"',
+      '90',
+      ...probe.keys.map((key) => key.replace(/\r$/, '')),
+      'LIST',
+      'RUN',
+      'RUN',
+      'EXIT',
+      'yes',
+    ],
+    {
+      read: () => Promise.resolve(JSON.stringify(document)),
+      exists: () => Promise.resolve(false),
+      prepareSave: () => Promise.reject(new Error('Unexpected SAVE')),
+    },
+  );
+  expect(await repl.start()).toBe(0);
+  expect(errors).toEqual([]);
+  expect(output).toContain(probe.listing.replaceAll('\r\n', '\n'));
+  expect(output.filter((text) => text === ' 3 \n')).toHaveLength(2);
 });
 
 it('edits incrementally, lists numeric order, and runs fresh snapshots repeatedly', async () => {

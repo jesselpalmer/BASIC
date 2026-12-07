@@ -1,5 +1,5 @@
 import type {Program} from '../core/types.ts';
-import {parseLine} from '../parser/parser.ts';
+import {parseEditableLine} from '../parser/parser.ts';
 import {tokenize} from '../parser/tokenizer.ts';
 import {listContinuation} from '../parser/list_continuation.ts';
 import {createSourceDocument} from '../core/source_document.ts';
@@ -62,7 +62,7 @@ export default class StoredProgram {
       if (this.#lines.delete(Number(source))) this.#verbatim = null;
       return;
     }
-    const line = parseLine(source, {dialect: this.#dialect});
+    const line = parseEditableLine(source, {dialect: this.#dialect});
     if (line && this.#lines.get(line.label) !== line.source) {
       this.#lines.set(line.label, line.source);
       this.#verbatim = null;

@@ -75,6 +75,14 @@ export function createNativeStatementPolicy(services: {
           else context.controlFlow.call(target, statement.location);
           break;
         }
+        case 'DefBlockStatement':
+        case 'FnEndStatement':
+          throw new BasicRuntimeError(
+            'UNSUPPORTED_STATEMENT',
+            'Block DEF and FNEND require the selected BASIC-PLUS profile',
+            statement.location.start,
+            statement.location.label,
+          );
         case 'OnErrorStatement':
         case 'ResumeStatement':
           throw new BasicRuntimeError(

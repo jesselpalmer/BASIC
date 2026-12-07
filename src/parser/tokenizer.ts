@@ -10,7 +10,7 @@ import {BasicSyntaxError} from '../core/diagnostic.ts';
 import {isSelectedMa2ErrorRegister} from '../core/intrinsics.ts';
 import {reservedWords} from '../dictionaries/reserved_words.ts';
 import {numericLiteral} from '../core/numeric_literal.ts';
-import {scannerPolicy, type LexicalPolicy} from './lexical_policy.ts';
+import {scannerPolicy, selectedMa2FunctionName, type LexicalPolicy} from './lexical_policy.ts';
 import {eduSystem30CharacterLiteral} from '../core/edusystem30_floating.ts';
 import {historicalNumericSpelling} from './historical_numeric.ts';
 import {listContinuation, listContinuationEnd} from './list_continuation.ts';
@@ -243,7 +243,11 @@ class Scanner {
       return previous?.type === 'KEYWORD' && previous.value === 'ON';
     }
     if (word === 'ELSE') return this.openConditionals > 0;
-    if (this.statementStart) return entry.role === 'statement';
+    if (this.statementStart)
+      return (
+        entry.role === 'statement' ||
+        (this.policy.blockFunctions === true && selectedMa2FunctionName.test(word))
+      );
     if (entry.role === 'function') return true;
     if (word === 'TO' && this.statementWord === 'CHANGE') return true;
     if (word === 'TO' || word === 'STEP') return this.statementWord === 'FOR';

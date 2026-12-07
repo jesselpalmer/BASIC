@@ -277,8 +277,22 @@ are always floating.
 Preparation binds definitions across the complete source, including lines that
 execution jumps over. It rejects duplicate definitions, undefined calls, wrong
 arity, string arguments and bodies that call `RND` or a user-defined function.
-String parameters and results and function blocks are outside this selected
-subset. [V4A-12 archive observations and implementation scope](rsts-v4a-ma2-def-fn.md)
+
+A numbered `DEF FNA(X)` can also introduce a straight-line numeric block.
+Put the header and `FNEND` on their own numbered lines. Inside the block,
+use numeric scalar assignments and finish with one assignment to the function
+name. Each right-hand side uses numeric literals, scalar reads, and arithmetic.
+Assignments to the parameter affect the current call. Assignments to other
+scalars take effect in program state as the call executes. The result uses the
+same conversion rules as an expression function.
+
+The terminal editor accepts these assignments before their block header is
+entered. Whole-program validation checks their numbered scope before execution.
+
+Ordinary execution steps over the body at the header. Calls execute the
+block inside the calling instruction under its function-work limit. Whole-source
+preparation rejects transfers to a block's body or `FNEND`.
+[V4A-12 archive observations and implementation scope](rsts-v4a-ma2-def-fn.md)
 
 ### Selected BASIC-PLUS signed-word scalars
 

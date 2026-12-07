@@ -46,12 +46,14 @@ import {
 } from './edusystem30_support.ts';
 import {preflightBasicPlusMa2Candidate} from './ma2_candidate_support.ts';
 import {selectedMa2FunctionName} from './lexical_policy.ts';
+import {validateMa2BlockDraft} from './ma2_block_functions.ts';
 
 export {validateProgram} from './program_validation.ts';
 import {tokenize} from './tokenizer.ts';
 
 const maxNesting = 256;
 const comparisonOperators = new Set(['=', '<>', '<', '<=', '>', '>=']);
+const selectedMa2FormalName = /^[A-Z]%?$/;
 
 // Selected inline branches cover the statement forms verified in the V4A capture.
 const selectedMa2InlineBodies = new Set<SimpleStatement['type']>([
@@ -66,9 +68,51 @@ const selectedMa2InlineBodies = new Set<SimpleStatement['type']>([
 ]);
 
 export function parseLine(source: string, options: SourceOptions = {}): ParsedLine | null {
+  return parseNumberedLine(source, options);
+}
+
+/** An edit can precede its block header. Complete source checks the numbered scope. */
+export function parseEditableLine(source: string, options: SourceOptions): ParsedLine | null {
+  try {
+    const line = parseLine(source, options);
+    if (
+      line?.dialect === 'basic-plus-v4a12-ma2' &&
+      lineStatements(line).some(
+        (statement) =>
+          statement.type === 'LetStatement' && selectedMa2FunctionName.test(statement.target.name),
+      )
+    )
+      validateMa2BlockDraft(line.statement);
+    return line;
+  } catch (error) {
+    if (
+      options.dialect !== 'basic-plus-v4a12-ma2' ||
+      !(error instanceof BasicSyntaxError) ||
+      error.diagnostic.code !== 'UNSUPPORTED_NUMERIC_LITERAL' ||
+      error.diagnostic.message !== 'Unsupported MA2 literal: integer-kind'
+    )
+      throw error;
+
+    try {
+      const draft = parseNumberedLine(source, options, true);
+      if (draft) validateMa2BlockDraft(draft.statement);
+      return draft;
+    } catch (draftError) {
+      if (!(draftError instanceof BasicSyntaxError)) throw draftError;
+      throw error;
+    }
+  }
+}
+
+function parseNumberedLine(
+  source: string,
+  options: SourceOptions,
+  draft = false,
+): ParsedLine | null {
   const dialect = validateDialect(options.dialect);
   const selectedMa2 = dialect === 'basic-plus-v4a12-ma2';
-  const lines = new Parser(source, {...options, dialect}, selectedMa2, selectedMa2).parse();
+  const parser = new Parser(source, {...options, dialect}, selectedMa2, selectedMa2);
+  const lines = parser.parse(selectedMa2 && draft ? () => true : undefined);
   if (lines.length > 1) {
     const extra = lines[1];
     throw new BasicSyntaxError(
@@ -140,11 +184,60 @@ export function parseBasicPlusMa2Candidate(
   source: string,
   dialect: Dialect = 'native',
 ): readonly ParsedLine[] {
-  return freezeTree(
-    new Parser(source, {dialect}, true, true)
-      .parse()
-      .sort((left, right) => left.label - right.label),
-  );
+  const parser = new Parser(source, {dialect}, true, true);
+  const scope = source.includes('%')
+    ? ma2BlockBodyScope(ma2BlockBoundaries(parser.tokens))
+    : undefined;
+  return freezeTree(parser.parse(scope).sort((left, right) => left.label - right.label));
+}
+
+type Ma2BlockBoundary = {label: number; opens: boolean};
+
+function atNumberedLineEnd(token?: Token): boolean {
+  return token?.type === 'NEWLINE' || token?.type === 'EOF';
+}
+
+function ma2BlockBoundaries(tokens: readonly Token[]): Ma2BlockBoundary[] {
+  const boundaries: Ma2BlockBoundary[] = [];
+  for (const [index, label] of tokens.entries()) {
+    if (label.type !== 'LABEL') continue;
+    const command = tokens[index + 1];
+    if (command.type !== 'KEYWORD') continue;
+    if (command.value === 'FNEND' && atNumberedLineEnd(tokens[index + 2]))
+      boundaries.push({label: label.value, opens: false});
+    if (command.value !== 'DEF') continue;
+    // A numbered DEF header ends just after its single parenthesized formal.
+    const [name, open, parameter, close, end] = tokens.slice(index + 2, index + 7);
+    if (
+      name?.type === 'KEYWORD' &&
+      selectedMa2FunctionName.test(name.value) &&
+      open?.type === 'PUNCTUATION' &&
+      open.value === '(' &&
+      parameter?.type === 'IDENTIFIER' &&
+      selectedMa2FormalName.test(parameter.value) &&
+      close?.type === 'PUNCTUATION' &&
+      close.value === ')' &&
+      atNumberedLineEnd(end)
+    )
+      boundaries.push({label: label.value, opens: true});
+  }
+  return boundaries;
+}
+
+function ma2BlockBodyScope(boundaries: Ma2BlockBoundary[]) {
+  if (boundaries.length === 0) return undefined;
+  boundaries.sort((left, right) => left.label - right.label);
+  // Source can be entered out of order. The closest earlier label owns the scope.
+  return (label: number): boolean => {
+    let start = 0;
+    let end = boundaries.length;
+    while (start < end) {
+      const middle = start + Math.floor((end - start) / 2);
+      if (boundaries[middle].label < label) start = middle + 1;
+      else end = middle;
+    }
+    return boundaries[start - 1]?.opens ?? false;
+  };
 }
 
 function ma2Parser(
@@ -169,6 +262,7 @@ class Parser {
   branchDepth = 0;
   lineStatementCount = 0;
   allowWordLiterals = false;
+  allowMa2BlockWords = false;
   constructor(
     source: string,
     {line = 1, offset = 0, dialect}: SourceOptions = {},
@@ -222,7 +316,7 @@ class Parser {
   }
 
   atEnd() {
-    return this.at('NEWLINE') || this.at('EOF');
+    return atNumberedLineEnd(this.peek());
   }
 
   atStatementEnd() {
@@ -288,7 +382,7 @@ class Parser {
     }
   }
 
-  parse() {
+  parse(allowsMa2BlockWords?: (label: number) => boolean) {
     const lines: ParsedLine[] = [];
     while (!this.at('EOF')) {
       if (this.at('NEWLINE')) {
@@ -297,6 +391,7 @@ class Parser {
       }
       const label = this.expect('LABEL', undefined, 'Expected a line label');
       this.label = label.value;
+      this.allowMa2BlockWords = allowsMa2BlockWords?.(label.value) ?? false;
       this.lineStatementCount = 0;
       const statement = this.sequence();
       if (!this.atEnd()) {
@@ -423,10 +518,15 @@ class Parser {
       this.fail('UNSUPPORTED_STATEMENT', `Unsupported statement ${JSON.stringify(command.raw)}`);
     }
     this.take();
+    if (this.candidate && selectedMa2FunctionName.test(command.value))
+      return this.assignment(command, command);
     switch (command.value) {
       case 'DEF':
         if (!this.candidate) break;
         return this.functionDefinition(command);
+      case 'FNEND':
+        this.requireOwnFunctionLine(command, 'FNEND');
+        return this.node('FnEndStatement', command, command, {});
       case 'DIM':
         // Native DIM is contextual IDENTIFIER syntax above; the selected
         // historical scanner recognizes it as a statement keyword.
@@ -440,6 +540,15 @@ class Parser {
       case 'RESTORE':
         return this.node('RestoreStatement', command, command, {});
       case 'LET': {
+        const target = this.peek();
+        if (
+          this.candidate &&
+          target.type === 'KEYWORD' &&
+          selectedMa2FunctionName.test(target.value)
+        ) {
+          this.take();
+          return this.assignment(command, target);
+        }
         const name = this.expect('IDENTIFIER', undefined, 'Expected a variable name after LET');
         return this.assignment(command, name);
       }
@@ -657,11 +766,21 @@ class Parser {
     }
   }
 
-  assignment(command: Token, name: TokenOf<'IDENTIFIER'>): NodeOf<'LetStatement'> {
-    const target = this.reference(name);
+  assignment(
+    command: Token,
+    name: TokenOf<'IDENTIFIER'> | TokenOf<'KEYWORD'>,
+  ): NodeOf<'LetStatement'> {
+    const target =
+      name.type === 'IDENTIFIER'
+        ? this.reference(name)
+        : this.node('Variable', name, name, {name: name.value});
     this.expect('OPERATOR', '=', 'Expected = after the variable name');
     const expression = this.wordOperands(
-      this.candidate && target.type === 'Variable' && target.name.endsWith('%'),
+      this.candidate &&
+        target.type === 'Variable' &&
+        (target.name.endsWith('%') ||
+          name.type === 'KEYWORD' ||
+          (this.allowMa2BlockWords && !target.name.endsWith('$'))),
       () => this.expression(),
     );
     const forModifier = this.forModifier(command, expression);
@@ -1110,7 +1229,7 @@ class Parser {
     return this.node('Variable', name, name, {name: name.value});
   }
 
-  functionDefinition(command: Token): NodeOf<'DefStatement'> {
+  functionDefinition(command: Token): NodeOf<'DefStatement'> | NodeOf<'DefBlockStatement'> {
     const name = this.expect(
       this.candidate ? 'KEYWORD' : 'IDENTIFIER',
       undefined,
@@ -1124,11 +1243,14 @@ class Parser {
       );
     this.expect('PUNCTUATION', '(', 'Expected ( after the function name');
     const parameter = this.functionParameter();
-    this.expect('PUNCTUATION', ')', 'Expected ) after the function parameter');
+    const close = this.expect('PUNCTUATION', ')', 'Expected ) after the function parameter');
+    if (this.candidate && this.atEnd()) {
+      this.requireOwnFunctionLine(command, 'DEF');
+      return this.node('DefBlockStatement', command, close, {name: name.value, parameter});
+    }
     this.expect('OPERATOR', '=', 'Expected = before the function body');
     const expression = this.wordOperands(this.candidate, () => this.expression());
-    if (this.candidate && (this.lineStatementCount !== 1 || !this.atEnd()))
-      this.fail('UNSUPPORTED_MA2_FUNCTION', 'Selected MA2 DEF requires its own line', command);
+    if (this.candidate) this.requireOwnFunctionLine(command, 'DEF');
     return this.node('DefStatement', command, expression, {
       name: name.value,
       parameter,
@@ -1136,10 +1258,15 @@ class Parser {
     });
   }
 
+  requireOwnFunctionLine(command: Token, verb: 'DEF' | 'FNEND'): void {
+    if (this.lineStatementCount !== 1 || !this.atEnd())
+      this.fail('UNSUPPORTED_MA2_FUNCTION', `Selected MA2 ${verb} requires its own line`, command);
+  }
+
   functionParameter(): NodeOf<'Variable'> {
     if (!this.candidate) return this.loopVariable();
     const parameter = this.expect('IDENTIFIER', undefined, 'Expected a numeric function parameter');
-    if (!/^[A-Z]%?$/.test(parameter.value))
+    if (!selectedMa2FormalName.test(parameter.value))
       this.fail(
         'UNSUPPORTED_MA2_FUNCTION',
         'Selected MA2 DEF requires a one-letter numeric parameter, optionally suffixed with %',
