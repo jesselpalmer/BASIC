@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "probes": [
+    {
+      "name": "CHRSIM",
+      "keys": [
+        "10 PRINT LEN(CHR$(0));ASCII(CHR$(0));ASCII(CHR$(127));ASCII(CHR$(255))\r",
+        "20 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT LEN(CHR$(0));ASCII(CHR$(0));ASCII(CHR$(127));ASCII(CHR$(255))\r\n20 END\r\n",
+      "runs": [" 1  0  127  255 \r\n", " 1  0  127  255 \r\n"]
+    },
+    {
+      "name": "CHRWRP",
+      "keys": [
+        "10 PRINT ASCII(CHR$(256));ASCII(CHR$(321))\r",
+        "20 PRINT ASCII(CHR$(-1));ASCII(CHR$(-256))\r",
+        "30 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT ASCII(CHR$(256));ASCII(CHR$(321))\r\n20 PRINT ASCII(CHR$(-1));ASCII(CHR$(-256))\r\n30 END\r\n",
+      "runs": [" 0  65 \r\n 255  0 \r\n", " 0  65 \r\n 255  0 \r\n"]
+    },
+    {
+      "name": "CHRFRC",
+      "keys": [
+        "10 PRINT ASCII(CHR$(65.9));ASCII(CHR$(-63.75))\r",
+        "20 PRINT ASCII(CHR$(255.75));ASCII(CHR$(.75))\r",
+        "30 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT ASCII(CHR$(65.9));ASCII(CHR$(-63.75))\r\n20 PRINT ASCII(CHR$(255.75));ASCII(CHR$(.75))\r\n30 END\r\n",
+      "runs": [" 65  193 \r\n 255  0 \r\n", " 65  193 \r\n 255  0 \r\n"]
+    },
+    {
+      "name": "CHRLIM",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 PRINT ASCII(CHR$(32767));ASCII(CHR$(-32768))\r",
+        "30 PRINT ASCII(CHR$(32768))\r",
+        "50 END\r",
+        "100 PRINT ERR;ERL:RESUME 50\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 PRINT ASCII(CHR$(32767));ASCII(CHR$(-32768))\r\n30 PRINT ASCII(CHR$(32768))\r\n50 END\r\n100 PRINT ERR;ERL:RESUME 50\r\n",
+      "runs": [" 255  0 \r\n 51  30 \r\n", " 255  0 \r\n 51  30 \r\n"]
+    },
+    {
+      "name": "ASCEMP",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 PRINT ASCII(\"AB\");LEN(CHR$(0)+\"X\")\r",
+        "30 PRINT ASCII(\"\")\r",
+        "40 END\r",
+        "100 PRINT ERR;ERL:RESUME 40\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 PRINT ASCII(\"AB\");LEN(CHR$(0)+\"X\")\r\n30 PRINT ASCII(\"\")\r\n40 END\r\n100 PRINT ERR;ERL:RESUME 40\r\n",
+      "runs": [" 65  2 \r\n 0 \r\n", " 65  2 \r\n 0 \r\n"]
+    },
+    {
+      "name": "ASCWOR",
+      "keys": [
+        "10 PRINT ASCII(\"A\")/2;ASCII(\"A\")+.5;2/3*3\r",
+        "20 PRINT ASCII(\"A\")+3/2;3/2+ASCII(\"A\")\r",
+        "30 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT ASCII(\"A\")/2;ASCII(\"A\")+.5;2/3*3\r\n20 PRINT ASCII(\"A\")+3/2;3/2+ASCII(\"A\")\r\n30 END\r\n",
+      "runs": [" 32  65.5  2 \r\n 66  66.5 \r\n", " 32  65.5  2 \r\n 66  66.5 \r\n"]
+    },
+    {
+      "name": "CHRADJ",
+      "keys": ["10 PRINT \"[\"CHR$(65%)\"]\"\r", "20 PRINT \"A\";CHR$(7%);\"B\"\r", "30 END\r"],
+      "entryResponses": [],
+      "listing": "10 PRINT \"[\"CHR$(65%)\"]\"\r\n20 PRINT \"A\";CHR$(7%);\"B\"\r\n30 END\r\n",
+      "runs": ["[A]\r\nA\u0007B\r\n", "[A]\r\nA\u0007B\r\n"]
+    },
+    {
+      "name": "CHRNEG",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 PRINT ASCII(CHR$(32767.75))\r",
+        "30 PRINT ASCII(CHR$(-32768.75))\r",
+        "40 PRINT ASCII(CHR$(-32769))\r",
+        "50 END\r",
+        "100 PRINT ERR;ERL:RESUME 50\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 PRINT ASCII(CHR$(32767.75))\r\n30 PRINT ASCII(CHR$(-32768.75))\r\n40 PRINT ASCII(CHR$(-32769))\r\n50 END\r\n100 PRINT ERR;ERL:RESUME 50\r\n",
+      "runs": [" 255 \r\n 0 \r\n 51  40 \r\n", " 255 \r\n 0 \r\n 51  40 \r\n"]
+    }
+  ]
+}
