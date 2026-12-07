@@ -176,6 +176,10 @@ result; the unresolved rows and release blockers below remain authoritative.
 - **dogs.bas:** the [source review](dogs-source-review.md) identifies DIGITAL
   EduSystem 50, source differences and the disk record and terminal dependencies.
   First-run and restart persistence need archived execution.
+- **hello.bas:** the [source review](hello-source-review.md) identifies the
+  printed DIGITAL EduSystem 25 greeting, documents transcription differences,
+  and traces the full-name input and same-line subroutine return dependencies.
+  Original-interpreter replay remains open.
 - **mnoply.bas / mnopfl.bas / life.bas:** verify actual
   file/channel/device/terminal dependencies. Other files use CHAIN and may have
   missing menu targets. External dependencies remain blockers until resolved.
