@@ -67,21 +67,23 @@ const selectedMa2InlineBodies = new Set<SimpleStatement['type']>([
 ]);
 
 export function parseLine(source: string, options: SourceOptions = {}): ParsedLine | null {
-  return parseEditableLine(source, options);
+  return parseNumberedLine(source, options);
 }
 
-/** A selected edit can use the block boundaries already in the stored program. */
-export function parseEditableLine(
+/** An edit can precede its block header. Complete source checks the numbered scope. */
+export function parseEditableLine(source: string, options: SourceOptions): ParsedLine | null {
+  return parseNumberedLine(source, options, true);
+}
+
+function parseNumberedLine(
   source: string,
   options: SourceOptions,
-  storedBoundaries: Iterable<Ma2BlockBoundary> = [],
+  draft = false,
 ): ParsedLine | null {
   const dialect = validateDialect(options.dialect);
   const selectedMa2 = dialect === 'basic-plus-v4a12-ma2';
   const parser = new Parser(source, {...options, dialect}, selectedMa2, selectedMa2);
-  const scope =
-    selectedMa2 && source.includes('%') ? ma2BlockBodyScope([...storedBoundaries]) : undefined;
-  const lines = parser.parse(scope);
+  const lines = parser.parse(selectedMa2 && draft ? () => true : undefined);
   if (lines.length > 1) {
     const extra = lines[1];
     throw new BasicSyntaxError(
@@ -231,7 +233,7 @@ class Parser {
   branchDepth = 0;
   lineStatementCount = 0;
   allowWordLiterals = false;
-  inMa2BlockBody = false;
+  allowMa2BlockWords = false;
   constructor(
     source: string,
     {line = 1, offset = 0, dialect}: SourceOptions = {},
@@ -351,7 +353,7 @@ class Parser {
     }
   }
 
-  parse(isMa2BlockBody?: (label: number) => boolean) {
+  parse(allowsMa2BlockWords?: (label: number) => boolean) {
     const lines: ParsedLine[] = [];
     while (!this.at('EOF')) {
       if (this.at('NEWLINE')) {
@@ -360,7 +362,7 @@ class Parser {
       }
       const label = this.expect('LABEL', undefined, 'Expected a line label');
       this.label = label.value;
-      this.inMa2BlockBody = isMa2BlockBody?.(label.value) ?? false;
+      this.allowMa2BlockWords = allowsMa2BlockWords?.(label.value) ?? false;
       this.lineStatementCount = 0;
       const statement = this.sequence();
       if (!this.atEnd()) {
@@ -749,7 +751,7 @@ class Parser {
         target.type === 'Variable' &&
         (target.name.endsWith('%') ||
           name.type === 'KEYWORD' ||
-          (this.inMa2BlockBody && !target.name.endsWith('$'))),
+          (this.allowMa2BlockWords && !target.name.endsWith('$'))),
       () => this.expression(),
     );
     const forModifier = this.forModifier(command, expression);

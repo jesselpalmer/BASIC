@@ -77,11 +77,12 @@ snapshot executes in numeric label order. Copying, freezing, type inference, and
 evaluation of long flat expressions remain iterative to avoid stack exhaustion.
 
 `parseLine`, `parseProgram`, and `validateProgram` are complementary boundaries,
-not competing parsers. Stored edits use `parseLine`; complete source uses
-`parseProgram`, which calls `validateProgram`. Preparing a caller-supplied
-`Program` also calls `validateProgram` to obtain an independent snapshot. The
-legacy `Basic.readLine` methods use `parseLine` and the runtime's statement
-dispatch; they preserve immediate library behavior without a second executor.
+not competing parsers. Stored edits share single-line parsing and can accept
+selected MA2 block assignments before their header is entered. Complete source
+uses `parseProgram` and checks numbered block scope. Preparing a caller-supplied
+`Program` uses `validateProgram` to obtain an independent snapshot. The legacy
+`Basic.readLine` methods use `parseLine` and the runtime's statement dispatch to
+preserve immediate library behavior.
 
 Prepared indexes and mutable execution state have different lifetimes. Replace
 the prepared program atomically after validation. Reset execution state on every

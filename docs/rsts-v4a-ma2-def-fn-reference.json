@@ -988,12 +988,12 @@
     {
       "name": "BLFWOR",
       "keys": [
-        "10 PRINT FNA(1)\r",
-        "20 END\r",
-        "30 DEF FNA(X)\r",
         "40 B=3%/2*2\r",
+        "60 FNEND\r",
+        "10 PRINT FNA(1)\r",
         "50 FNA=X+B\r",
-        "60 FNEND\r"
+        "30 DEF FNA(X)\r",
+        "20 END\r"
       ],
       "entryResponses": [],
       "listing": "10 PRINT FNA(1)\r\n20 END\r\n30 DEF FNA(X)\r\n40 B=3%/2*2\r\n50 FNA=X+B\r\n60 FNEND\r\n",

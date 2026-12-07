@@ -146,7 +146,20 @@ it('stores MA2 floating block assignments with word literals in their numbered c
   for (const row of ['20 DEF FNA(X)', '30 B=3%/2*2', '40 FNA=X+B', '50 FNEND', '10 PRINT FNA(1)'])
     stored.edit(row);
   const {source} = stored.document;
-  expect(() => stored.edit('70 B=3%')).toThrow('Unsupported MA2 literal: integer-kind');
+  stored.edit('70 B=3%');
+  expect(stored.source).toContain('70 B=3%');
+  const rejected = new Basic(
+    {
+      write() {
+        throw new Error('Expected validation before output');
+      },
+    },
+    options,
+  );
+  expect(() => rejected.run(stored.source)).toThrow('Unsupported MA2 literal: integer-kind');
+  for (const row of ['30 B=3%+', '30 B=32768%', '30 C$=3%', '30 B(1)=3%'])
+    expect(() => stored.edit(row)).toThrow();
+  stored.edit('70');
   expect(stored.document.source).toBe(source);
 
   const reopened = new StoredProgram();

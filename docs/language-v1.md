@@ -286,6 +286,9 @@ Assignments to the parameter affect the current call. Assignments to other
 scalars take effect in program state as the call executes. The result uses the
 same conversion rules as an expression function.
 
+The terminal editor accepts these assignments before their block header is
+entered. Whole-program validation checks their numbered scope before execution.
+
 Ordinary execution steps over the body at the header. Calls execute the
 block inside the calling instruction under its function-work limit. Whole-source
 preparation rejects transfers to a block's body or `FNEND`.
