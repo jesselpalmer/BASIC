@@ -3120,17 +3120,22 @@
         "title": "QUEEN",
         "referencePage": 178,
         "dialectHint": "unknown, line 99999",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 179
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
       "verifiedDialect": null,
+      "reviewRecord": "queen-source-review.md#queen-source-review",
       "observedFeatureLabels": {
         "randomization": [9],
         "arrays": [10],
         "data": [12, 14, 15, 16, 17, 18, 19, 20, 21],
-        "gosub": [28, 30],
+        "gosub": [28, 30, 200, 2100, 2120, 2140, 2180],
+        "bare-rnd": [3000],
+        "line-label-range": [99999],
+        "terminal-layout": [2, 100, 210, 220, 3210, 4000, 5190],
         "spaced-jump": [29, 180, 235, 295, 310, 330, 2155, 3220, 3370, 3440, 3580]
       },
       "firstNativeDiagnostic": {
