@@ -61,3 +61,42 @@ export function markMa2WordLiterals(
     }
   }
 }
+
+/** Recognize a word result after literals have been marked in source order. */
+export function isMa2WordExpression(expression: Expression, literals: Ma2WordLiterals): boolean {
+  const pending = [expression];
+  while (pending.length) {
+    const node = pending.pop()!;
+    switch (node.type) {
+      case 'BinaryExpression':
+        // An admitted nested power always gives a word. Its own operands are checked separately.
+        if (node.operator !== '^') pending.push(node.right, node.left);
+        break;
+      case 'GroupExpression':
+        pending.push(node.expression);
+        break;
+      case 'UnaryExpression':
+        pending.push(node.argument);
+        break;
+      case 'CallExpression':
+        if (
+          !node.name.endsWith('%') &&
+          !isSelectedMa2ErrorRegister(node.name) &&
+          !isSelectedMa2StringNumber(node.name)
+        )
+          return false;
+        break;
+      case 'Variable':
+        if (!node.name.endsWith('%')) return false;
+        break;
+      case 'Ma2NumberLiteral':
+        if (!node.raw.endsWith('%') && !literals.has(node)) return false;
+        break;
+      case 'ArrayReference':
+      case 'NumberLiteral':
+      case 'StringLiteral':
+        return false;
+    }
+  }
+  return true;
+}

@@ -264,6 +264,7 @@ class Parser {
   lineStatementCount = 0;
   allowWordLiterals = false;
   allowMa2BlockWords = false;
+  ma2PowerExpression?: {hasPower: boolean; word?: TokenOf<'RAW_NUMBER'>};
   constructor(
     source: string,
     {line = 1, offset = 0, dialect}: SourceOptions = {},
@@ -1305,7 +1306,21 @@ class Parser {
   }
 
   expression(): Expression {
-    return this.binary(() => this.term(), ['+', '-']);
+    if (!this.candidate || this.allowWordLiterals || this.ma2PowerExpression)
+      return this.binary(() => this.term(), ['+', '-']);
+
+    // Preserve the older word-literal gate unless this expression uses power.
+    // Its groups, subexpressions and arguments share the same source expression.
+    this.ma2PowerExpression = {hasPower: false};
+    try {
+      const expression = this.binary(() => this.term(), ['+', '-']);
+      const {word, hasPower} = this.ma2PowerExpression;
+      if (word && !hasPower)
+        this.fail('UNSUPPORTED_NUMERIC_LITERAL', 'Unsupported MA2 literal: integer-kind', word);
+      return expression;
+    } finally {
+      this.ma2PowerExpression = undefined;
+    }
   }
 
   term(): Expression {
@@ -1341,9 +1356,32 @@ class Parser {
   }
 
   power(): Expression {
-    // Equal-precedence powers associate left; a sign after ^ applies only to
-    // its operand. Recursing through unary() here would make 2^-2^2 group wrong.
     let left = this.primary();
+    if (this.candidate) {
+      const first = this.peek();
+      const following = this.tokens[this.index + 1];
+      const doubleStar =
+        this.at('OPERATOR', '*') &&
+        following?.type === 'OPERATOR' &&
+        following.value === '*' &&
+        following.start.line === first.start.line;
+      if (!doubleStar && !this.at('OPERATOR', '^')) return left;
+
+      this.take();
+      const last = doubleStar ? this.take() : first;
+      if (this.ma2PowerExpression) this.ma2PowerExpression.hasPower = true;
+      // Archived MA2 powers associate right, with a sign on the whole RHS power.
+      const right = this.nested(first, () => this.unary());
+      return this.node('BinaryExpression', left, right, {
+        operator: '^',
+        operatorLocation: this.location(first, last),
+        left,
+        right,
+      });
+    }
+
+    // Other admitted profiles associate left; a sign after ^ applies only to
+    // its operand. Recursing through unary() here would make 2^-2^2 group wrong.
     while (this.at('OPERATOR', '^')) {
       if (this.ma2)
         this.fail('UNSUPPORTED_OPERATOR', 'MA2 expression conformance does not support power');
@@ -1384,7 +1422,14 @@ class Parser {
         token.end.line === this.peek().start.line &&
         token.raw.includes('.') &&
         !token.raw.includes('E');
-      const result = prepareBasicPlusMa2Literal(token, this.allowWordLiterals, omitFractionalScale);
+      const powerScope =
+        !this.allowWordLiterals && token.raw.endsWith('%') ? this.ma2PowerExpression : undefined;
+      if (powerScope) powerScope.word ??= token;
+      const result = prepareBasicPlusMa2Literal(
+        token,
+        this.allowWordLiterals || powerScope !== undefined,
+        omitFractionalScale,
+      );
       if (result.kind === 'unsupported')
         this.fail(
           'UNSUPPORTED_NUMERIC_LITERAL',

@@ -7,8 +7,13 @@ import type {Instruction} from './instructions.ts';
 import {compareValues, compareMa2Relation, type Ma2RelationResult} from './comparison.ts';
 import {firstMa2Literal} from './foreign_literal.ts';
 import {truncateMa2ToWord} from './ma2_word_conversion.ts';
-import {basicPlusWordArithmetic, basicPlusWordNegate} from './basic_plus_words.ts';
 import {
+  basicPlusWordArithmetic,
+  basicPlusWordNegate,
+  basicPlusWordPower,
+} from './basic_plus_words.ts';
+import {
+  isMa2WordExpression,
   markMa2WordLiterals,
   maxMa2FunctionBodyNodes,
   type Ma2BlockAssignment,
@@ -397,6 +402,7 @@ function requireMa2NumericSyntax(
   wordScalars = false,
   allowErrorRegisters = false,
   strings?: Ma2Strings,
+  wordPowerLiterals?: Ma2WordLiterals,
 ): void {
   const reject = (code: string, message: string, location: Location): never => {
     throw new BasicSyntaxError(code, message, location.start, location.label);
@@ -460,7 +466,17 @@ function requireMa2NumericSyntax(
         pending.push(node.argument);
         break;
       case 'BinaryExpression':
-        if (!['+', '-', '*', '/'].includes(node.operator))
+        if (node.operator === '^' && wordPowerLiterals) {
+          if (
+            !isMa2WordExpression(node.left, wordPowerLiterals) ||
+            !isMa2WordExpression(node.right, wordPowerLiterals)
+          )
+            reject(
+              'UNSUPPORTED_OPERATOR',
+              'Selected MA2 power requires two signed-word operands',
+              node.operatorLocation,
+            );
+        } else if (!['+', '-', '*', '/'].includes(node.operator))
           reject(
             'UNSUPPORTED_OPERATOR',
             'Unsupported constant MA2 binary operator',
@@ -610,8 +626,8 @@ class Ma2ScalarSession {
   }
 
   validateNode(expression: Expression, formal?: string): void {
-    this.requireNumericSyntax(expression, formal);
     this.markWordLiterals([expression]);
+    this.requireNumericSyntax(expression, formal);
   }
 
   markWordLiterals(expressions: readonly Expression[]): void {
@@ -629,6 +645,7 @@ class Ma2ScalarSession {
       this.wordScalars,
       this.errorRegisters !== undefined,
       this.strings,
+      this.wordScalars ? this.#wordLiterals : undefined,
     );
   }
 
@@ -641,8 +658,8 @@ class Ma2ScalarSession {
         reference.location.label,
       );
     this.#arrays.checkReference(reference);
-    for (const index of reference.indices) this.requireNumericSyntax(index, formal);
     this.markWordLiterals(reference.indices);
+    for (const index of reference.indices) this.requireNumericSyntax(index, formal);
   }
 
   readStringNode(reference: NodeOf<'ArrayReference'>) {
@@ -672,9 +689,9 @@ class Ma2ScalarSession {
   }
 
   validateComparison(condition: Comparison): void {
+    this.markWordLiterals([condition.left, condition.right]);
     this.requireNumericSyntax(condition.left);
     this.requireNumericSyntax(condition.right);
-    this.markWordLiterals([condition.left, condition.right]);
   }
 
   compareNode(condition: Comparison): Ma2ComparisonResult {
@@ -1158,6 +1175,10 @@ function evaluateTree(
           const right = values.pop()!;
           const left = values.pop()!;
           if (context.kind === 'ma2-conformance') {
+            if (node.operator === '^') {
+              values.push(basicPlusWordPower(left as number, right as number));
+              break;
+            }
             if (typeof left === 'string' && typeof right === 'string') {
               if (left.length + right.length > BASIC_PLUS_STRING_LIMIT)
                 fail(

@@ -81,6 +81,20 @@ export function basicPlusWordArithmetic(
   }
 }
 
+/** Archived MA2 word powers keep the low 16 bits of each product. */
+export function basicPlusWordPower(base: number, exponent: number): number {
+  requireWord(base);
+  requireWord(exponent);
+  if (exponent < 0) return 0;
+  let value = 1;
+  let factor = base;
+  for (let remaining = exponent; remaining > 0; remaining = Math.floor(remaining / 2)) {
+    if (remaining % 2 === 1) value = signedWord(value * factor);
+    factor = signedWord(factor * factor);
+  }
+  return value;
+}
+
 export function basicPlusWordNegate(value: number): BasicPlusWordResult {
   requireWord(value);
   return value === BASIC_PLUS_WORD_MINIMUM ? unsupported('minimum-word-negation') : result(-value);
