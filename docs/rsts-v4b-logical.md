@@ -75,12 +75,13 @@ decimal-point cases make a single value-based coercion rule insufficient.
 
 General mixed-mode rules, additional statement positions, first-error order,
 other logical operators, approximate equality, and string relations require
-their own captures. Applying these observations to V4A-12 or another build
-requires revision-matched evidence. The existing internal MA2 comparison
-adapter covers a separate numeric predicate boundary.
+their own captures. The revision-matched V4A-12 probes verify the IF
+agreements and document different entry rules for PRINT and assignments.
+The internal MA2 comparison adapter covers a separate numeric predicate
+boundary.
 [Integer semantics](integer-semantics.md) ·
 [Internal MA2 comparisons](ma2-source-comparisons.md) ·
-[Selected V4A-12 build](rsts-v4a-build.md)
+[V4A-12 logical conditions](rsts-v4a-ma2-logical.md)
 
 ## Reproduce the capture
 
