@@ -261,6 +261,53 @@
         "ARGUMENT TOO LARGE IN EXP at line 10 \r\n 0 \r\nARGUMENT TOO LARGE IN EXP at line 20 \r\n 0 \r\nAFTER\r\n",
         "ARGUMENT TOO LARGE IN EXP at line 10 \r\n 0 \r\nARGUMENT TOO LARGE IN EXP at line 20 \r\n 0 \r\nAFTER\r\n"
       ]
+    },
+    {
+      "name": "ROLWRD",
+      "keys": [
+        "10 A%=32767%+1%:B%=32767%\r",
+        "20 PRINT 0%^A%;1%^A%;(-1%)^A%;2%^A%\r",
+        "30 PRINT A%^0%;A%^1%;A%^2%;A%^B%\r",
+        "40 PRINT 3%^B%;7%^B%;B%^B%\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A%=32767%+1%:B%=32767%\r\n20 PRINT 0%^A%;1%^A%;(-1%)^A%;2%^A%\r\n30 PRINT A%^0%;A%^1%;A%^2%;A%^B%\r\n40 PRINT 3%^B%;7%^B%;B%^B%\r\n50 END\r\n",
+      "runs": [
+        " 0  0  0  0 \r\n 1 -32768  0  0 \r\n-21845  28087  32767 \r\n",
+        " 0  0  0  0 \r\n 1 -32768  0  0 \r\n-21845  28087  32767 \r\n"
+      ]
+    },
+    {
+      "name": "SGNWRD",
+      "keys": [
+        "10 PRINT 2%^-2%^2%;2%^(-2%)^2%;(2%^-2%)^2%\r",
+        "20 PRINT 2%^(-2%^2%);-2%^2%;(-2%)^2%;2%^+2%\r",
+        "30 PRINT 2%**3%**2%;2%* * 3%;2% ^ 3%**2%\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 PRINT 2%^-2%^2%;2%^(-2%)^2%;(2%^-2%)^2%\r\n20 PRINT 2%^(-2%^2%);-2%^2%;(-2%)^2%;2%^+2%\r\n30 PRINT 2%**3%**2%;2%* * 3%;2% ^ 3%**2%\r\n40 END\r\n",
+      "runs": [
+        " 0  16  0 \r\n 0 -4  4  4 \r\n 512  8  512 \r\n",
+        " 0  16  0 \r\n 0 -4  4  4 \r\n 512  8  512 \r\n"
+      ]
+    },
+    {
+      "name": "EDGWRD",
+      "keys": [
+        "10 A%=3:B%=5\r",
+        "20 PRINT 2%^A%/3;2%^A%^2;A%^B%;B%^A%\r",
+        "30 PRINT ASCII(\"A\")^2;2%^LEN(\"ABC\");LEN(\"ABC\")^LEN(\"AB\")\r",
+        "40 PRINT (2%^3%)/3;(2%^3%)+32767%\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A%=3:B%=5\r\n20 PRINT 2%^A%/3;2%^A%^2;A%^B%;B%^A%\r\n30 PRINT ASCII(\"A\")^2;2%^LEN(\"ABC\");LEN(\"ABC\")^LEN(\"AB\")\r\n40 PRINT (2%^3%)/3;(2%^3%)+32767%\r\n50 END\r\n",
+      "runs": [
+        " 2  512  243  125 \r\n 4225  8  9 \r\n 2 -32761 \r\n",
+        " 2  512  243  125 \r\n 4225  8  9 \r\n 2 -32761 \r\n"
+      ]
     }
   ]
 }

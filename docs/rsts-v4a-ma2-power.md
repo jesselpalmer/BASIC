@@ -1,6 +1,6 @@
 # Exponentiation on archived RSTS V4A-12 MA2
 
-Seventeen authored BASIC-PLUS programs ran on the reconstructed `RSTS V4A-12
+Twenty authored BASIC-PLUS programs ran on the reconstructed `RSTS V4A-12
 V4A12MA2` image. The reference preserves source keystrokes, entry responses,
 LIST output, and two identical RUN bodies from each program.
 [Terminal reference](rsts-v4a-ma2-power-reference.json) ·
@@ -47,10 +47,27 @@ The trapped assignments preserve their previous value 7. The single-fault
 probes skip the marker after the failing assignment and enter the explicit
 `RESUME 40` target. These observations characterize the captured execution
 paths. Exact floating calculation, intermediate operations and range boundaries
-still require machine-level evidence. Executable power remains outside the
-selected MA2 profile.
+still require machine-level evidence.
 [MA2 expression scope](ma2-expression-parser.md) ·
 [Archived error handlers](rsts-v4a-ma2-errors.md)
+
+## Selected signed-word execution
+
+The selected profile accepts `^`, `**`, and two stars separated by horizontal
+whitespace within a row. It requires two signed-word operands. Repeated powers
+group from right to left. Power binds before multiplication and addition,
+and a leading sign applies after power on that side of the expression.
+`2%^-2%^2%` returns 0, while `2%^(-2%)^2%` returns 16.
+
+The result stays a signed word. A positive exponent keeps the low 16 bits of
+each product, a negative exponent returns 0, and a zero exponent returns 1,
+including for a zero base. `ROLWRD` covers powers with the extreme signed-word
+values −32,768 and 32,767, `SGNWRD` compares signs and operator spelling, and
+`EDGWRD` covers literal mode, `ASCII` and `LEN` operands, and downstream
+integer division. The runtime reproduces both runs of these three probes and
+of `WCAST` and `WNEG`. Floating and mixed powers report a located
+`UNSUPPORTED_OPERATOR` during execution preflight.
+[Selected language behavior](language-v1.md#selected-basic-plus-signed-word-power)
 
 ## Replay
 

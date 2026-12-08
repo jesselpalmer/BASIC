@@ -318,6 +318,23 @@ can appear in numeric expressions, comparisons and `PRINT`. Word array
 storage and word targets in `INPUT`, `READ` and `FOR` are outside the
 selected subset. [V4A-12 signed-word scalar observations](rsts-v4a-ma2-word-scalars.md)
 
+### Selected BASIC-PLUS signed-word power
+
+`^` and `**` raise one signed word to another. Selected source accepts
+horizontal whitespace between the two stars on the same physical row.
+Power groups from right to left and binds before a leading unary sign on
+either side. For example, `2%^3%^2%` gives 512, `-2%^2%` gives −4,
+and `(-2%)^2%` gives 4.
+
+A result keeps its signed-word kind. Products wrap to the low 16 bits,
+negative exponents give 0, and exponents of 0 give 1, including `0%^0%`.
+An expression using power accepts explicit word literals and follows the
+same source-ordered literal mode as other selected arithmetic. For example,
+`2%^3` uses two words, and `(2%^3)/3` gives 2 by word division.
+Floating and mixed powers such as `2^3%` and `2%^3.` report
+`UNSUPPORTED_OPERATOR` at the operator during execution preflight.
+[V4A-12 exponentiation evidence](rsts-v4a-ma2-power.md)
+
 ### Selected BASIC-PLUS square root
 
 `SQR(X)` takes one numeric expression. It returns zero for zero and rounds a
