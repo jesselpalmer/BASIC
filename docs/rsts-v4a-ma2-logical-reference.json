@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "probes": [
+    {
+      "name": "TRUTH",
+      "keys": [
+        "10 IF 0% THEN PRINT \"ZERO TRUE\" ELSE PRINT \"ZERO FALSE\"\r",
+        "20 IF -2% THEN PRINT \"NEG TRUE\" ELSE PRINT \"NEG FALSE\"\r",
+        "30 IF 2% THEN PRINT \"POS TRUE\" ELSE PRINT \"POS FALSE\"\r",
+        "40 IF 4% AND 2% THEN PRINT \"DISJOINT TRUE\" ELSE PRINT \"DISJOINT FALSE\"\r",
+        "50 IF 6% AND 3% THEN PRINT \"OVERLAP TRUE\" ELSE PRINT \"OVERLAP FALSE\"\r",
+        "60 IF 4% OR 2% THEN PRINT \"UNION TRUE\" ELSE PRINT \"UNION FALSE\"\r",
+        "70 IF NOT(8.=8. AND 3.<4.) THEN PRINT \"FIRST\" ELSE PRINT \"BOTH\"\r",
+        "80 IF NOT(8.=7. AND 3.<4.) THEN PRINT \"ONE\" ELSE PRINT \"SECOND\"\r",
+        "90 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 0% THEN PRINT \"ZERO TRUE\" ELSE PRINT \"ZERO FALSE\"\r\n20 IF -2% THEN PRINT \"NEG TRUE\" ELSE PRINT \"NEG FALSE\"\r\n30 IF 2% THEN PRINT \"POS TRUE\" ELSE PRINT \"POS FALSE\"\r\n40 IF 4% AND 2% THEN PRINT \"DISJOINT TRUE\" ELSE PRINT \"DISJOINT FALSE\"\r\n50 IF 6% AND 3% THEN PRINT \"OVERLAP TRUE\" ELSE PRINT \"OVERLAP FALSE\"\r\n60 IF 4% OR 2% THEN PRINT \"UNION TRUE\" ELSE PRINT \"UNION FALSE\"\r\n70 IF NOT(8.=8. AND 3.<4.) THEN PRINT \"FIRST\" ELSE PRINT \"BOTH\"\r\n80 IF NOT(8.=7. AND 3.<4.) THEN PRINT \"ONE\" ELSE PRINT \"SECOND\"\r\n90 END\r\n",
+      "runs": [
+        "ZERO FALSE\r\nNEG TRUE\r\nPOS TRUE\r\nDISJOINT FALSE\r\nOVERLAP TRUE\r\nUNION TRUE\r\nBOTH\r\nONE\r\n",
+        "ZERO FALSE\r\nNEG TRUE\r\nPOS TRUE\r\nDISJOINT FALSE\r\nOVERLAP TRUE\r\nUNION TRUE\r\nBOTH\r\nONE\r\n"
+      ]
+    },
+    {
+      "name": "CMPPNT",
+      "keys": [
+        "10 A=2.:B=3.\r",
+        "20 IF A=A AND A<>B THEN PRINT \"EQ NE\"\r",
+        "30 IF A<B AND A<=A THEN PRINT \"LT LE\"\r",
+        "40 IF B>A AND A>=A THEN PRINT \"GT GE\"\r",
+        "50 IF A=B OR A<>A THEN PRINT \"WRONG\" ELSE PRINT \"FALSE EQ NE\"\r",
+        "60 IF B<A OR B<=A THEN PRINT \"WRONG\" ELSE PRINT \"FALSE LT LE\"\r",
+        "70 IF A>B OR A>=B THEN PRINT \"WRONG\" ELSE PRINT \"FALSE GT GE\"\r",
+        "80 IF (A<B) AND 6% THEN PRINT \"TRUE MASK\"\r",
+        "90 IF (A>B) AND 6% THEN PRINT \"WRONG\" ELSE PRINT \"FALSE MASK\"\r",
+        "100 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A=2.:B=3.\r\n20 IF A=A AND A<>B THEN PRINT \"EQ NE\"\r\n30 IF A<B AND A<=A THEN PRINT \"LT LE\"\r\n40 IF B>A AND A>=A THEN PRINT \"GT GE\"\r\n50 IF A=B OR A<>A THEN PRINT \"WRONG\" ELSE PRINT \"FALSE EQ NE\"\r\n60 IF B<A OR B<=A THEN PRINT \"WRONG\" ELSE PRINT \"FALSE LT LE\"\r\n70 IF A>B OR A>=B THEN PRINT \"WRONG\" ELSE PRINT \"FALSE GT GE\"\r\n80 IF (A<B) AND 6% THEN PRINT \"TRUE MASK\"\r\n90 IF (A>B) AND 6% THEN PRINT \"WRONG\" ELSE PRINT \"FALSE MASK\"\r\n100 END\r\n",
+      "runs": [
+        "EQ NE\r\nLT LE\r\nGT GE\r\nFALSE EQ NE\r\nFALSE LT LE\r\nFALSE GT GE\r\nTRUE MASK\r\nFALSE MASK\r\n",
+        "EQ NE\r\nLT LE\r\nGT GE\r\nFALSE EQ NE\r\nFALSE LT LE\r\nFALSE GT GE\r\nTRUE MASK\r\nFALSE MASK\r\n"
+      ]
+    },
+    {
+      "name": "RELWRD",
+      "keys": [
+        "10 A=2.:B=3.\r",
+        "20 IF (A<B)=-1% THEN PRINT \"TRUE WORD\"\r",
+        "30 IF (A>B)=0% THEN PRINT \"FALSE WORD\"\r",
+        "40 IF ((A<B) AND 6%)=6% THEN PRINT \"MASK SIX\"\r",
+        "50 IF ((A>B) AND 6%)=0% THEN PRINT \"MASK ZERO\"\r",
+        "60 IF (NOT 32767%)=-32768. THEN PRINT \"HIGH BIT\"\r",
+        "70 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A=2.:B=3.\r\n20 IF (A<B)=-1% THEN PRINT \"TRUE WORD\"\r\n30 IF (A>B)=0% THEN PRINT \"FALSE WORD\"\r\n40 IF ((A<B) AND 6%)=6% THEN PRINT \"MASK SIX\"\r\n50 IF ((A>B) AND 6%)=0% THEN PRINT \"MASK ZERO\"\r\n60 IF (NOT 32767%)=-32768. THEN PRINT \"HIGH BIT\"\r\n70 END\r\n",
+      "runs": [
+        "TRUE WORD\r\nFALSE WORD\r\nMASK SIX\r\nMASK ZERO\r\nHIGH BIT\r\n",
+        "TRUE WORD\r\nFALSE WORD\r\nMASK SIX\r\nMASK ZERO\r\nHIGH BIT\r\n"
+      ]
+    },
+    {
+      "name": "BINVAL",
+      "keys": [
+        "10 IF (6% XOR 3%)=5% THEN PRINT \"XOR FIVE\"\r",
+        "20 IF (6% IMP 3%)=-5% THEN PRINT \"IMP NEGATIVE FIVE\"\r",
+        "30 IF (6% EQV 3%)=-6% THEN PRINT \"EQV NEGATIVE SIX\"\r",
+        "40 IF (0% XOR 0%)=0% THEN PRINT \"XOR ZERO\"\r",
+        "50 IF (0% IMP 0%)=-1% THEN PRINT \"IMP ALL BITS\"\r",
+        "60 IF (0% EQV 0%)=-1% THEN PRINT \"EQV ALL BITS\"\r",
+        "70 IF (NOT 5%)=-6% THEN PRINT \"NOT COMPLEMENT\"\r",
+        "80 IF ((NOT 32767%) OR 1%)=-32767% THEN PRINT \"HIGH OR\"\r",
+        "90 IF (6% AND 3%)=2% THEN PRINT \"AND TWO\"\r",
+        "100 IF (6% OR 3%)=7% THEN PRINT \"OR SEVEN\"\r",
+        "110 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF (6% XOR 3%)=5% THEN PRINT \"XOR FIVE\"\r\n20 IF (6% IMP 3%)=-5% THEN PRINT \"IMP NEGATIVE FIVE\"\r\n30 IF (6% EQV 3%)=-6% THEN PRINT \"EQV NEGATIVE SIX\"\r\n40 IF (0% XOR 0%)=0% THEN PRINT \"XOR ZERO\"\r\n50 IF (0% IMP 0%)=-1% THEN PRINT \"IMP ALL BITS\"\r\n60 IF (0% EQV 0%)=-1% THEN PRINT \"EQV ALL BITS\"\r\n70 IF (NOT 5%)=-6% THEN PRINT \"NOT COMPLEMENT\"\r\n80 IF ((NOT 32767%) OR 1%)=-32767% THEN PRINT \"HIGH OR\"\r\n90 IF (6% AND 3%)=2% THEN PRINT \"AND TWO\"\r\n100 IF (6% OR 3%)=7% THEN PRINT \"OR SEVEN\"\r\n110 END\r\n",
+      "runs": [
+        "XOR FIVE\r\nIMP NEGATIVE FIVE\r\nEQV NEGATIVE SIX\r\nXOR ZERO\r\nIMP ALL BITS\r\nEQV ALL BITS\r\nNOT COMPLEMENT\r\nHIGH OR\r\nAND TWO\r\nOR SEVEN\r\n",
+        "XOR FIVE\r\nIMP NEGATIVE FIVE\r\nEQV NEGATIVE SIX\r\nXOR ZERO\r\nIMP ALL BITS\r\nEQV ALL BITS\r\nNOT COMPLEMENT\r\nHIGH OR\r\nAND TWO\r\nOR SEVEN\r\n"
+      ]
+    },
+    {
+      "name": "WORDIF",
+      "keys": [
+        "10 IF 6% AND 3 THEN PRINT \"AND RIGHT BARE\"\r",
+        "20 IF 4% OR 2 THEN PRINT \"OR RIGHT BARE\"\r",
+        "30 A%=1.9:B%=-1.9:C%=-.5\r",
+        "40 IF A% OR 4% THEN PRINT \"WORD UNION\"\r",
+        "50 IF B% AND 4% THEN PRINT \"WORD MASK\"\r",
+        "60 IF NOT C% THEN PRINT \"WORD NOT\"\r",
+        "70 IF NOT -1% THEN PRINT \"WRONG\" ELSE PRINT \"NOT ALL BITS\"\r",
+        "80 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF 6% AND 3 THEN PRINT \"AND RIGHT BARE\"\r\n20 IF 4% OR 2 THEN PRINT \"OR RIGHT BARE\"\r\n30 A%=1.9:B%=-1.9:C%=-.5\r\n40 IF A% OR 4% THEN PRINT \"WORD UNION\"\r\n50 IF B% AND 4% THEN PRINT \"WORD MASK\"\r\n60 IF NOT C% THEN PRINT \"WORD NOT\"\r\n70 IF NOT -1% THEN PRINT \"WRONG\" ELSE PRINT \"NOT ALL BITS\"\r\n80 END\r\n",
+      "runs": [
+        "AND RIGHT BARE\r\nOR RIGHT BARE\r\nWORD UNION\r\nWORD MASK\r\nWORD NOT\r\nNOT ALL BITS\r\n",
+        "AND RIGHT BARE\r\nOR RIGHT BARE\r\nWORD UNION\r\nWORD MASK\r\nWORD NOT\r\nNOT ALL BITS\r\n"
+      ]
+    },
+    {
+      "name": "STREL",
+      "keys": [
+        "10 A$=\"A\":B$=\"B\"\r",
+        "20 IF A$=\"A\" AND B$=\"B\" THEN PRINT \"BOTH\"\r",
+        "30 IF A$<B$ AND B$>=A$ THEN PRINT \"ORDER\"\r",
+        "40 IF A$<>\"B\" AND A$=\"B\" THEN PRINT \"WRONG\" ELSE PRINT \"FALSE\"\r",
+        "50 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A$=\"A\":B$=\"B\"\r\n20 IF A$=\"A\" AND B$=\"B\" THEN PRINT \"BOTH\"\r\n30 IF A$<B$ AND B$>=A$ THEN PRINT \"ORDER\"\r\n40 IF A$<>\"B\" AND A$=\"B\" THEN PRINT \"WRONG\" ELSE PRINT \"FALSE\"\r\n50 END\r\n",
+      "runs": ["BOTH\r\nORDER\r\nFALSE\r\n", "BOTH\r\nORDER\r\nFALSE\r\n"]
+    },
+    {
+      "name": "COMPAK",
+      "keys": [
+        "10 A%=6:B%=3\r",
+        "20 IFA%ANDB%THENPRINT\"SET\"ELSEPRINT\"CLR\"\r",
+        "30 IFNOT(8.=8.AND3.<4.)THENPRINT\"FIRST\"ELSEPRINT\"BOTH\"\r",
+        "40 IF1<2AND3<4THENPRINT\"REL\"\r",
+        "50 IF4%OR2%THENPRINT\"UNION\"\r",
+        "60 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A%=6:B%=3\r\n20 IFA%ANDB%THENPRINT\"SET\"ELSEPRINT\"CLR\"\r\n30 IFNOT(8.=8.AND3.<4.)THENPRINT\"FIRST\"ELSEPRINT\"BOTH\"\r\n40 IF1<2AND3<4THENPRINT\"REL\"\r\n50 IF4%OR2%THENPRINT\"UNION\"\r\n60 END\r\n",
+      "runs": ["SET\r\nBOTH\r\nREL\r\nUNION\r\n", "SET\r\nBOTH\r\nREL\r\nUNION\r\n"]
+    },
+    {
+      "name": "MODIFY",
+      "keys": [
+        "10 A%=6%:B%=3%\r",
+        "20 PRINT \"AND\" IF A% AND B%\r",
+        "30 PRINT \"DISJOINT\" UNLESS 4% AND 2%\r",
+        "40 C%=12% IF NOT 0%\r",
+        "50 C%=42% IF 4% AND 2%\r",
+        "60 PRINT C%\r",
+        "70 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 A%=6%:B%=3%\r\n20 PRINT \"AND\" IF A% AND B%\r\n30 PRINT \"DISJOINT\" UNLESS 4% AND 2%\r\n40 C%=12% IF NOT 0%\r\n50 C%=42% IF 4% AND 2%\r\n60 PRINT C%\r\n70 END\r\n",
+      "runs": ["AND\r\nDISJOINT\r\n 12 \r\n", "AND\r\nDISJOINT\r\n 12 \r\n"]
+    },
+    {
+      "name": "BINDIF",
+      "keys": [
+        "10 IF (1%+2%=3%)=-1% THEN PRINT \"ARITH FIRST\"\r",
+        "12 IF (1%+(2%=3%))=1% THEN PRINT \"GROUPED REL\"\r",
+        "20 IF NOT 1%=2% THEN PRINT \"REL FIRST\"\r",
+        "30 IF (NOT 1%)=2% THEN PRINT \"WRONG\" ELSE PRINT \"GROUPED NOT\"\r",
+        "40 IF NOT 0% AND 0% THEN PRINT \"WRONG\" ELSE PRINT \"NOT FIRST\"\r",
+        "50 IF NOT(0% AND 0%) THEN PRINT \"GROUPED AND\"\r",
+        "60 IF 4% OR 2% AND 1% THEN PRINT \"AND FIRST\"\r",
+        "70 IF (4% OR 2%) AND 1% THEN PRINT \"WRONG\" ELSE PRINT \"GROUPED OR\"\r",
+        "80 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF (1%+2%=3%)=-1% THEN PRINT \"ARITH FIRST\"\r\n12 IF (1%+(2%=3%))=1% THEN PRINT \"GROUPED REL\"\r\n20 IF NOT 1%=2% THEN PRINT \"REL FIRST\"\r\n30 IF (NOT 1%)=2% THEN PRINT \"WRONG\" ELSE PRINT \"GROUPED NOT\"\r\n40 IF NOT 0% AND 0% THEN PRINT \"WRONG\" ELSE PRINT \"NOT FIRST\"\r\n50 IF NOT(0% AND 0%) THEN PRINT \"GROUPED AND\"\r\n60 IF 4% OR 2% AND 1% THEN PRINT \"AND FIRST\"\r\n70 IF (4% OR 2%) AND 1% THEN PRINT \"WRONG\" ELSE PRINT \"GROUPED OR\"\r\n80 END\r\n",
+      "runs": [
+        "ARITH FIRST\r\nGROUPED REL\r\nREL FIRST\r\nGROUPED NOT\r\nNOT FIRST\r\nGROUPED AND\r\nAND FIRST\r\nGROUPED OR\r\n",
+        "ARITH FIRST\r\nGROUPED REL\r\nREL FIRST\r\nGROUPED NOT\r\nNOT FIRST\r\nGROUPED AND\r\nAND FIRST\r\nGROUPED OR\r\n"
+      ]
+    },
+    {
+      "name": "BINLEV",
+      "keys": [
+        "10 IF (1% OR 2% XOR 3%)=0% THEN PRINT \"OR BEFORE XOR\"\r",
+        "20 IF (1% OR (2% XOR 3%))=1% THEN PRINT \"GROUPED XOR\"\r",
+        "30 IF (1% XOR 2% OR 1%)=3% THEN PRINT \"XOR BEFORE OR\"\r",
+        "40 IF (1% XOR (2% OR 1%))=2% THEN PRINT \"GROUPED OR\"\r",
+        "50 IF (0% IMP 0% IMP 0%)=0% THEN PRINT \"IMP LEFT\"\r",
+        "60 IF (0% IMP (0% IMP 0%))=-1% THEN PRINT \"IMP RIGHT\"\r",
+        "70 IF (4% XOR 2% AND 1%)=4% THEN PRINT \"AND FIRST\"\r",
+        "80 IF ((4% XOR 2%) AND 1%)=0% THEN PRINT \"GROUPED AND\"\r",
+        "90 IF (4% OR 2% IMP 1%)=-7% THEN PRINT \"OR FIRST\"\r",
+        "100 IF (4% OR (2% IMP 1%))=-3% THEN PRINT \"GROUPED IMP\"\r",
+        "110 IF (0% IMP -1% EQV 0%)=0% THEN PRINT \"IMP FIRST\"\r",
+        "120 IF (0% IMP (-1% EQV 0%))=-1% THEN PRINT \"GROUPED EQV\"\r",
+        "130 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF (1% OR 2% XOR 3%)=0% THEN PRINT \"OR BEFORE XOR\"\r\n20 IF (1% OR (2% XOR 3%))=1% THEN PRINT \"GROUPED XOR\"\r\n30 IF (1% XOR 2% OR 1%)=3% THEN PRINT \"XOR BEFORE OR\"\r\n40 IF (1% XOR (2% OR 1%))=2% THEN PRINT \"GROUPED OR\"\r\n50 IF (0% IMP 0% IMP 0%)=0% THEN PRINT \"IMP LEFT\"\r\n60 IF (0% IMP (0% IMP 0%))=-1% THEN PRINT \"IMP RIGHT\"\r\n70 IF (4% XOR 2% AND 1%)=4% THEN PRINT \"AND FIRST\"\r\n80 IF ((4% XOR 2%) AND 1%)=0% THEN PRINT \"GROUPED AND\"\r\n90 IF (4% OR 2% IMP 1%)=-7% THEN PRINT \"OR FIRST\"\r\n100 IF (4% OR (2% IMP 1%))=-3% THEN PRINT \"GROUPED IMP\"\r\n110 IF (0% IMP -1% EQV 0%)=0% THEN PRINT \"IMP FIRST\"\r\n120 IF (0% IMP (-1% EQV 0%))=-1% THEN PRINT \"GROUPED EQV\"\r\n130 END\r\n",
+      "runs": [
+        "OR BEFORE XOR\r\nGROUPED XOR\r\nXOR BEFORE OR\r\nGROUPED OR\r\nIMP LEFT\r\nIMP RIGHT\r\nAND FIRST\r\nGROUPED AND\r\nOR FIRST\r\nGROUPED IMP\r\nIMP FIRST\r\nGROUPED EQV\r\n",
+        "OR BEFORE XOR\r\nGROUPED XOR\r\nXOR BEFORE OR\r\nGROUPED OR\r\nIMP LEFT\r\nIMP RIGHT\r\nAND FIRST\r\nGROUPED AND\r\nOR FIRST\r\nGROUPED IMP\r\nIMP FIRST\r\nGROUPED EQV\r\n"
+      ]
+    },
+    {
+      "name": "MODOFF",
+      "keys": [
+        "10 PRINT \"BEFORE\"\r",
+        "20 IF 6 AND 3% THEN PRINT \"MIRROR\"\r",
+        "30 IF 6% AND 3.0 THEN PRINT \"DECIMAL\"\r",
+        "40 IF NOT 5 THEN PRINT \"BARE NOT\"\r",
+        "50 IF NOT -.5 THEN PRINT \"FRACTION NOT\"\r",
+        "60 IF 2.9 OR 4.9 THEN PRINT \"FRACTION OR\"\r",
+        "70 IF .5 THEN PRINT \"FRACTION TRUTH\"\r",
+        "80 IF 1 THEN PRINT \"BARE TRUTH\"\r",
+        "90 IF 1. THEN PRINT \"DECIMAL TRUTH\"\r",
+        "100 A=.5\r",
+        "110 IF A THEN PRINT \"VARIABLE TRUTH\"\r",
+        "120 END\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "ILLEGAL MODE MIXING at line 20 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 3,
+          "text": "ILLEGAL MODE MIXING at line 30 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 4,
+          "text": "ILLEGAL MODE MIXING at line 40 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 5,
+          "text": "ILLEGAL MODE MIXING at line 50 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 6,
+          "text": "ILLEGAL MODE MIXING at line 60 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 7,
+          "text": "ILLEGAL CONDITIONAL CLAUSE at line 70 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 8,
+          "text": "ILLEGAL CONDITIONAL CLAUSE at line 80 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 9,
+          "text": "ILLEGAL CONDITIONAL CLAUSE at line 90 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 11,
+          "text": "ILLEGAL CONDITIONAL CLAUSE at line 110 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 PRINT \"BEFORE\"\r\n?20 IF 6 AND 3% THEN PRINT \"MIRROR\"\r\n?30 IF 6% AND 3.0 THEN PRINT \"DECIMAL\"\r\n?40 IF NOT 5 THEN PRINT \"BARE NOT\"\r\n?50 IF NOT -.5 THEN PRINT \"FRACTION NOT\"\r\n?60 IF 2.9 OR 4.9 THEN PRINT \"FRACTION OR\"\r\n?70 IF .5 THEN PRINT \"FRACTION TRUTH\"\r\n?80 IF 1 THEN PRINT \"BARE TRUTH\"\r\n?90 IF 1. THEN PRINT \"DECIMAL TRUTH\"\r\n100 A=.5\r\n?110 IF A THEN PRINT \"VARIABLE TRUTH\"\r\n120 END\r\n",
+      "runs": [
+        "BEFORE\r\nILLEGAL STATEMENT at line 20 \r\n",
+        "BEFORE\r\nILLEGAL STATEMENT at line 20 \r\n"
+      ]
+    },
+    {
+      "name": "VALOFF",
+      "keys": [
+        "10 A=2.:B=3.:PRINT \"BEFORE\"\r",
+        "20 PRINT 6% AND 3%\r",
+        "30 PRINT 6% OR 3%\r",
+        "40 PRINT NOT 5%\r",
+        "50 PRINT A<B\r",
+        "60 PRINT (A<B)\r",
+        "70 LET C%=6% AND 3%\r",
+        "80 D%=6% OR 3%\r",
+        "90 E%=NOT 5%\r",
+        "100 LET F%=(A<B)\r",
+        "110 G%=A>B\r",
+        "112 PRINT 6% XOR 3%\r",
+        "114 PRINT 6% IMP 3%\r",
+        "116 PRINT 6% EQV 3%\r",
+        "120 PRINT \"AFTER\"\r",
+        "130 END\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "SYNTAX ERROR at line 20 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 3,
+          "text": "SYNTAX ERROR at line 30 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 4,
+          "text": "SYNTAX ERROR at line 40 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 5,
+          "text": "SYNTAX ERROR at line 50 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 6,
+          "text": "SYNTAX ERROR at line 60 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 7,
+          "text": "MODIFIER ERROR at line 70 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 8,
+          "text": "MODIFIER ERROR at line 80 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 9,
+          "text": "SYNTAX ERROR at line 90 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 10,
+          "text": "SYNTAX ERROR at line 100 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 11,
+          "text": "MODIFIER ERROR at line 110 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 12,
+          "text": "SYNTAX ERROR at line 112 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 13,
+          "text": "SYNTAX ERROR at line 114 \r\n\r\nReady\r\n\n"
+        },
+        {
+          "afterRow": 14,
+          "text": "SYNTAX ERROR at line 116 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 A=2.:B=3.:PRINT \"BEFORE\"\r\n?20 PRINT 6% AND 3%\r\n?30 PRINT 6% OR 3%\r\n?40 PRINT NOT 5%\r\n?50 PRINT A<B\r\n?60 PRINT (A<B)\r\n?70 LET C%=6% AND 3%\r\n?80 D%=6% OR 3%\r\n?90 E%=NOT 5%\r\n?100 LET F%=(A<B)\r\n?110 G%=A>B\r\n?112 PRINT 6% XOR 3%\r\n?114 PRINT 6% IMP 3%\r\n?116 PRINT 6% EQV 3%\r\n120 PRINT \"AFTER\"\r\n130 END\r\n",
+      "runs": [
+        "BEFORE\r\nILLEGAL STATEMENT at line 20 \r\n",
+        "BEFORE\r\nILLEGAL STATEMENT at line 20 \r\n"
+      ]
+    },
+    {
+      "name": "ORDERS",
+      "keys": [
+        "10 C%=0%\r",
+        "20 DEF FNA%(X%)\r",
+        "30 C%=10%*C%+X%\r",
+        "40 FNA%=X%\r",
+        "50 FNEND\r",
+        "60 IF 0% AND FNA%(1%) THEN PRINT \"FALSE AND TRUE\" ELSE PRINT \"AND FALSE\"\r",
+        "70 PRINT \"TRACE\";C%\r",
+        "80 IF -1% OR FNA%(2%) THEN PRINT \"OR TRUE\" ELSE PRINT \"TRUE OR FALSE\"\r",
+        "90 PRINT \"TRACE\";C%\r",
+        "100 C%=0%\r",
+        "110 IF FNA%(3%) AND FNA%(4%) THEN PRINT \"OVERLAP\" ELSE PRINT \"DISJOINT\"\r",
+        "120 PRINT \"TRACE\";C%\r",
+        "130 C%=0%\r",
+        "140 IF FNA%(5%) OR FNA%(6%) THEN PRINT \"UNION\"\r",
+        "150 PRINT \"TRACE\";C%\r",
+        "160 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 C%=0%\r\n20 DEF FNA%(X%)\r\n30 C%=10%*C%+X%\r\n40 FNA%=X%\r\n50 FNEND\r\n60 IF 0% AND FNA%(1%) THEN PRINT \"FALSE AND TRUE\" ELSE PRINT \"AND FALSE\"\r\n70 PRINT \"TRACE\";C%\r\n80 IF -1% OR FNA%(2%) THEN PRINT \"OR TRUE\" ELSE PRINT \"TRUE OR FALSE\"\r\n90 PRINT \"TRACE\";C%\r\n100 C%=0%\r\n110 IF FNA%(3%) AND FNA%(4%) THEN PRINT \"OVERLAP\" ELSE PRINT \"DISJOINT\"\r\n120 PRINT \"TRACE\";C%\r\n130 C%=0%\r\n140 IF FNA%(5%) OR FNA%(6%) THEN PRINT \"UNION\"\r\n150 PRINT \"TRACE\";C%\r\n160 END\r\n",
+      "runs": [
+        "AND FALSE\r\nTRACE 1 \r\nOR TRUE\r\nTRACE 12 \r\nDISJOINT\r\nTRACE 34 \r\nUNION\r\nTRACE 56 \r\n",
+        "AND FALSE\r\nTRACE 1 \r\nOR TRUE\r\nTRACE 12 \r\nDISJOINT\r\nTRACE 34 \r\nUNION\r\nTRACE 56 \r\n"
+      ]
+    },
+    {
+      "name": "EAGRHS",
+      "keys": [
+        "10 ON ERROR GOTO 100\r",
+        "20 IF 0% AND SQR(-1)>0 THEN 60\r",
+        "30 IF -1% OR SQR(-1)>0 THEN 60\r",
+        "40 PRINT \"AFTER\":END\r",
+        "60 PRINT \"BRANCH\":END\r",
+        "100 PRINT ERR;ERL\r",
+        "110 IF ERL=20 THEN 130\r",
+        "120 RESUME 40\r",
+        "130 RESUME 30\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 ON ERROR GOTO 100\r\n20 IF 0% AND SQR(-1)>0 THEN 60\r\n30 IF -1% OR SQR(-1)>0 THEN 60\r\n40 PRINT \"AFTER\":END\r\n60 PRINT \"BRANCH\":END\r\n100 PRINT ERR;ERL\r\n110 IF ERL=20 THEN 130\r\n120 RESUME 40\r\n130 RESUME 30\r\n",
+      "runs": [" 54  20 \r\n 54  30 \r\nAFTER\r\n", " 54  20 \r\n 54  30 \r\nAFTER\r\n"]
+    },
+    {
+      "name": "REVCHK",
+      "keys": [
+        "10 IF (1%=2%+1%)=0% THEN PRINT \"ARITH BEFORE REL\"\r",
+        "20 IF ((1%=2%)+1%)=1% THEN PRINT \"GROUPED REL\"\r",
+        "30 IF (4% IMP 2% XOR 1%)=-5% THEN PRINT \"XOR BEFORE IMP\"\r",
+        "40 IF ((4% IMP 2%) XOR 1%)=-6% THEN PRINT \"GROUPED IMP\"\r",
+        "50 IF (0% EQV 0% IMP 1%)=0% THEN PRINT \"IMP BEFORE EQV\"\r",
+        "60 IF ((0% EQV 0%) IMP 1%)=1% THEN PRINT \"GROUPED EQV\"\r",
+        "70 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF (1%=2%+1%)=0% THEN PRINT \"ARITH BEFORE REL\"\r\n20 IF ((1%=2%)+1%)=1% THEN PRINT \"GROUPED REL\"\r\n30 IF (4% IMP 2% XOR 1%)=-5% THEN PRINT \"XOR BEFORE IMP\"\r\n40 IF ((4% IMP 2%) XOR 1%)=-6% THEN PRINT \"GROUPED IMP\"\r\n50 IF (0% EQV 0% IMP 1%)=0% THEN PRINT \"IMP BEFORE EQV\"\r\n60 IF ((0% EQV 0%) IMP 1%)=1% THEN PRINT \"GROUPED EQV\"\r\n70 END\r\n",
+      "runs": [
+        "ARITH BEFORE REL\r\nGROUPED REL\r\nXOR BEFORE IMP\r\nGROUPED IMP\r\nIMP BEFORE EQV\r\nGROUPED EQV\r\n",
+        "ARITH BEFORE REL\r\nGROUPED REL\r\nXOR BEFORE IMP\r\nGROUPED IMP\r\nIMP BEFORE EQV\r\nGROUPED EQV\r\n"
+      ]
+    }
+  ]
+}
