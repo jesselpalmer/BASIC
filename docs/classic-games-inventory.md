@@ -188,8 +188,11 @@ result; the unresolved rows and release blockers below remain authoritative.
   identifies DIGITAL RSTS-11 or RSTS/E and verifies the relationship between
   the game and its virtual-array file builder. The original interpreter
   revision and complete historical replay remain open.
-- **life.bas:** verify its file, device, and terminal dependencies. Other
-  listings use CHAIN and may have missing menu targets.
+- **life.bas:** the [source review](life-source-review.md) verifies Clark Baker's
+  printed RSTS-11 attribution, documents the board and input transcription
+  differences, and identifies the keyboard channel and screen-control
+  dependencies. Original-interpreter replay remains open.
+- Other listings use CHAIN and may have missing menu targets.
 - **king.bas:** the [source review](king-source-review.md) verifies the DECUS
   submission and documents differences in the edited book listing. The book
   interpreter and historical replay of terminal behavior and manual resumption

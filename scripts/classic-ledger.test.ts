@@ -76,8 +76,8 @@ describe('classic-game ledger validation', () => {
   it('validates the pinned ledger and returns deterministic status counts', () => {
     expect(validateClassicLedger(sourceRoot)).toEqual({
       entries: 108,
-      sourceStatuses: {'reviewed-difference': 81, unresolved: 27},
-      dialectStatuses: {unverified: 69, 'printed-system-identified': 39},
+      sourceStatuses: {'reviewed-difference': 82, unresolved: 26},
+      dialectStatuses: {unverified: 68, 'printed-system-identified': 40},
       behaviorStatuses: {'partial-native-path': 2, 'not-run': 106},
       fixtureFiles: 3,
     });
