@@ -163,6 +163,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   EduSystem 50 attribution and documents the string-array declaration, buffer
   indexing and output differences. The original `LINPUT` limits and complete
   banner rendering remain open.
+- **basket.bas:** the [source review](basket-source-review.md) verifies the printed
+  credit, compares the listing with the pinned source and a related archived
+  PDP-10 version, and records terminal and RNG dependencies. The interpreter
+  used for the book listing and historical replay remain open.
 - **canam.bas:** NOTES warns about O$/Q$ transcription; later Dartmouth functions,
   MAT, numeric/string behavior and line continuations need edition-specific evidence.
 - **bull.bas:** the [source review](bull-source-review.md) records the printed
