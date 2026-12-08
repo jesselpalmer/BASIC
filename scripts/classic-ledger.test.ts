@@ -76,8 +76,8 @@ describe('classic-game ledger validation', () => {
   it('validates the pinned ledger and returns deterministic status counts', () => {
     expect(validateClassicLedger(sourceRoot)).toEqual({
       entries: 108,
-      sourceStatuses: {'reviewed-difference': 77, unresolved: 31},
-      dialectStatuses: {unverified: 71, 'printed-system-identified': 37},
+      sourceStatuses: {'reviewed-difference': 79, unresolved: 29},
+      dialectStatuses: {unverified: 69, 'printed-system-identified': 39},
       behaviorStatuses: {'partial-native-path': 2, 'not-run': 106},
       fixtureFiles: 3,
     });
@@ -251,6 +251,19 @@ describe('classic-game ledger validation', () => {
         ),
     ];
     for (const mutate of mutations) expectMutation(mutate);
+  });
+
+  it('requires a reviewed companion and verified page for printed companion evidence', () => {
+    const mutations: Array<(entry: ObjectValue) => void> = [
+      (entry) => void (entry.role = 'listing'),
+      (entry) => void (entry.sourceStatus = 'unresolved'),
+      (entry) => void delete object(entry.bookReference).listingPageVerified,
+    ];
+    for (const mutate of mutations)
+      expectMutation((_root, ledger) => {
+        const companion = object(ledger.entries.find(({file}) => file === 'mnopfl.bas'));
+        mutate(companion);
+      }, 'evidence must preserve the provisional attribution disclaimer');
   });
 
   it('rejects unsupported or inconsistent native feature evidence', () => {
