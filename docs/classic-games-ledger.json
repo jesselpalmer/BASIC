@@ -489,14 +489,19 @@
         "title": "BASKET",
         "referencePage": 29,
         "dialectHint": "Dartmouth?",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 30
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
+      "reviewRecord": "basket-source-review.md#basket-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "randomization": [10],
+        "bare-rnd": [390, 470, 1060, 3020, 4010],
+        "arrays": [491, 4030, 6000, 7000],
+        "terminal-layout": [74, 80, 430, 496, 515, 1160, 1390, 2010, 3168, 6010, 8010],
         "spaced-jump": [
           410, 460, 500, 1036, 1043, 1085, 1120, 1137, 1150, 1170, 1188, 1195, 1240, 1245, 1265,
           1280, 1303, 1355, 1400, 1430, 1450, 1530, 1620, 1640, 1710, 2040, 3012, 3090, 3130, 3170,
