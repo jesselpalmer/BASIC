@@ -2499,11 +2499,14 @@
         "title": "LIFE",
         "referencePage": 143,
         "dialectHint": "BASIC-PLUS",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 145
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
-      "dialectStatus": "unverified",
+      "sourceStatus": "reviewed-difference",
+      "dialectStatus": "printed-system-identified",
+      "printedSystem": "RSTS-11",
+      "reviewRecord": "life-source-review.md#life-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "integer-suffix": [
@@ -2513,7 +2516,8 @@
           635
         ],
         "arrays": [10],
-        "file-or-program-services": [20],
+        "file-or-program-services": [20, 50],
+        "terminal-layout": [2, 200, 210, 225, 261, 280, 295, 296],
         "spaced-jump": [30, 70, 253, 256, 600, 640],
         "logical-operators": [550, 590]
       },
