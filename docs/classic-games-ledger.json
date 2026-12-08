@@ -2645,11 +2645,14 @@
         "title": "MNOPLY",
         "referencePage": 153,
         "dialectHint": "BASIC-PLUS",
-        "evidence": "companion of MNOPLY; exact printed listing page still unverified"
+        "evidence": "March 1975 printed companion listing; interpreter attribution not certified",
+        "listingPageVerified": 154
       },
       "role": "companion",
-      "sourceStatus": "unresolved",
-      "dialectStatus": "unverified",
+      "sourceStatus": "reviewed-difference",
+      "dialectStatus": "printed-system-identified",
+      "printedSystem": "DIGITAL RSTS-11 or RSTS/E",
+      "reviewRecord": "monopoly-source-review.md#file-building-listing-mnopflbas",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "arrays": [20, 30],
@@ -2688,11 +2691,14 @@
         "title": "MNOPLY",
         "referencePage": 153,
         "dialectHint": "BASIC-PLUS",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 154
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
-      "dialectStatus": "unverified",
+      "sourceStatus": "reviewed-difference",
+      "dialectStatus": "printed-system-identified",
+      "printedSystem": "DIGITAL RSTS-11 or RSTS/E",
+      "reviewRecord": "monopoly-source-review.md#game-listing-mnoplybas",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "arrays": [3, 7, 10],

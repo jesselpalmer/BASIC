@@ -217,7 +217,7 @@ function validateFeatureLabels(value: unknown, context: string, maximumLines: nu
   if (maximumLines < 1) fail(`${context} belongs to an empty source`);
 }
 
-function validateBookReference(value: unknown, context: string): void {
+function validateBookReference(value: unknown, context: string, reviewedCompanion: boolean): void {
   const book = record(value, context);
   exactKeys(
     book,
@@ -228,10 +228,14 @@ function validateBookReference(value: unknown, context: string): void {
   string(book.title, `${context}.title`);
   integer(book.referencePage, `${context}.referencePage`, 1);
   if (book.dialectHint !== null) string(book.dialectHint, `${context}.dialectHint`);
+  const evidence = string(book.evidence, `${context}.evidence`);
   if (
-    book.evidence !== 'upstream README; attribution not certified' &&
-    !/^companion of [A-Z0-9]+; exact printed listing page still unverified$/u.test(
-      string(book.evidence, `${context}.evidence`),
+    evidence !== 'upstream README; attribution not certified' &&
+    !/^companion of [A-Z0-9]+; exact printed listing page still unverified$/u.test(evidence) &&
+    !(
+      reviewedCompanion &&
+      'listingPageVerified' in book &&
+      evidence === 'March 1975 printed companion listing; interpreter attribution not certified'
     )
   ) {
     fail(`${context}.evidence must preserve the provisional attribution disclaimer`);
@@ -415,7 +419,11 @@ export function validateClassicLedger(root: string): ClassicLedgerReport {
     hashes.add(hash);
     const bytes = integer(entry.bytes, `${context}.bytes`, 1);
     const lines = integer(entry.physicalLines, `${context}.physicalLines`, 1);
-    validateBookReference(entry.bookReference, `${context}.bookReference`);
+    validateBookReference(
+      entry.bookReference,
+      `${context}.bookReference`,
+      entry.role === 'companion' && entry.sourceStatus === 'reviewed-difference',
+    );
     requireChoice(entry.role, `${context}.role`, ['listing', 'companion']);
     const sourceStatus = requireChoice(entry.sourceStatus, `${context}.sourceStatus`, [
       'reviewed-difference',
