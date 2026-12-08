@@ -194,9 +194,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   printed author and the DECUS catalog entries, documents transcription
   differences that affect card and bet output, and leaves the original
   interpreter and complete terminal replay open.
-- **queen.bas:** label 99999 exceeds native 65535, but DECsystem-10's manual
-  documents a 99999 command limit. Verify the listing's dialect before changing
-  accepted ranges; a native diagnostic is not proof of an invalid label.
+- **queen.bas:** the [source review](queen-source-review.md) confirms printed
+  label 99999 and documents different move calculations and duplicated label
+  3340 in the pin. The originating interpreter and historical replay remain
+  open.
 - **stock.bas:** the [source review](stock-source-review.md) identifies the
   printed authors, differences that affect trade acceptance and price
   calculations, and the terminal bell and indexed input dependencies.
