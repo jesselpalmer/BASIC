@@ -921,17 +921,23 @@
         "title": "BUG",
         "referencePage": 52,
         "dialectHint": "HP?",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 53
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
+      "reviewRecord": "bug-source-review.md#bug-source-review",
       "dialectStatus": "unverified",
       "verifiedDialect": null,
       "observedFeatureLabels": {
-        "arrays": [40],
-        "square-subscripts": [40],
+        "square-bracket-dim": [40],
+        "chained-assignment": [50],
+        "rng": [310, 970],
+        "computed-dispatch": [340, 990],
         "logical-operators": [1630, 1670],
-        "gosub": [1870, 2240]
+        "gosub": [1870, 2240],
+        "hash-inequality": [1970],
+        "terminal-layout": [210, 330, 920, 980, 1570, 1720, 1810, 2020, 2170, 2380]
       },
       "firstNativeDiagnostic": {
         "code": "UNEXPECTED_CHARACTER",

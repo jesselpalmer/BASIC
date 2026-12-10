@@ -169,6 +169,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   used for the book listing and historical replay remain open.
 - **canam.bas:** NOTES warns about O$/Q$ transcription; later Dartmouth functions,
   MAT, numeric/string behavior and line continuations need edition-specific evidence.
+- **bug.bas:** the [source review](bug-source-review.md) verifies the author credit,
+  records changed picture and exit branches in the pin, and traces the RNG
+  and terminal behavior visible in the sample. The original interpreter
+  and full replay remain open.
 - **bull.bas:** the [source review](bull-source-review.md) records the printed
   Timeshared-8 conversion, transcription differences, and the overstruck end
   of the formula at label 1390.
