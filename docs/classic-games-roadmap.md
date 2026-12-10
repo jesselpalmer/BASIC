@@ -9,7 +9,7 @@ original interpreter still needs verification. [Release tracker #109](https://gi
 | Measure                                                                |  Progress |
 | ---------------------------------------------------------------------- | --------: |
 | Runnable through the library, CLI/editor and browser                   | 60 of 108 |
-| Source reviewed against primary evidence                               | 83 of 108 |
+| Source reviewed against primary evidence                               | 84 of 108 |
 | Printed system identified                                              | 40 of 108 |
 | Raw listings certified through a complete game on the original dialect |  0 of 108 |
 
@@ -290,8 +290,8 @@ under [release #109](https://github.com/jesselpalmer/BASIC/issues/109) and
 | Public selected Altair 8K    | The reviewed LIFE2 matches the archived win, draw, restarts and coordinate retries.                                                                                                                                                                                                                                                                                                                           | Bounded game forms and explicit array dimensions. See the [profile scope](altair-life2-profile.md).                                                                  |
 | Historical certification     | **3 executable public selected profile families; 0 certified raw original-dialect whole-game passes.**                                                                                                                                                                                                                                                                                                        | 1CHECK's original interpreter and the raw corpus require separate evidence.                                                                                          |
 
-The [corpus ledger](classic-games-ledger.json) records **83 reviewed
-source differences / 25 unresolved**, **40 printed-system identifications / 68
+The [corpus ledger](classic-games-ledger.json) records **84 reviewed
+source differences / 24 unresolved**, **40 printed-system identifications / 68
 unverified**, and **2 partial native paths / 106 not run**. These are distinct
 evidence categories. Raw execution has a separate evidence column.
 The [BINGO and BOWL source review](bingo-bowl-source-review.md) records the

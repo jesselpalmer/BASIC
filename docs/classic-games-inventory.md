@@ -213,6 +213,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   printed authors, differences that affect trade acceptance and price
   calculations, and the terminal bell and indexed input dependencies.
   The original interpreter and complete execution remain open.
+- **ugly.bas:** the [source review](ugly-source-review.md) verifies the printed
+  credit and documents the pin's malformed drawing branch and terminal output
+  differences. A separate DECUS version targets OS/8 BASIC. The book
+  interpreter and historical replay remain open.
 - **Other rows:** no absence-of-defect claim. Certify them in #115, attach required
   feature tickets and execute behavioral acceptance in #129.
 
