@@ -1,7 +1,7 @@
 import {expect, test} from 'bun:test';
 import reference from '../../docs/rsts-v4a-ma2-stacked-modifiers-reference.json';
 import {Basic, parseProgram, validateProgram} from '../index.ts';
-import {programInstructions} from './instructions.ts';
+import {maxLineStatements, programInstructions} from './instructions.ts';
 import {prepareSelectedMa2Candidate} from './prepared_program.ts';
 import type {Location} from './types.ts';
 
@@ -102,6 +102,36 @@ test.each([
     lines: ['10 I=8', '20 PRINT "A";:PRINT I; FOR I=1 TO 2 IF I>0:PRINT "Z";I', '30 END'],
     expected: 'A 1  2 Z 2 \n',
   },
+  {
+    name: 'RNDPRF',
+    lines: ['10 I=8', '20PRINTRNDFORI=1TO2IFI=8:PRINT I', '30 END'],
+    expected: ' .771027 \n .78183 \n 2 \n',
+  },
+  {
+    name: 'RNDLTF',
+    lines: ['10 I=8', '20A=RNDFORI=1TO2IFI=8:PRINT A;I', '30 END'],
+    expected: ' .78183  2 \n',
+  },
+  {
+    name: 'RNDLIM',
+    lines: ['10 PRINTI FORI=1TO2+0*RNDIF1%', '20 PRINT RND*32768', '30 END'],
+    expected: ' 1 \n 2 \n 25619 \n',
+  },
+  {
+    name: 'RNDUNL',
+    lines: ['10 PRINTI FORI=1TO2+0*RNDUNLESS0%', '20 PRINT RND*32768', '30 END'],
+    expected: ' 1 \n 2 \n 25619 \n',
+  },
+  {
+    name: 'STPRND',
+    lines: ['10 PRINTI FORI=1TO2STEP1+0*RNDIF1%', '20 PRINT RND*32768', '30 END'],
+    expected: ' 1 \n 2 \n 25619 \n',
+  },
+  {
+    name: 'RNDSKP',
+    lines: ['10 I=8', '20 A=I FOR I=1TORNDIF0%:PRINT I;RND*32768', '30 END'],
+    expected: ' 8  25265 \n',
+  },
 ])('a selected outer guard matches the V4A $name observation twice', ({name, lines, expected}) => {
   const output: string[] = [];
   const basic = new Basic({write: (chunk) => output.push(chunk)}, {dialect});
@@ -113,6 +143,30 @@ test.each([
     expect(basic.run(source.replace('120 RESUME', '120 RESUME 0')).status).toBe('halted');
     expect(output.join('')).toBe(expected);
   }
+});
+
+test.each([
+  '10 PRINT RNDIF1%',
+  '10 FOR I=1 TO RNDIF0%:NEXT I',
+  '10 IF RNDIF0% THEN END',
+  '10 IF 1% THEN PRINT RNDFOR I=1 TO 2',
+  '10 IF 1% THEN END ELSE A=RNDFOR I=1 TO 2',
+  '10 PRINT USING "##",RNDFOR I=1 TO 2',
+  '10 A=I FOR I=1 TO RNDUNLESS0%',
+])('compact RND keeps its existing lexical boundary in %s', (source) => {
+  expect(() => parseProgram(source, {dialect})).toThrow(
+    'Expected a short historical name or documented word',
+  );
+});
+
+test('an outer guard counts toward the prepared instruction limit of its physical line', () => {
+  const statements = Array(maxLineStatements / 4).fill('PRINT I FOR I=1 TO 1 IF 0%');
+  const source = '10 ' + statements.join(':');
+
+  expect(prepareSelectedMa2Candidate(source).instructions).toHaveLength(maxLineStatements);
+  expect(() => prepareSelectedMa2Candidate(source + ':END')).toThrow(
+    `A line permits at most ${maxLineStatements} statements`,
+  );
 });
 
 test('an outer guard preserves an enclosing FOR when it skips an inner loop', () => {

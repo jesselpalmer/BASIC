@@ -372,11 +372,8 @@ class Scanner {
     const first = this.tokens[this.statementTokenStart];
     const previous = this.tokens.at(-1);
     if (this.statementWord === 'PRINT' && first?.type === 'KEYWORD' && first.value === 'PRINT') {
-      const firstItem = this.tokens[this.statementTokenStart + 1];
       return (
-        previous === first ||
-        (!(firstItem?.type === 'IDENTIFIER' && firstItem.value === 'USING') &&
-          this.atTopLevelPrintItemBoundary(previous))
+        previous === first || (!this.isPrintUsing() && this.atTopLevelPrintItemBoundary(previous))
       );
     }
     if (
@@ -389,6 +386,11 @@ class Scanner {
 
     const explicitLet = first?.type === 'KEYWORD' && first.value === 'LET';
     return this.atStringAssignmentValue(this.statementTokenStart + (explicitLet ? 1 : 0));
+  }
+
+  isPrintUsing(): boolean {
+    const firstItem = this.tokens[this.statementTokenStart + 1];
+    return firstItem?.type === 'IDENTIFIER' && firstItem.value === 'USING';
   }
 
   atTopLevelPrintItemBoundary(previous: Token | undefined): boolean {
@@ -613,6 +615,28 @@ class Scanner {
     );
   }
 
+  atBareRndBeforeLoopModifier(): boolean {
+    if (
+      !this.policy.conditionalPrint ||
+      this.ma2Condition ||
+      !this.source.startsWith('RND', this.index)
+    )
+      return false;
+
+    const body = this.forModifierBody ?? this.statementWord;
+    if (body !== 'LET' && (body !== 'PRINT' || this.isPrintUsing())) return false;
+    const branch = this.tokens[this.statementTokenStart - 1];
+    if (branch?.type === 'KEYWORD' && (branch.value === 'THEN' || branch.value === 'ELSE'))
+      return false;
+
+    const next = this.index + 3;
+    if (this.forModifierBody === null) return this.source.startsWith('FOR', next);
+    return (
+      this.source.startsWith('IF', next) ||
+      (body === 'PRINT' && this.source.startsWith('UNLESS', next))
+    );
+  }
+
   readName() {
     const start = this.position();
     const beginning = this.index;
@@ -632,7 +656,9 @@ class Scanner {
           'Lowercase historical spelling is not implemented',
           start,
         );
-      const word = this.policy.word(this.source, this.index, this.ma2Condition);
+      const word = this.atBareRndBeforeLoopModifier()
+        ? {word: 'RND', role: 'function' as const}
+        : this.policy.word(this.source, this.index, this.ma2Condition);
       if (word && !this.ma2WordStartsWithName(word.word)) {
         this.acceptHistoricalWord(word.word);
         this.index += word.word.length;
