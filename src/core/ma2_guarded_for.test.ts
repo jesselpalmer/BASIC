@@ -97,6 +97,46 @@ test.each([
     expected: ' 1 \n 3 \nTAIL 3 \n 5  3 \n',
   },
   {
+    name: 'PRINT IF with an adjacent I and FOR',
+    lines: ['10 PRINT I IF 0<IFORI=1TO3', '90 END'],
+    expected: ' 1 \n 2 \n 3 \n',
+  },
+  {
+    name: 'PRINT UNLESS with an adjacent I and FOR',
+    lines: ['10 PRINT I UNLESS 4<IFORI=1TO3', '90 END'],
+    expected: ' 1 \n 2 \n 3 \n',
+  },
+  {
+    name: 'assignment IF with an adjacent I and FOR',
+    lines: ['10 A=A+I IF 0<IFORI=1TO3:PRINT A;I', '90 END'],
+    expected: ' 6  3 \n',
+  },
+  {
+    name: 'an unspaced PRINT guard with a scientific literal',
+    lines: ['10PRINTIIF1E-2<IFORI=1TO3:PRINT "TAIL";I', '90 END'],
+    expected: ' 1 \n 2 \n 3 \nTAIL 3 \n',
+  },
+  {
+    name: 'F before a compact OR in a guard',
+    lines: ['10 F=1', '20 PRINT I IF 0<FOR0%FORI=1TO3', '90 END'],
+    expected: ' 1 \n 2 \n 3 \n',
+  },
+  {
+    name: 'X before a compact OR in a guard',
+    lines: ['10 X=1', '20 PRINT I IF 0<XOR0%FORI=1TO3', '90 END'],
+    expected: ' 1 \n 2 \n 3 \n',
+  },
+  {
+    name: 'D before a compact IMP in a guard',
+    lines: ['10 D=1', '20 PRINT I IF 0<DIMP1%FORI=1TO3', '90 END'],
+    expected: ' 1 \n 2 \n 3 \n',
+  },
+  {
+    name: 'a compact XOR between operands in a guard',
+    lines: ['10 PRINT I IF 0%XOR1%FORI=1TO3', '90 END'],
+    expected: ' 1 \n 2 \n 3 \n',
+  },
+  {
     name: 'a false guard with invalid assignment indices',
     lines: ['10 DIM A(2)', '20 A(1)=7:A(9)=A(10) IF 0% FOR I=1 TO 3:PRINT A(1);I', '30 END'],
     expected: ' 7  3 \n',
@@ -199,6 +239,7 @@ test('guarded FOR preflights every operand and rejects unsupported forms before 
     ['PRINT I IF 0% FOR I=1 TO FNZ(3)', 'UNDEFINED_FUNCTION'],
     ['PRINT I IF 0% FOR I=1 TO 3 AND 2%', 'UNSUPPORTED_LEXICAL_FORM'],
     ['PRINT I IF 0% FOR I=1 TO 3%', 'UNSUPPORTED_NUMERIC_LITERAL'],
+    ['PRINT I IF 0<TOR0%FORI=1TO3', 'UNSUPPORTED_LEXICAL_FORM'],
   ]) {
     try {
       basic.run('10 DIM A(2):PRINT "EARLY"\n20 END\n30 ' + statement);
@@ -219,6 +260,10 @@ test('guarded FOR preflights every operand and rejects unsupported forms before 
     'A=A+I IF I=1 IF I=2 FOR I=1 TO 2',
     'PRINT I IF I=1 FOR I=1 TO 2 FOR J=1 TO 2',
     'PRINT I IF -1<RNDFOR',
+    'PRINT I IF 0<IFOR',
+    'PRINT I IF (0<IFORI=1TO3)',
+    'PRINT I IF 0<IFORI(1)=1TO3',
+    'PRINT I IF 0<IFORI=1TO3 IF I=2',
     'IF 1=1 THEN PRINT I IF I=1 FOR I=1 TO 2',
     'IF 1=1 THEN A=A+I IF I=1 FOR I=1 TO 2',
     'PRINT USING "#",I IF I=1 FOR I=1 TO 2',

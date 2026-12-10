@@ -580,6 +580,25 @@ class Scanner {
     return this.source[next] === '=' || this.source[next] === '(';
   }
 
+  ma2GuardWordStartsWithName(word: string): boolean {
+    if (!this.policy.conditionalPrint || this.ma2Condition !== 'modifier') return false;
+
+    // At an operand, I FOR, F OR, X OR, and D IMP start with the short scalar name.
+    const overlapsName =
+      word === 'FOR' ||
+      word === 'XOR' ||
+      (word === 'IF' && this.source.startsWith('FOR', this.index + 1)) ||
+      (word === 'DIM' && this.source.startsWith('IMP', this.index + 1));
+    if (!overlapsName) return false;
+
+    const previous = this.tokens.at(-1);
+    return (
+      previous?.type === 'OPERATOR' ||
+      (previous?.type === 'KEYWORD' && (previous.value === 'IF' || previous.value === 'UNLESS')) ||
+      (previous?.type === 'PUNCTUATION' && (previous.value === '(' || previous.value === ','))
+    );
+  }
+
   readName() {
     const start = this.position();
     const beginning = this.index;
@@ -600,7 +619,7 @@ class Scanner {
           start,
         );
       const word = this.policy.word(this.source, this.index, this.ma2Condition);
-      if (word) {
+      if (word && !this.ma2GuardWordStartsWithName(word.word)) {
         this.acceptHistoricalWord(word.word);
         this.index += word.word.length;
         historicalKeyword = true;
