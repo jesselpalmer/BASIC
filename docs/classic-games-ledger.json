@@ -2143,11 +2143,14 @@
         "title": "HEX",
         "referencePage": 122,
         "dialectHint": "BASIC-PLUS",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 123
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
-      "dialectStatus": "unverified",
+      "sourceStatus": "reviewed-difference",
+      "dialectStatus": "printed-system-identified",
+      "printedSystem": "DIGITAL RSTS-11 and RSTS/E (BASIC-PLUS)",
+      "reviewRecord": "hex-source-review.md#hex-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "integer-suffix": [

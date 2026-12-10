@@ -196,6 +196,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   printed DIGITAL EduSystem 25 greeting, documents transcription differences,
   and traces the full-name input and same-line subroutine return dependencies.
   Original-interpreter replay remains open.
+- **hex.bas:** the [source review](hex-source-review.md) confirms BASIC-PLUS
+  for DIGITAL RSTS-11 and RSTS/E and records transcription differences in the
+  board, move cache, and branch labels. The original interpreter revision
+  and historical replay remain open.
 - **mnoply.bas / mnopfl.bas:** the [source review](monopoly-source-review.md)
   identifies DIGITAL RSTS-11 or RSTS/E and verifies the relationship between
   the game and its virtual-array file builder. The original interpreter
