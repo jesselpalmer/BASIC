@@ -211,6 +211,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   Lund's printed credit, records differences in board setup, move checks and
   output, and documents the sample's six opening moves. The original
   interpreter and historical replay remain open.
+- **hockey.bas:** the [source review](hockey-source-review.md) verifies the
+  DIGITAL RSTS/E conversion credit, the changed slap-shot branch, and the
+  malformed label in the pin. The sample ends after two periods. The BASIC
+  interpreter revision and complete historical replay remain open.
 - **mnoply.bas / mnopfl.bas:** the [source review](monopoly-source-review.md)
   identifies DIGITAL RSTS-11 or RSTS/E and verifies the relationship between
   the game and its virtual-array file builder. The original interpreter
