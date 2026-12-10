@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "system": "RSTS V4A-12 V4A12MA2",
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "diskSha256": "fb362704608df5b3270a62e0207584e9611d8ddf5658378ba2026caf8e669aa4",
+  "acceptedProbes": [
+    {
+      "name": "PRIFOR",
+      "keys": [
+        "10 I=8\r",
+        "20 PRINT \"BODY\";I IF I<>2 FOR I=1 TO 3 STEP 1\r",
+        "30 PRINT \"NEXT\";I\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I=8\r\n20 PRINT \"BODY\";I IF I<>2 FOR I=1 TO 3 STEP 1\r\n30 PRINT \"NEXT\";I\r\n40 END\r\n",
+      "runs": ["BODY 1 \r\nBODY 3 \r\nNEXT 3 \r\n", "BODY 1 \r\nBODY 3 \r\nNEXT 3 \r\n"]
+    },
+    {
+      "name": "PRFORI",
+      "keys": [
+        "10 I=8\r",
+        "20 PRINT \"BODY\";I FOR I=1 TO 3 STEP 1 IF I<>2:PRINT \"SAME\";I\r",
+        "30 PRINT \"NEXT\";I\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I=8\r\n20 PRINT \"BODY\";I FOR I=1 TO 3 STEP 1 IF I<>2:PRINT \"SAME\";I\r\n30 PRINT \"NEXT\";I\r\n40 END\r\n",
+      "runs": [
+        "BODY 1 \r\nBODY 2 \r\nBODY 3 \r\nSAME 3 \r\nNEXT 3 \r\n",
+        "BODY 1 \r\nBODY 2 \r\nBODY 3 \r\nSAME 3 \r\nNEXT 3 \r\n"
+      ]
+    },
+    {
+      "name": "PRUNFR",
+      "keys": [
+        "10 I=8\r",
+        "20 PRINT \"BODY\";I UNLESS I=2 FOR I=1 TO 3 STEP 1:PRINT \"SAME\";I\r",
+        "30 PRINT \"NEXT\";I\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I=8\r\n20 PRINT \"BODY\";I UNLESS I=2 FOR I=1 TO 3 STEP 1:PRINT \"SAME\";I\r\n30 PRINT \"NEXT\";I\r\n40 END\r\n",
+      "runs": [
+        "BODY 1 \r\nBODY 3 \r\nSAME 3 \r\nNEXT 3 \r\n",
+        "BODY 1 \r\nBODY 3 \r\nSAME 3 \r\nNEXT 3 \r\n"
+      ]
+    },
+    {
+      "name": "PRFRUN",
+      "keys": [
+        "10 I=8\r",
+        "20 PRINT \"BODY\";I FOR I=1 TO 3 STEP 1 UNLESS I=2\r",
+        "30 PRINT \"NEXT\";I\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I=8\r\n20 PRINT \"BODY\";I FOR I=1 TO 3 STEP 1 UNLESS I=2\r\n30 PRINT \"NEXT\";I\r\n40 END\r\n",
+      "runs": [
+        "BODY 1 \r\nBODY 2 \r\nBODY 3 \r\nNEXT 3 \r\n",
+        "BODY 1 \r\nBODY 2 \r\nBODY 3 \r\nNEXT 3 \r\n"
+      ]
+    },
+    {
+      "name": "LTIFOR",
+      "keys": [
+        "10 I=8:A=0\r",
+        "20 LET A=A+I IF I<>2 FOR I=1 TO 3 STEP 1:PRINT \"SAME\";A;I\r",
+        "30 PRINT \"NEXT\";A;I\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I=8:A=0\r\n20 LET A=A+I IF I<>2 FOR I=1 TO 3 STEP 1:PRINT \"SAME\";A;I\r\n30 PRINT \"NEXT\";A;I\r\n40 END\r\n",
+      "runs": ["SAME 4  3 \r\nNEXT 4  3 \r\n", "SAME 4  3 \r\nNEXT 4  3 \r\n"]
+    },
+    {
+      "name": "LTFORI",
+      "keys": [
+        "10 I=8:A=0\r",
+        "20 LET A=A+I FOR I=1 TO 3 STEP 1 IF I<>2\r",
+        "30 PRINT \"NEXT\";A;I\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I=8:A=0\r\n20 LET A=A+I FOR I=1 TO 3 STEP 1 IF I<>2\r\n30 PRINT \"NEXT\";A;I\r\n40 END\r\n",
+      "runs": ["NEXT 6  3 \r\n", "NEXT 6  3 \r\n"]
+    },
+    {
+      "name": "ORDINF",
+      "keys": [
+        "10 T$=\"\"\r",
+        "20 PRINT FNB(6) IF FNB(5)>0 FOR I=FNB(1) TO FNB(2) STEP FNB(3)-2\r",
+        "30 PRINT \"TRACE \";T$\r",
+        "40 END\r",
+        "200 DEF FNB(X)\r",
+        "210 T$=T$+CHR$(48+X)\r",
+        "220 FNB=X\r",
+        "230 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 T$=\"\"\r\n20 PRINT FNB(6) IF FNB(5)>0 FOR I=FNB(1) TO FNB(2) STEP FNB(3)-2\r\n30 PRINT \"TRACE \";T$\r\n40 END\r\n200 DEF FNB(X)\r\n210 T$=T$+CHR$(48+X)\r\n220 FNB=X\r\n230 FNEND\r\n",
+      "runs": [" 6 \r\n 6 \r\nTRACE 1235656\r\n", " 6 \r\n 6 \r\nTRACE 1235656\r\n"]
+    },
+    {
+      "name": "ORDOUT",
+      "keys": [
+        "10 T$=\"\"\r",
+        "20 PRINT FNB(6) FOR I=FNB(1) TO FNB(2) STEP FNB(3)-2 IF FNB(5)>0\r",
+        "30 PRINT \"TRACE \";T$\r",
+        "40 I=8:T$=\"\"\r",
+        "50 PRINT FNB(6) FOR I=FNB(1) TO FNB(2) STEP FNB(3)-2 UNLESS FNB(5)>0\r",
+        "60 PRINT \"SKIP \";T$;I\r",
+        "70 END\r",
+        "200 DEF FNB(X)\r",
+        "210 T$=T$+CHR$(48+X)\r",
+        "220 FNB=X\r",
+        "230 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 T$=\"\"\r\n20 PRINT FNB(6) FOR I=FNB(1) TO FNB(2) STEP FNB(3)-2 IF FNB(5)>0\r\n30 PRINT \"TRACE \";T$\r\n40 I=8:T$=\"\"\r\n50 PRINT FNB(6) FOR I=FNB(1) TO FNB(2) STEP FNB(3)-2 UNLESS FNB(5)>0\r\n60 PRINT \"SKIP \";T$;I\r\n70 END\r\n200 DEF FNB(X)\r\n210 T$=T$+CHR$(48+X)\r\n220 FNB=X\r\n230 FNEND\r\n",
+      "runs": [
+        " 6 \r\n 6 \r\nTRACE 512366\r\nSKIP 5 8 \r\n",
+        " 6 \r\n 6 \r\nTRACE 512366\r\nSKIP 5 8 \r\n"
+      ]
+    },
+    {
+      "name": "EMPTRY",
+      "keys": [
+        "10 I=8:T$=\"\"\r",
+        "20 PRINT FNB(6) IF FNB(5)>0 FOR I=FNB(4) TO FNB(2) STEP FNB(3)-2\r",
+        "30 PRINT \"INNER \";T$;I\r",
+        "40 I=8:T$=\"\"\r",
+        "50 PRINT FNB(6) FOR I=FNB(4) TO FNB(2) STEP FNB(3)-2 IF FNB(5)>0\r",
+        "60 PRINT \"OUTER \";T$;I\r",
+        "70 END\r",
+        "200 DEF FNB(X)\r",
+        "210 T$=T$+CHR$(48+X)\r",
+        "220 FNB=X\r",
+        "230 FNEND\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 I=8:T$=\"\"\r\n20 PRINT FNB(6) IF FNB(5)>0 FOR I=FNB(4) TO FNB(2) STEP FNB(3)-2\r\n30 PRINT \"INNER \";T$;I\r\n40 I=8:T$=\"\"\r\n50 PRINT FNB(6) FOR I=FNB(4) TO FNB(2) STEP FNB(3)-2 IF FNB(5)>0\r\n60 PRINT \"OUTER \";T$;I\r\n70 END\r\n200 DEF FNB(X)\r\n210 T$=T$+CHR$(48+X)\r\n220 FNB=X\r\n230 FNEND\r\n",
+      "runs": ["INNER 423 4 \r\nOUTER 5423 4 \r\n", "INNER 423 4 \r\nOUTER 5423 4 \r\n"]
+    },
+    {
+      "name": "LETSTP",
+      "keys": [
+        "10 DIM A(2):I=8:A(1)=7\r",
+        "20 LET A(9)=A(10) FOR I=1 TO 3 STEP 1 IF 0% AND 1%:PRINT \"OUTER\";A(1);I\r",
+        "30 LET A(9)=A(10) IF 0% FOR I=1 TO 3 STEP 1:PRINT \"INNER\";A(1);I\r",
+        "40 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 DIM A(2):I=8:A(1)=7\r\n20 LET A(9)=A(10) FOR I=1 TO 3 STEP 1 IF 0% AND 1%:PRINT \"OUTER\";A(1);I\r\n30 LET A(9)=A(10) IF 0% FOR I=1 TO 3 STEP 1:PRINT \"INNER\";A(1);I\r\n40 END\r\n",
+      "runs": ["OUTER 7  8 \r\nINNER 7  3 \r\n", "OUTER 7  8 \r\nINNER 7  3 \r\n"]
+    }
+  ],
+  "rejectedProbes": [
+    {
+      "name": "BADIF",
+      "keys": [
+        "10 PRINT \"BEFORE\"\r",
+        "20 PRINT \"BODY\";I IF 1 FOR I=1 TO 2\r",
+        "30 PRINT \"AFTER\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "ILLEGAL CONDITIONAL CLAUSE at line 20 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 PRINT \"BEFORE\"\r\n?20 PRINT \"BODY\";I IF 1 FOR I=1 TO 2\r\n30 PRINT \"AFTER\"\r\n40 END\r\n",
+      "runs": [
+        "BEFORE\r\nILLEGAL STATEMENT at line 20 \r\n",
+        "BEFORE\r\nILLEGAL STATEMENT at line 20 \r\n"
+      ]
+    },
+    {
+      "name": "BADREV",
+      "keys": [
+        "10 PRINT \"BEFORE\"\r",
+        "20 PRINT \"BODY\";I FOR I=1 TO 2 IF 1:PRINT \"SAME\"\r",
+        "30 PRINT \"AFTER\"\r",
+        "40 END\r"
+      ],
+      "entryResponses": [
+        {
+          "afterRow": 2,
+          "text": "ILLEGAL CONDITIONAL CLAUSE at line 20 \r\n\r\nReady\r\n\n"
+        }
+      ],
+      "listing": "10 PRINT \"BEFORE\"\r\n?20 PRINT \"BODY\";I FOR I=1 TO 2 IF 1:PRINT \"SAME\"\r\n30 PRINT \"AFTER\"\r\n40 END\r\n",
+      "runs": [
+        "BEFORE\r\nILLEGAL STATEMENT at line 20 \r\n",
+        "BEFORE\r\nILLEGAL STATEMENT at line 20 \r\n"
+      ]
+    }
+  ]
+}
