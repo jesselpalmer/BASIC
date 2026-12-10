@@ -2224,11 +2224,13 @@
         "title": "HI-Q",
         "referencePage": 126,
         "dialectHint": null,
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 127
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
+      "reviewRecord": "hi-q-source-review.md#hi-q-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "arrays": [3],

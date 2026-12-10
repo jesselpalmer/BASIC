@@ -200,6 +200,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   for DIGITAL RSTS-11 and RSTS/E and records transcription differences in the
   board, move cache, and branch labels. The original interpreter revision
   and historical replay remain open.
+- **hi-q.bas:** the [source review](hi-q-source-review.md) verifies Charles
+  Lund's printed credit, records differences in board setup, move checks and
+  output, and documents the sample's six opening moves. The original
+  interpreter and historical replay remain open.
 - **mnoply.bas / mnopfl.bas:** the [source review](monopoly-source-review.md)
   identifies DIGITAL RSTS-11 or RSTS/E and verifies the relationship between
   the game and its virtual-array file builder. The original interpreter
