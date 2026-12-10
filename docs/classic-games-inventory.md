@@ -188,6 +188,10 @@ result; the unresolved rows and release blockers below remain authoritative.
 - **dogs.bas:** the [source review](dogs-source-review.md) identifies DIGITAL
   EduSystem 50, source differences and the disk record and terminal dependencies.
   First-run and restart persistence need archived execution.
+- **hang.bas:** the [source review](hang-source-review.md) verifies the printed
+  credits and records changes to word selection, letter extraction and drawing
+  in the pin. A related DECUS edition targets RSTS. The book's interpreter
+  revision and complete replay remain open.
 - **hello.bas:** the [source review](hello-source-review.md) identifies the
   printed DIGITAL EduSystem 25 greeting, documents transcription differences,
   and traces the full-name input and same-line subroutine return dependencies.
