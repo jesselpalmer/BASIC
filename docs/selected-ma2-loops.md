@@ -69,7 +69,8 @@ physical body and an implicit NEXT located at the header's loop variable.
 Each phase counts toward the instruction budget and supports Step and Stop.
 A fresh RUN creates fresh header state. Multiple modifiers, PRINT USING
 modifiers, and modifiers nested in inline conditional branches remain
-unsupported.
+unsupported. The [V4A stacked modifier probes](rsts-v4a-ma2-stacked-modifiers.md)
+record both orders of FOR with a conditional guard.
 
 ```sh
 PYTHONPATH=scripts/research python3 scripts/research/capture-ma2-print-for.py \

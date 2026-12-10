@@ -28,6 +28,9 @@ and a skipped assignment whose array accesses would otherwise fail. The
 selected profile reproduces the exact program output for all four probes.
 [Archive captures](rsts-ma2-assignment-if-reference.json)
 
+Separate V4A-12 probes record `LET` with `IF` and `FOR` in both orders.
+[V4A stacked modifier evidence](rsts-v4a-ma2-stacked-modifiers.md)
+
 ```sh
 python3 scripts/research/capture-ma2-assignment-if.py \
   --simulator /path/to/simh/BIN/pdp11 \

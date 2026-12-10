@@ -30,7 +30,9 @@ page links refer to the scan with SHA-256
 The experiments cover numbered, top-level ordinary `PRINT` with simple numeric
 and string comparisons. They leave compact spellings, bare truth values,
 compound conditions, stacked modifiers, inline IF branches, `PRINT USING` and
-file-channel output untested.
+file-channel output untested. A separate V4A-12 capture covers both orders of
+FOR with IF and UNLESS.
+[V4A stacked modifier evidence](rsts-v4a-ma2-stacked-modifiers.md)
 
 ## Selected MA2 profile
 
