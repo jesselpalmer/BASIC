@@ -1841,12 +1841,14 @@
       "bookReference": {
         "title": "FURS",
         "referencePage": 106,
+        "listingPageVerified": 107,
         "dialectHint": null,
         "evidence": "upstream README; attribution not certified"
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
+      "reviewRecord": "furs-source-review.md#furs-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "arrays": [1],
