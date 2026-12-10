@@ -4147,11 +4147,13 @@
         "title": "YAHTZE",
         "referencePage": 238,
         "dialectHint": "BASIC-PLUS",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 239
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
+      "reviewRecord": "yahtze-source-review.md#yahtze-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "string-change": [1040],
