@@ -236,6 +236,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   label 99999 and documents different move calculations and duplicated label
   3340 in the pin. The originating interpreter and historical replay remain
   open.
+- The [SPACWR source review](spacwr-source-review.md) verifies the printed
+  credit and listing pages for `spcwar.bas`, identifies the pin's transcription
+  differences, and records the sample's scan and status output. The original
+  interpreter and historical replay remain open.
 - **stock.bas:** the [source review](stock-source-review.md) identifies the
   printed authors, differences that affect trade acceptance and price
   calculations, and the terminal bell and indexed input dependencies.

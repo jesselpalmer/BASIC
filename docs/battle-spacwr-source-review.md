@@ -38,26 +38,11 @@ needed for operator spelling, matrix formatting, input validation and output.
 
 ## SPACWR
 
-Page 201 credits Mike Mayfield and says Mary Cole modified the program. The
-listing begins at label 100 on page 202 and ends at label 6510 on page 204,
-which also contains the sample. The source remarks on page 202 name Digital
-in the revision credits. The description and listing leave the machine and
-interpreter unspecified. The upstream page 210 reference points into STOCK
-in this scan. [Description][spcwar-title] · [First listing page][spcwar-listing]
-· [Final listing page and sample][spcwar-sample] · [Pinned source][spcwar-source]
-
-The print shows a statement separator between the two `PRINT` statements at
-180, where the ledger's historical native baseline reports an unexpected
-colon on the pinned source. The three `MAT` statements are on page 202, with labels 450 and 910 in
-the left column and label 2400 in the right column. The long listing's crowded
-and degraded glyphs leave many statements unchecked. The ledger records the
-verified first listing page and keeps the source comparison unresolved.
+The [SPACWR source review](spacwr-source-review.md) verifies the printed credit
+and listing on pages 201–204 and records the pin differences, public
+diagnostics, and sample. The upstream page 210 points to STOCK in this scan.
 
 [book]: https://archive.decromancer.ca/bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf
 [battle-title]: https://archive.decromancer.ca/bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=34
 [battle-listing]: https://archive.decromancer.ca/bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=35
 [battle-source]: https://github.com/maurymarkowitz/101-BASIC-Computer-Games/blob/45f75052be3f436f2e575f58d4aa611484268227/battle.bas
-[spcwar-title]: https://archive.decromancer.ca/bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=201
-[spcwar-listing]: https://archive.decromancer.ca/bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=202
-[spcwar-sample]: https://archive.decromancer.ca/bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=204
-[spcwar-source]: https://github.com/maurymarkowitz/101-BASIC-Computer-Games/blob/45f75052be3f436f2e575f58d4aa611484268227/spcwar.bas

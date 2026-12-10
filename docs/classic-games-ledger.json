@@ -3573,8 +3573,8 @@
         "listingPageVerified": 202
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
-      "reviewRecord": "battle-spacwr-source-review.md#spacwr",
+      "sourceStatus": "reviewed-difference",
+      "reviewRecord": "spacwr-source-review.md#spacwr-source-review",
       "dialectStatus": "unverified",
       "verifiedDialect": null,
       "observedFeatureLabels": {
