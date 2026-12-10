@@ -147,6 +147,66 @@ test.each([
     expected: 'TAIL 4 \n',
   },
   {
+    name: 'a limit that moves the loop scalar above the bound',
+    lines: [
+      '10 PRINT I IF I>0 FOR I=1 TO FNA(3):PRINT "TAIL";I',
+      '20 END',
+      '100 DEF FNA(X)',
+      '110 I=4',
+      '120 FNA=X',
+      '130 FNEND',
+    ],
+    expected: 'TAIL 4 \n',
+  },
+  {
+    name: 'a limit that moves the loop scalar inside the bound',
+    lines: [
+      '10 PRINT I IF I<10 FOR I=4 TO FNA(3):PRINT "TAIL";I',
+      '20 END',
+      '100 DEF FNA(X)',
+      '110 I=1',
+      '120 FNA=X',
+      '130 FNEND',
+    ],
+    expected: ' 1 \n 2 \n 3 \nTAIL 3 \n',
+  },
+  {
+    name: 'a STEP that moves the loop scalar above the bound',
+    lines: [
+      '10 PRINT I IF I<10 FOR I=1 TO 3 STEP FNA(1):PRINT "TAIL";I',
+      '20 END',
+      '100 DEF FNA(X)',
+      '110 I=4',
+      '120 FNA=X',
+      '130 FNEND',
+    ],
+    expected: 'TAIL 4 \n',
+  },
+  {
+    name: 'a STEP that moves the loop scalar inside a descending range',
+    lines: [
+      '10 PRINT I UNLESS I=3 FOR I=1 TO 2 STEP FNA(-1):PRINT "TAIL";I',
+      '20 END',
+      '100 DEF FNA(X)',
+      '110 I=4',
+      '120 FNA=X',
+      '130 FNEND',
+    ],
+    expected: ' 4 \n 2 \nTAIL 2 \n',
+  },
+  {
+    name: 'a fractional scalar that skips a failing guard and PRINT item',
+    lines: [
+      '10 PRINT SQR(-1) IF SQR(-1)>0 FOR I=1 TO FNA(3):PRINT "TAIL";I',
+      '20 END',
+      '100 DEF FNA(X)',
+      '110 I=3.25',
+      '120 FNA=X',
+      '130 FNEND',
+    ],
+    expected: 'TAIL 3.25 \n',
+  },
+  {
     name: 'a guard error trapped before its colon successor',
     lines: [
       '10 ON ERROR GOTO 100',

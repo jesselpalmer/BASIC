@@ -28,6 +28,8 @@ const maxCallDepth = 1024;
 export interface LoopValues {
   evaluate(expression: Expression): number | string;
   assign(target: NodeOf<'Variable'>, value: number): void;
+  /** Observe the stored scalar after the header expressions when entry uses live storage. */
+  readEntryScalar?(variable: NodeOf<'Variable'>): number;
   /** Optional selected-domain check before NEXT uses an increment for control flow. */
   validateIncrement?(value: number, location: Location): void;
 }
@@ -198,7 +200,8 @@ export class ControlFlow {
         statement.location.label,
       );
     }
-    const skip = step > 0 ? start > limit : start < limit;
+    const current = this.evaluator.readEntryScalar?.(statement.variable) ?? start;
+    const skip = step > 0 ? current > limit : current < limit;
     // The visible scalar can round away an increment or be changed by LET.
     // The archived loop's separate countdown starts with a stored quotient.
     const remainingEduSystem30Steps =

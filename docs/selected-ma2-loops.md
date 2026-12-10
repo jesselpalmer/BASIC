@@ -5,6 +5,8 @@ captured limit and step until the run ends or that header executes again.
 Headers that use the same numeric variable retain their own captured values.
 A transfer out of a loop preserves that header state. Reentering a header
 evaluates and assigns its new start value before evaluating its limit and step.
+The initial range check reads the scalar after both evaluations. A block DEF
+called by either expression can move the scalar into or out of the range.
 
 NEXT uses its lexically paired header and the scalar's current value. A
 terminating NEXT leaves both the scalar and header state intact. A later
@@ -25,8 +27,10 @@ that resumes after assigning its scalar, descending and initially skipped
 loops, preserved inner state, and entry before a header runs.
 
 These rules let the [reviewed BAGLES source](bagles-rsts-review.md) restart
-its digit-validation loops and replay after an early win. The profile's
-exact signed-word loop-value bound and zero-step diagnostic still apply.
+its digit-validation loops and replay after an early win. The start, limit,
+step and values used by NEXT must be exact signed-word integers. The entry
+comparison can skip a loop whose header leaves a fractional scalar outside
+the range. A zero step still raises a diagnostic.
 Whole-program validation pairs every FOR and NEXT before execution. GOSUB
 and RETURN preserve the same run-owned lexical map; they do not create or
 discard separate callee loop contexts. A fresh RUN clears all captured header
@@ -71,10 +75,10 @@ A fresh RUN creates fresh header state.
 
 A trailing FOR can follow one [PRINT IF or UNLESS](rsts-print-condition.md#selected-ma2-profile)
 or [assignment IF](selected-ma2-assignment-if.md) on the same top-level statement.
-The FOR captures its start, limit and step before testing the guard. Each
-iteration tests the guard before evaluating the body. A skipped body proceeds
-to its implicit NEXT, and an empty range skips the guard too. The colon
-successor runs once when the loop finishes or skips its initial range.
+The FOR completes its header and checks the initial range before testing the
+guard. Each iteration tests the guard before evaluating the body. A skipped
+body proceeds to its implicit NEXT, and an empty range skips the guard too.
+The colon successor runs once when the loop finishes or skips its initial range.
 
 FOR followed by IF or UNLESS, multiple guards, repeated FOR, PRINT USING
 modifiers, and modifiers in inline conditional branches remain unsupported.
