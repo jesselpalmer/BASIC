@@ -31,7 +31,7 @@ and its Git blob is `36f1224404c7e886a94d697dcda40a3b7bea9103`.
 
 | BASIC label | Printed and pinned source                                                                                                                                                                                    |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 104         | The printed string reads `PHOPHET`. The sample shows that spelling twice. The pin reads `PROPHET`.                                                                                                           |
+| 104         | The printed string reads `PHOPHET`. The sample shows that spelling three times. The pin reads `PROPHET`.                                                                                                     |
 | 112, 113    | The printed backslash follows each closing quote directly. The pin inserts one source space between the closing quote and backslash on each line. The backslash and `GOTO 212` are present in both versions. |
 
 [POET listing and sample][listing] · [Pinned source][source]
