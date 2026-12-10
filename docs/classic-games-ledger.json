@@ -2065,11 +2065,13 @@
         "title": "HANG",
         "referencePage": 118,
         "dialectHint": "BASIC-PLUS",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 119
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
+      "reviewRecord": "hang-source-review.md#hang-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "arrays": [30],
