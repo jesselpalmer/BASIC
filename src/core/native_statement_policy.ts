@@ -1,3 +1,4 @@
+import {requireComparison} from './comparison.ts';
 import {BasicRuntimeError} from './diagnostic.ts';
 import {dispatchTarget} from './dispatch.ts';
 import {formatPrintUsing} from './print_using.ts';
@@ -95,13 +96,13 @@ export function createNativeStatementPolicy(services: {
           context.controlFlow.returnFromCall(statement.location);
           break;
         case 'IfStatement':
-          if (services.evaluator.compare(statement.condition))
+          if (services.evaluator.compare(requireComparison(statement.condition)))
             context.controlFlow.jump(statement.target.value, statement.target.location);
           else if (!services.fallThroughIfFalse) context.controlFlow.skipLine(statement.location);
           break;
         case 'InlineIfStatement':
           context.controlFlow.chooseBranch(
-            services.evaluator.compare(statement.condition),
+            services.evaluator.compare(requireComparison(statement.condition)),
             statement.location,
           );
           break;

@@ -20,7 +20,8 @@ function bound(words: readonly number[]): Ma2Value {
 const forged = (words: readonly number[]) => ({kind: 'ma2', words}) as Ma2Value;
 function condition(operator: ComparisonOperator): Comparison {
   const node = api.parseProgram('10 IF 1=2 THEN 20\n20 END').lines[0].statement;
-  if (node.type !== 'IfStatement') throw new Error('Expected IF');
+  if (node.type !== 'IfStatement' || node.condition.type !== 'Comparison')
+    throw new Error('Expected IF comparison');
   return {...node.condition, operator};
 }
 

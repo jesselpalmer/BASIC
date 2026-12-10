@@ -179,8 +179,6 @@ export class SelectedMa2StringState {
   }
 
   validateReplay(condition: Comparison): void {
-    if (condition.operator !== '=' && condition.operator !== '<>')
-      unsupported('Selected string comparison requires = or <>', condition.location);
     this.validateExpressions([condition.left, condition.right]);
   }
 
@@ -188,8 +186,7 @@ export class SelectedMa2StringState {
     this.validateReplay(condition);
     const left = this.evaluate(condition.left);
     const right = this.evaluate(condition.right);
-    // Equality and inequality accept the complete selected byte domain.
-    const result = compareBasicPlusStringRelation(left, condition.operator, right);
+    const result = compareBasicPlusStringRelation(left, condition.operator, right, true);
     if (result.kind !== 'value') unsupported(result.reason, condition.location);
     return result.value;
   }

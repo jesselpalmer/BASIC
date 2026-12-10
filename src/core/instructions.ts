@@ -187,14 +187,15 @@ export function programInstructions(
         const modifier = statement.conditionModifier;
         if (
           (modifier?.kind !== 'if' && modifier?.kind !== 'unless') ||
-          modifier.condition?.type !== 'Comparison' ||
+          (modifier.condition?.type !== 'Comparison' &&
+            modifier.condition?.type !== 'Ma2Condition') ||
           !modifier.keywordLocation ||
           !modifier.bodyLocation ||
           Object.hasOwn(statement, 'forModifier')
         )
           throw new BasicSyntaxError(
             'INVALID_MODIFIER',
-            'Expected one comparison after the PRINT IF or UNLESS modifier',
+            'Expected a condition after the PRINT IF or UNLESS modifier',
             statement.location.start,
             line.label,
           );
@@ -211,10 +212,14 @@ export function programInstructions(
             statement.location.start,
             line.label,
           );
-        if (statement.ifModifier?.type !== 'Comparison' || Object.hasOwn(statement, 'forModifier'))
+        if (
+          (statement.ifModifier?.type !== 'Comparison' &&
+            statement.ifModifier?.type !== 'Ma2Condition') ||
+          Object.hasOwn(statement, 'forModifier')
+        )
           throw new BasicSyntaxError(
             'INVALID_MODIFIER',
-            'Expected one comparison after the assignment IF modifier',
+            'Expected a condition after the assignment IF modifier',
             statement.location.start,
             line.label,
           );

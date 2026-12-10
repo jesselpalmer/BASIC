@@ -145,6 +145,7 @@ export function basicPlusStringRelation(
   left: string,
   operator: ComparisonOperator,
   right: string,
+  collation: 'alphabetical' | 'unsigned-byte' = 'alphabetical',
 ): BasicPlusStringResult<-1 | 0> {
   if (!['=', '<>', '<', '<=', '>', '>='].includes(operator))
     throw new RangeError('Unsupported BASIC-PLUS string relation');
@@ -152,6 +153,7 @@ export function basicPlusStringRelation(
   const rightProblem = stringProblem(right);
   if (leftProblem || rightProblem) return unsupported(leftProblem ?? rightProblem!);
   if (
+    collation === 'alphabetical' &&
     operator !== '=' &&
     operator !== '<>' &&
     (!alphabeticalSubset(left) || !alphabeticalSubset(right))

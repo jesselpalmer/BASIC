@@ -18,7 +18,8 @@ function line(source: string): ParsedLine {
 
 function condition(source: string): Comparison {
   const statement = line(`10 IF ${source} THEN 20`).statement;
-  if (statement.type !== 'IfStatement') throw new Error('Expected IF');
+  if (statement.type !== 'IfStatement' || statement.condition.type !== 'Comparison')
+    throw new Error('Expected IF comparison');
   return statement.condition;
 }
 
@@ -200,7 +201,8 @@ describe('branch parsing and complete-program checks', () => {
   it('retains comparison/target spans and literal spelling across CRLF and numeric sorting', () => {
     const source = '90 END\r\n\t20 IF (A+1) <= 2 THEN 00090';
     const statement = parseProgram(source).lines[0].statement;
-    if (statement.type !== 'IfStatement') throw new Error('Expected IF');
+    if (statement.type !== 'IfStatement' || statement.condition.type !== 'Comparison')
+      throw new Error('Expected IF comparison');
     expect(statement.target).toMatchObject({
       type: 'NumberLiteral',
       value: 90,

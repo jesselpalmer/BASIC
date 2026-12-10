@@ -9,14 +9,29 @@ const signBit = 32768;
 export type BasicPlusWordUnsupportedReason =
   'assignment-boundary' | 'division-by-zero' | 'division-overflow' | 'minimum-word-negation';
 
+type BasicPlusWordValue = Readonly<{kind: 'value'; value: number}>;
+
 export type BasicPlusWordResult =
-  | Readonly<{kind: 'value'; value: number}>
-  | Readonly<{kind: 'unsupported'; reason: BasicPlusWordUnsupportedReason}>;
+  BasicPlusWordValue | Readonly<{kind: 'unsupported'; reason: BasicPlusWordUnsupportedReason}>;
 
 export type BasicPlusWordArithmeticOperator = 'add' | 'subtract' | 'multiply' | 'divide';
 export type BasicPlusWordLogicalOperator = 'and' | 'or' | 'xor' | 'imp' | 'eqv';
 
-function result(value: number): BasicPlusWordResult {
+export const ma2LogicalOperators = {
+  AND: 'and',
+  OR: 'or',
+  XOR: 'xor',
+  IMP: 'imp',
+  EQV: 'eqv',
+} as const;
+
+export function isMa2LogicalOperator(
+  operator: string,
+): operator is keyof typeof ma2LogicalOperators {
+  return Object.hasOwn(ma2LogicalOperators, operator);
+}
+
+function result(value: number): BasicPlusWordValue {
   return Object.freeze({kind: 'value', value});
 }
 
@@ -100,7 +115,7 @@ export function basicPlusWordNegate(value: number): BasicPlusWordResult {
   return value === BASIC_PLUS_WORD_MINIMUM ? unsupported('minimum-word-negation') : result(-value);
 }
 
-export function basicPlusWordNot(value: number): BasicPlusWordResult {
+export function basicPlusWordNot(value: number): BasicPlusWordValue {
   requireWord(value);
   return result(signedWord(wordModulus - 1 - unsignedWord(value)));
 }
@@ -109,7 +124,7 @@ export function basicPlusWordLogical(
   left: number,
   operator: BasicPlusWordLogicalOperator,
   right: number,
-): BasicPlusWordResult {
+): BasicPlusWordValue {
   requireWord(left);
   requireWord(right);
   const leftPattern = unsignedWord(left);

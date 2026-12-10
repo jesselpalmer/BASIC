@@ -33,9 +33,18 @@ the implicit NEXT, and ordinary enclosing loops use the same lexical pairing.
 
 The selected [assignment IF](selected-ma2-assignment-if.md) and
 [PRINT IF and UNLESS](rsts-print-condition.md#selected-ma2-profile) modifiers
-bind a comparison to one physical instruction. Execution tests the comparison
+bind a condition to one physical instruction. Execution tests the condition
 before evaluating the statement body and keeps the ordinary same-line successor
 on either outcome.
+
+Selected BASIC-PLUS conditional positions add precedence for word operators
+around existing arithmetic and relation operands. A single ungrouped relation
+keeps its `Comparison` shape. Other selected conditions have a `Ma2Condition`
+node with an expression tree. AST consumers can narrow the public `Condition`
+union by its `type`. Whole-program preparation checks conditional operands
+before effects. The shared iterative evaluator runs the admitted operands
+left to right and passes the final word truth value to existing branch and
+modifier execution.
 
 | Owner                                 | Responsibility                                                                                                                             |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -54,7 +63,7 @@ on either outcome.
 | `core/basic_plus_ma2.ts`              | Internal MA2 arithmetic and range words; diagnostic/trap flow and public activation are separate.                                          |
 | `core/basic_plus_ma2_decimal.ts`      | MA2 source-literal conversion and ordinary numeric PRINT spelling; terminal layout and caller errors stay separate.                        |
 | `core/basic_plus_ma2_literal.ts`      | Internal raw-token MA2 literal binding and supplied raw/word validation; historical parser activation remains gated.                       |
-| `core/foreign_literal.ts`             | Iterative cycle-safe foreign literal search for native Program/Evaluator pre-effect rejection.                                             |
+| `core/foreign_literal.ts`             | Iterative cycle-safe search for selected MA2 literals and conditional nodes before non-MA2 program or evaluator effects.                   |
 | `core/basic_plus_ma2_conversion.ts`   | Internal bounded selected-MA2 VAL/numeric READ conversion facts; execution owns diagnostics, targets and cursor commits.                   |
 | `core/basic_plus_ma2_values.ts`       | Internal canonical MA2 INT/ABS/SGN/negation, numeric ordering and exact value observation; public binding stays separate.                  |
 | `core/basic_plus_strings.ts`          | Internal bounded byte-string conformance helpers; unsupported historical edges remain explicit outcomes.                                   |

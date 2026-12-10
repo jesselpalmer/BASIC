@@ -4,11 +4,24 @@ import {createHost} from './host.ts';
 import {validateDialect} from './dialect.ts';
 import {ArrayStore, createBasicPlusMa2ArrayStore} from './arrays.ts';
 import type {Instruction} from './instructions.ts';
-import {compareValues, compareMa2Relation, type Ma2RelationResult} from './comparison.ts';
-import {firstMa2Literal} from './foreign_literal.ts';
+import {
+  compareBasicPlusStringRelation,
+  compareMa2Relation,
+  compareValues,
+  expressionType,
+  isComparisonOperator,
+  type Ma2RelationResult,
+} from './comparison.ts';
+import {findForeignMa2Syntax, ma2LiteralContextError} from './foreign_literal.ts';
 import {truncateMa2ToWord} from './ma2_word_conversion.ts';
 import {
   basicPlusWordArithmetic,
+  basicPlusWordCondition,
+  basicPlusWordLogical,
+  basicPlusWordNot,
+  basicPlusWordRelation,
+  isMa2LogicalOperator,
+  ma2LogicalOperators,
   basicPlusWordNegate,
   basicPlusWordPower,
 } from './basic_plus_words.ts';
@@ -196,14 +209,14 @@ export class Evaluator {
   }
 
   compare(condition: Comparison): boolean {
-    this.rejectForeignLiterals(condition);
+    this.rejectForeignSyntax(condition);
     const left = this.evaluate(condition.left);
     const right = this.evaluate(condition.right);
     return compareValues(left, right, condition);
   }
 
   assign(target: AssignmentTarget, value: BasicValue): void {
-    this.rejectForeignLiterals(target);
+    this.rejectForeignSyntax(target);
     const name = target.name.toUpperCase();
     if (name.endsWith('$')) {
       if (typeof value !== 'string') {
@@ -220,18 +233,13 @@ export class Evaluator {
     } else this.variables.set(name, value);
   }
 
-  private rejectForeignLiterals(tree: unknown): void {
-    const foreign = firstMa2Literal(tree);
-    if (foreign)
-      fail(
-        'UNSUPPORTED_NUMERIC_LITERAL',
-        'MA2 literals require a supported historical context',
-        foreign.location,
-      );
+  private rejectForeignSyntax(tree: unknown): void {
+    const foreign = findForeignMa2Syntax(tree);
+    if (foreign) fail(foreign.code, foreign.message, foreign.location);
   }
 
   evaluate(expression: Expression): BasicValue {
-    if (expression.type !== 'Ma2NumberLiteral') this.rejectForeignLiterals(expression);
+    if (expression.type !== 'Ma2NumberLiteral') this.rejectForeignSyntax(expression);
     return evaluateTree(expression, {
       kind: 'native',
       variables: this.variables,
@@ -392,6 +400,24 @@ export function requireMa2ConstantSyntax(expression: Expression): void {
   requireMa2NumericSyntax(expression, false);
 }
 
+function requireMa2WordPowerOperands(
+  node: NodeOf<'BinaryExpression'>,
+  literals: Ma2WordLiterals | undefined,
+  condition = false,
+): void {
+  if (
+    !literals ||
+    !isMa2WordExpression(node.left, literals, condition) ||
+    !isMa2WordExpression(node.right, literals, condition)
+  )
+    throw new BasicSyntaxError(
+      'UNSUPPORTED_OPERATOR',
+      'Selected MA2 power requires two signed-word operands',
+      node.operatorLocation.start,
+      node.operatorLocation.label,
+    );
+}
+
 function requireMa2NumericSyntax(
   expression: Expression,
   scalars: boolean,
@@ -467,15 +493,7 @@ function requireMa2NumericSyntax(
         break;
       case 'BinaryExpression':
         if (node.operator === '^' && wordPowerLiterals) {
-          if (
-            !isMa2WordExpression(node.left, wordPowerLiterals) ||
-            !isMa2WordExpression(node.right, wordPowerLiterals)
-          )
-            reject(
-              'UNSUPPORTED_OPERATOR',
-              'Selected MA2 power requires two signed-word operands',
-              node.operatorLocation,
-            );
+          requireMa2WordPowerOperands(node, wordPowerLiterals);
         } else if (!['+', '-', '*', '/'].includes(node.operator))
           reject(
             'UNSUPPORTED_OPERATOR',
@@ -686,6 +704,67 @@ class Ma2ScalarSession {
       indices.push(index.value);
     }
     return {kind: 'value' as const, indices: ma2IntegerIndices(reference, indices)};
+  }
+
+  validateCondition(condition: NodeOf<'Ma2Condition'>): void {
+    const expression = condition.expression;
+    this.markWordLiterals([expression]);
+    const requireWord = (operand: Expression, location: Location) => {
+      if (!this.#wordLiterals || !isMa2WordExpression(operand, this.#wordLiterals, true))
+        throw new BasicSyntaxError(
+          'MA2_CONDITION_MODE',
+          'Selected MA2 logical conditions require signed-word operands',
+          location.start,
+          location.label,
+        );
+    };
+    requireWord(expression, expression.location);
+    const pending = [expression];
+    while (pending.length) {
+      const node = pending.pop()!;
+      if (node.type === 'GroupExpression') {
+        pending.push(node.expression);
+      } else if (node.type === 'UnaryExpression' && node.operator === 'NOT') {
+        requireWord(node.argument, node.operatorLocation);
+        pending.push(node.argument);
+      } else if (node.type === 'BinaryExpression' && isMa2LogicalOperator(node.operator)) {
+        requireWord(node.left, node.operatorLocation);
+        requireWord(node.right, node.operatorLocation);
+        pending.push(node.right, node.left);
+      } else if (node.type === 'BinaryExpression' && isComparisonOperator(node.operator)) {
+        const left = expressionType(node.left, true);
+        const right = expressionType(node.right, true);
+        if (left === 'string' || right === 'string') {
+          if (!this.strings || left !== right)
+            throw new BasicSyntaxError(
+              'UNSUPPORTED_MA2_STRING',
+              'Selected MA2 string comparisons require two string operands',
+              node.operatorLocation.start,
+              node.operatorLocation.label,
+            );
+          this.strings.validateOperand(node.left);
+          this.strings.validateOperand(node.right);
+        } else pending.push(node.right, node.left);
+      } else if (node.type === 'BinaryExpression' && node.operator === '^') {
+        requireMa2WordPowerOperands(node, this.#wordLiterals, true);
+        pending.push(node.right, node.left);
+      } else if (node.type === 'BinaryExpression' && ['+', '-', '*', '/'].includes(node.operator)) {
+        pending.push(node.right, node.left);
+      } else if (node.type === 'UnaryExpression' && ['+', '-'].includes(node.operator)) {
+        pending.push(node.argument);
+      } else this.requireNumericSyntax(node);
+    }
+  }
+
+  /** Evaluate a conditional expression already checked by whole-source admission. */
+  evaluateCondition(condition: NodeOf<'Ma2Condition'>): Ma2ComparisonResult {
+    const result = evaluateTree(condition.expression, this.context());
+    if (result.kind !== 'value') return result;
+    return {
+      kind: 'value',
+      value: basicPlusWordCondition(ma2SignedWord(result.value, condition.location, 'condition')),
+      location: condition.location,
+    };
   }
 
   validateComparison(condition: Comparison): void {
@@ -1044,11 +1123,7 @@ function evaluateTree(
     switch (node.type) {
       case 'Ma2NumberLiteral':
         if (context.kind !== 'ma2-conformance')
-          return fail(
-            'UNSUPPORTED_NUMERIC_LITERAL',
-            'MA2 literals require a supported historical context',
-            node.location,
-          );
+          return fail(ma2LiteralContextError.code, ma2LiteralContextError.message, node.location);
         // The source-only MA2 entry supplies validated immutable parser literals.
         values.push(
           node.raw.endsWith('%')
@@ -1141,7 +1216,9 @@ function evaluateTree(
           values.push(node.operator === '-' ? {...input, significand: -input.significand} : input);
         } else if (context.kind === 'ma2-conformance') {
           const input = values.pop()! as Ma2Number;
-          if (typeof input === 'number') {
+          if (node.operator === 'NOT') {
+            values.push(basicPlusWordNot(input as number).value);
+          } else if (typeof input === 'number') {
             const negated = node.operator === '-' ? basicPlusWordNegate(input) : null;
             // MA2's negation of the minimum signed word wraps back to itself.
             values.push(negated?.kind === 'value' ? negated.value : input);
@@ -1175,6 +1252,33 @@ function evaluateTree(
           const right = values.pop()!;
           const left = values.pop()!;
           if (context.kind === 'ma2-conformance') {
+            if (isMa2LogicalOperator(node.operator)) {
+              const result = basicPlusWordLogical(
+                left as number,
+                ma2LogicalOperators[node.operator],
+                right as number,
+              );
+              values.push(result.value);
+              break;
+            }
+            if (isComparisonOperator(node.operator)) {
+              if (typeof left === 'string' && typeof right === 'string') {
+                const result = compareBasicPlusStringRelation(left, node.operator, right, true);
+                if (result.kind !== 'value')
+                  fail('UNSUPPORTED_MA2_STRING', result.reason, node.operatorLocation);
+                values.push(basicPlusWordRelation(result.value));
+              } else {
+                const result = compareMa2Relation(
+                  ma2Float(left as Ma2Number),
+                  node.operator,
+                  ma2Float(right as Ma2Number),
+                );
+                if (result.kind !== 'value')
+                  return Object.freeze({...result, location: node.operatorLocation});
+                values.push(basicPlusWordRelation(result.value));
+              }
+              break;
+            }
             if (node.operator === '^') {
               values.push(basicPlusWordPower(left as number, right as number));
               break;

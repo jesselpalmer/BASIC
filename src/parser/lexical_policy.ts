@@ -20,7 +20,11 @@ interface ScannerPolicy {
   readonly rejectInlineData?: true;
   readonly blockFunctions?: true;
   readonly listContinuations?: true;
-  readonly word: typeof historicalWord;
+  readonly word: (
+    source: string,
+    index: number,
+    inMa2Condition?: boolean,
+  ) => HistoricalWord | undefined;
 }
 
 const native = Object.freeze({
@@ -66,7 +70,7 @@ export function scannerPolicy(policy: LexicalPolicy = 'native'): ScannerPolicy {
 
 interface HistoricalWord {
   readonly word: string;
-  readonly role: 'statement' | 'function' | 'delimiter' | 'unsupported';
+  readonly role: 'statement' | 'function' | 'delimiter' | 'logical' | 'unsupported';
 }
 
 // Appendix A.4 identifies unsupported statement words too. Reject them as
@@ -153,26 +157,49 @@ const selectedMa2Words: readonly HistoricalWord[] = [
   {word: 'DEF', role: 'statement'},
   {word: 'FNEND', role: 'statement'},
   {word: 'RESUME', role: 'statement'},
-  {word: 'ERROR', role: 'delimiter'},
   ...selectedMa2CharacterIntrinsics.map((word) => ({word, role: 'function' as const})),
   ...selectedMa2StringSlices.map(({name}) => ({word: name, role: 'function' as const})),
 ];
 
+const selectedMa2LogicalWords: readonly HistoricalWord[] = [
+  'NOT',
+  'AND',
+  'OR',
+  'XOR',
+  'IMP',
+  'EQV',
+].map((word) => ({word, role: 'logical'}));
 const compactMa2RegisterClause = /^(?:THEN|ELSE|IF|UNLESS|FOR|TO|STEP|GOTO|GO[ \t]+TO|GOSUB)/;
+const compactMa2BinaryLogicalOperator = /^(?:AND|OR|XOR|IMP|EQV)/;
 
-function selectedMa2Word(source: string, index: number): HistoricalWord | undefined {
-  const register = source.slice(index, index + 3);
-  if (
-    isSelectedMa2ErrorRegister(register) &&
-    (!/[A-Za-z0-9$%]/.test(source[index + 3] ?? '') ||
-      compactMa2RegisterClause.test(source.slice(index + 3)))
-  )
-    return {word: register, role: 'function'};
+function selectedMa2Word(
+  source: string,
+  index: number,
+  inMa2Condition = false,
+): HistoricalWord | undefined {
+  // In a condition, compact ERROR starts with ERR followed by OR.
+  if (!inMa2Condition && source.startsWith('ERROR', index))
+    return {word: 'ERROR', role: 'delimiter'};
+  const prefix = source.slice(index, index + 3);
+  const errorRegister = isSelectedMa2ErrorRegister(prefix);
+  if (errorRegister || prefix === 'RND') {
+    const following = source.slice(index + 3);
+    if (
+      (inMa2Condition && compactMa2BinaryLogicalOperator.test(following)) ||
+      (errorRegister &&
+        (!/[A-Za-z0-9$%]/.test(following[0] ?? '') || compactMa2RegisterClause.test(following)))
+    )
+      return {word: prefix, role: 'function'};
+  }
   const end = index + (source[index + 3] === '%' ? 4 : 3);
   const name = source.slice(index, end);
   if (selectedMa2FunctionName.test(name) && !/[A-Za-z0-9$%]/.test(source[end] ?? ''))
     return {word: name, role: 'function'};
-  return matchWord(selectedMa2Words, source, index) ?? historicalWord(source, index);
+  return (
+    (inMa2Condition ? matchWord(selectedMa2LogicalWords, source, index) : undefined) ??
+    matchWord(selectedMa2Words, source, index) ??
+    historicalWord(source, index)
+  );
 }
 
 const altairExtraWords: readonly HistoricalWord[] = [

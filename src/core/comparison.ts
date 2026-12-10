@@ -1,10 +1,31 @@
-import {BasicRuntimeError} from './diagnostic.ts';
+import {BasicRuntimeError, BasicSyntaxError} from './diagnostic.ts';
 import {nativeIntrinsic, selectedMa2StringSlice} from './intrinsics.ts';
 import {basicPlusStringRelation} from './basic_plus_strings.ts';
 import {compareMa2Values, type Ma2Value} from './ma2_value.ts';
-import type {BasicValue, Comparison, ComparisonOperator, Expression} from './types.ts';
+import type {BasicValue, Comparison, ComparisonOperator, Condition, Expression} from './types.ts';
 
 type ValueType = 'number' | 'string';
+
+const comparisonOperators: ReadonlySet<string> = new Set(['=', '<>', '<', '<=', '>', '>=']);
+
+export function isComparisonOperator(operator: string): operator is ComparisonOperator {
+  return comparisonOperators.has(operator);
+}
+
+export const ma2ConditionContextError = {
+  code: 'UNSUPPORTED_EXPRESSION',
+  message: 'Signed-word conditions require the selected BASIC-PLUS profile',
+};
+
+export function requireComparison(condition: Condition): Comparison {
+  if (condition.type === 'Comparison') return condition;
+  throw new BasicSyntaxError(
+    ma2ConditionContextError.code,
+    ma2ConditionContextError.message,
+    condition.location.start,
+    condition.location.label,
+  );
+}
 
 export function comparisonTypeError(
   left: ValueType | null,
@@ -63,8 +84,7 @@ export function compareMa2Relation(
   operator: ComparisonOperator,
   right: Ma2Value,
 ): Ma2RelationResult {
-  if (!['=', '<>', '<', '<=', '>', '>='].includes(operator))
-    throw new RangeError('Unsupported MA2 comparison operator');
+  if (!isComparisonOperator(operator)) throw new RangeError('Unsupported MA2 comparison operator');
   const result = compareMa2Values(left, right);
   if (result.kind !== 'value') return result;
   return Object.freeze({kind: 'value', value: relation(result.order, operator, 0)});
@@ -79,8 +99,14 @@ export function compareBasicPlusStringRelation(
   left: string,
   operator: ComparisonOperator,
   right: string,
+  selectedMa2 = false,
 ): BasicPlusStringRelationResult {
-  const result = basicPlusStringRelation(left, operator, right);
+  const result = basicPlusStringRelation(
+    left,
+    operator,
+    right,
+    selectedMa2 ? 'unsigned-byte' : 'alphabetical',
+  );
   return result.kind === 'value'
     ? Object.freeze({kind: 'value', value: result.value === -1})
     : result;

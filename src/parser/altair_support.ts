@@ -1,3 +1,4 @@
+import {requireComparison} from '../core/comparison.ts';
 import {BasicSyntaxError} from '../core/diagnostic.ts';
 import {lineStatements} from '../core/instructions.ts';
 import type {Expression, Location, ParsedLine} from '../core/types.ts';
@@ -67,9 +68,11 @@ export function validateAltairLine(line: ParsedLine): void {
         validateNumber(statement.variable);
         break;
       case 'IfStatement':
-      case 'InlineIfStatement':
-        validateNumber(statement.condition.left, statement.condition.right);
+      case 'InlineIfStatement': {
+        const {left, right} = requireComparison(statement.condition);
+        validateNumber(left, right);
         break;
+      }
       case 'InputStatement':
       case 'InputTargetsStatement':
         if (statement.prompt)

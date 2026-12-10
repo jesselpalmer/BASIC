@@ -310,9 +310,10 @@ destination's previous value.
 
 An assignment expression starts in floating literal mode even when its target
 ends in `%`. `A%=3/2*2` stores `3`, and `A%=3%/2*2` stores `2`.
-Explicit word literals are accepted in word assignment expressions and
-selected numeric function bodies and arguments. The target and a trailing
-`IF` comparison are separate from the assignment expression's literal mode.
+Explicit word literals are accepted in word assignment expressions,
+selected numeric function bodies and arguments, and conditional expressions.
+The target and a trailing `IF` condition are separate from the assignment
+expression's literal mode.
 A false assignment guard skips the entire right-hand expression. Word scalars
 can appear in numeric expressions, comparisons and `PRINT`. Word array
 storage and word targets in `INPUT`, `READ` and `FOR` are outside the
@@ -584,6 +585,47 @@ before `ELSE` on the same physical row. For example, `PRINT .125 ELSE` in a
 branch prints `125`, and `PRINT (.125) ELSE` prints `.125`.
 [Selected profile and archive evidence](rsts-v4a-ma2-inline-if.md#selected-profile) ·
 [Integer `PRINT USING`](selected-ma2-print-using.md)
+
+#### Selected BASIC-PLUS logical conditions
+
+`IF` and the top-level assignment `IF` and ordinary `PRINT IF`/`UNLESS`
+modifiers accept a signed-word condition. Zero is false and each nonzero word
+is true. `NOT`, `AND`, `OR`, `XOR`, `IMP` and `EQV` operate on two's
+complement 16-bit patterns. Binary operators evaluate both operands left to
+right, including a false left operand in `AND` or a true left operand in
+`OR`.
+
+Arithmetic binds before relations. From tighter to looser, logical precedence
+is `NOT`, `AND`, the shared `OR` and `XOR` level, `IMP`, then `EQV`.
+Operators at the same binary level group left to right. Parentheses may enclose a condition or a
+subexpression. Group repeated negations as `NOT (NOT 1%)`. The selected
+profile rejects adjacent unparenthesized `NOT` operators. Each logical
+operand accepts one unparenthesized relation. Group a relation with parentheses
+to use its result in an enclosing relation. A relation inside a condition
+produces `-1` for true or `0` for false. String relations compare unsigned byte
+values and pad the shorter operand with spaces. All six relation operators work with two strings or two
+numeric operands.
+
+`IF 6% AND 3 THEN 100` uses words on both sides of `AND`. Reading `6%`
+switches subsequent bare whole literals to word mode. In `IF 6 AND 3%`
+the first operand is already floating. An implicit relation result does not
+switch literal mode, so `(1=1) AND 2` also mixes operand modes. The whole
+program is checked for invalid conditional operands before execution.
+
+Ordinary `PRINT` items, assignment values, function arguments and array
+subscripts use their existing expression grammars, including ordinary
+arithmetic in their parenthesized groups. Within a condition, `ERROR1%`
+is the compact spelling of `ERR OR 1%`. The public AST keeps
+`Comparison` for a single ungrouped relation and uses `Ma2Condition` for
+other selected conditions. In TypeScript, `parseLine` and `parseProgram`
+infer `Comparison` for nested and top-level IF conditions when the options
+omit the dialect or specify only non-MA2 dialects. Native `validateProgram`
+also returns comparisons. Calls whose options can enable the selected
+profile return the `Condition` union. Narrow it by `type` before reading the
+condition's fields. The package's `Program`, `ParsedLine`, `Statement` and
+`SimpleStatement` types default to `Comparison` for explicit annotations.
+Use `Program<Condition>` or the corresponding type argument for trees that
+can contain selected MA2 conditions. [V4A-12 archive evidence](rsts-v4a-ma2-logical.md)
 
 `GOTO` and the spaced spelling `GO TO` always jump. Complete-program validation checks every literal target,
 including those in unreachable lines, before executing any statements.

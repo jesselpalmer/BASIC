@@ -16,6 +16,9 @@ import {
   type LogicalKey,
   type Host,
   type Program,
+  type ParsedLine,
+  type Statement,
+  type Condition,
   type RunResult,
   type InputOptions,
   type Comparison,
@@ -158,6 +161,60 @@ if (branch?.statement.type === 'IfStatement') {
   const result: boolean = evaluator.compare(condition);
   void operator;
   void result;
+}
+const targetLine = parseLine('20 END');
+if (branch && targetLine) {
+  const checkedProgram = validateProgram([branch, targetLine]);
+  const checked = checkedProgram.lines[0].statement;
+  if (checked.type === 'IfStatement') evaluator.compare(checked.condition);
+  const annotatedProgram: Program = checkedProgram;
+  const annotatedLine: ParsedLine = annotatedProgram.lines[0];
+  const annotatedStatement: Statement = annotatedLine.statement;
+  if (annotatedStatement.type === 'IfStatement') {
+    const simple: SimpleStatement = annotatedStatement;
+    evaluator.compare(simple.condition);
+  }
+}
+const nestedBranch = parseProgram('10 PRINT 1:IF 1=1 THEN IF 2=2 THEN 20\n20 END', {
+  dialect: 'native',
+}).lines[0].statement;
+if (nestedBranch.type === 'StatementSequence') {
+  const outer = nestedBranch.statements[1];
+  if (outer.type === 'InlineIfStatement' && outer.consequent.type === 'IfStatement') {
+    evaluator.compare(outer.condition);
+    evaluator.compare(outer.consequent.condition);
+  }
+}
+for (const other of ['altair-8k-4.0', 'edusystem-30', 'edusystem-30-mark'] as const) {
+  const line = parseLine('10 IF 1=1 THEN 20', {dialect: other});
+  const parsed = parseProgram('10 IF 1=1 THEN 20\n20 END', {dialect: other});
+  if (line?.statement.type === 'IfStatement') evaluator.compare(line.statement.condition);
+  const first = parsed.lines[0].statement;
+  if (first.type === 'IfStatement') evaluator.compare(first.condition);
+}
+const selectedProgram: Program<Condition> = parseProgram('10 IF A% THEN 20\n20 END', {
+  dialect: 'basic-plus-v4a12-ma2',
+});
+const selectedLine: ParsedLine<Condition> = selectedProgram.lines[0];
+const selectedBranch: Statement<Condition> = selectedLine.statement;
+// @ts-expect-error The default annotation requires ordinary comparisons.
+const selectedAsNative: Program = selectedProgram;
+void selectedAsNative;
+if (selectedBranch.type === 'IfStatement') {
+  const simple: SimpleStatement<Condition> = selectedBranch;
+  // @ts-expect-error A selected condition may be a signed-word expression.
+  evaluator.compare(simple.condition);
+  if (simple.condition.type === 'Ma2Condition') {
+    const expression: Expression = simple.condition.expression;
+    void expression;
+  } else evaluator.compare(simple.condition);
+}
+const dynamicLine: ParsedLine<Condition> | null = parseLine('10 IF 1=1 THEN 20', fragmentOptions);
+const dynamicBranch = dynamicLine?.statement;
+if (dynamicBranch?.type === 'IfStatement') {
+  // @ts-expect-error Language options may enable the selected condition syntax.
+  evaluator.compare(dynamicBranch.condition);
+  if (dynamicBranch.condition.type === 'Comparison') evaluator.compare(dynamicBranch.condition);
 }
 try {
   parseProgram('10 PRINT 1+');

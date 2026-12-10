@@ -1,7 +1,14 @@
-import type {LanguageOptions, NodeOf, ParsedLine, Program, Statement} from '../core/types.ts';
+import type {
+  Comparison,
+  LanguageOptions,
+  NodeOf,
+  ParsedLine,
+  Program,
+  Statement,
+} from '../core/types.ts';
 import {isEduSystem30Dialect, validateDialect} from '../core/dialect.ts';
 import {BasicSyntaxError} from '../core/diagnostic.ts';
-import {comparisonTypeError, expressionType} from '../core/comparison.ts';
+import {comparisonTypeError, expressionType, requireComparison} from '../core/comparison.ts';
 import {graphicsArguments} from '../core/graphics.ts';
 import {pairLoops} from '../core/loops.ts';
 import {eduSystem30ArrayDeclarations, validateArrays} from '../core/array_declarations.ts';
@@ -10,7 +17,7 @@ import {programInstructions} from '../core/instructions.ts';
 import {dataItems} from '../core/data.ts';
 import {validateInputTargets} from '../core/input.ts';
 import {validateDispatch} from '../core/dispatch.ts';
-import {firstMa2Literal} from '../core/foreign_literal.ts';
+import {findForeignMa2Syntax} from '../core/foreign_literal.ts';
 import {changeOperands} from '../core/change.ts';
 
 function isArray(value: unknown): value is readonly unknown[] {
@@ -22,7 +29,7 @@ function isArray(value: unknown): value is readonly unknown[] {
 export function validateProgram(
   lines: readonly ParsedLine[],
   options: LanguageOptions = {},
-): Program {
+): Program<Comparison> {
   validateDialect(options.dialect, 'native');
   return validateSourceLines(lines, 'native');
 }
@@ -31,7 +38,7 @@ export function validateProgram(
 export function validateSourceLines(
   lines: readonly ParsedLine[],
   dialect: Exclude<NonNullable<LanguageOptions['dialect']>, 'basic-plus-v4a12-ma2'>,
-): Program {
+): Program<Comparison> {
   if (!isArray(lines) || lines.some((line) => line?.type !== 'Line')) {
     throw new TypeError('Expected an array of parsed lines');
   }
@@ -48,11 +55,11 @@ export function validateSourceLines(
     }
     labels.add(line.label);
   }
-  const foreign = firstMa2Literal(lines);
+  const foreign = findForeignMa2Syntax(lines);
   if (foreign)
     throw new BasicSyntaxError(
-      'UNSUPPORTED_NUMERIC_LITERAL',
-      'MA2 literals require a supported historical context',
+      foreign.code,
+      foreign.message,
       foreign.location.start,
       foreign.location.label,
     );
@@ -182,7 +189,7 @@ export function validateSourceLines(
         );
       }
     if (statement.type === 'IfStatement' || statement.type === 'InlineIfStatement') {
-      const condition = statement.condition;
+      const condition = requireComparison(statement.condition);
       const problem = comparisonTypeError(
         expressionType(condition.left),
         condition.operator,
@@ -207,7 +214,8 @@ export function validateSourceLines(
     snapshot,
     isEduSystem30Dialect(dialect) ? eduSystem30ArrayDeclarations(snapshot) : undefined,
   );
-  return freezeTree({type: 'Program', dialect, lines: snapshot});
+  // The foreign-syntax check rules out MA2 conditions throughout the snapshot.
+  return freezeTree({type: 'Program', dialect, lines: snapshot as ParsedLine<Comparison>[]});
 }
 
 // ASTs contain only plain objects, arrays, and primitives. Copy iteratively so
