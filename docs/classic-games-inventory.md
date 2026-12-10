@@ -248,6 +248,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   author credit and records differences in the win check, give-up path and
   common-letter array. The original interpreter and historical replay remain
   open.
+- **yahtze.bas:** the [source review](yahtze-source-review.md) records the
+  unknown author, duplicate instruction labels and missing help and summary
+  branch targets in the pin. The original interpreter and historical replay
+  remain open.
 - **Other rows:** no absence-of-defect claim. Certify them in #115, attach required
   feature tickets and execute behavioral acceptance in #129.
 
