@@ -2958,11 +2958,13 @@
         "title": "PIZZA",
         "referencePage": 167,
         "dialectHint": null,
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 168
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
+      "reviewRecord": "pizza-source-review.md#pizza-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "arrays": [10],
