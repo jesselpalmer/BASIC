@@ -3932,14 +3932,22 @@
         "title": "UGLY",
         "referencePage": 228,
         "dialectHint": "BASIC-8",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 229
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
       "verifiedDialect": null,
+      "reviewRecord": "ugly-source-review.md#ugly-source-review",
       "observedFeatureLabels": {
-        "randomization": [9]
+        "randomization": [9],
+        "bare-rnd": [10, 11, 12],
+        "computed-dispatch": [16],
+        "terminal-layout": [
+          6, 13, 14, 17, 19, 20, 25, 30, 35, 45, 65, 80, 100, 115, 135, 150, 170, 185, 210, 225,
+          245, 255, 275, 290, 310, 325, 329, 345, 350, 355, 360, 365, 370, 380, 400, 407
+        ]
       },
       "firstNativeDiagnostic": {
         "code": "UNEXPECTED_CHARACTER",
