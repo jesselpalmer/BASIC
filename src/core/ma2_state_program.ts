@@ -131,6 +131,7 @@ function prepareSelectedMa2Program(
     'ResumeStatement',
     'ReturnStatement',
     'ForStatement',
+    'Ma2LoopGuard',
     'NextStatement',
     'RemStatement',
     'StopStatement',
@@ -193,7 +194,11 @@ function prepareSelectedMa2Program(
       data.validateRead(statement);
     } else if (statement.type === 'ChangeStatement') {
       strings.validateOperand(statement.source);
-    } else if (statement.type === 'IfStatement' || statement.type === 'InlineIfStatement') {
+    } else if (
+      statement.type === 'IfStatement' ||
+      statement.type === 'InlineIfStatement' ||
+      statement.type === 'Ma2LoopGuard'
+    ) {
       validateCondition(statement.condition);
     } else if (statement.type === 'OnStatement') {
       state.validateNode(statement.selector);
@@ -460,6 +465,10 @@ function prepareSelectedMa2Program(
       }
       case 'ReturnStatement':
         currentFlow.returnFromCall(statement.location);
+        break;
+      case 'Ma2LoopGuard':
+        if (matchesCondition(statement.condition) !== (statement.kind === 'if'))
+          currentFlow.skipGuardedLoop(statement.location);
         break;
       case 'ForStatement':
         currentFlow.beginLoop(statement);

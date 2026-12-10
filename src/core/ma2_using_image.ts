@@ -89,6 +89,7 @@ export function selectedMa2CandidateImages(source: string): readonly CandidateIm
   }
   const writes = new Map<string, {value: string | null; index: number}[]>();
   for (const [index, {statement}] of candidate.instructions.entries()) {
+    if (statement.type === 'Ma2LoopGuard') continue;
     const targets =
       statement.type === 'LetStatement'
         ? [statement.target]

@@ -1,5 +1,5 @@
 import {BasicSyntaxError} from './diagnostic.ts';
-import type {ParsedLine, SimpleStatement, NodeOf, Location} from './types.ts';
+import type {Condition, ParsedLine, SimpleStatement, NodeOf, Location} from './types.ts';
 
 export const maxLineStatements = 4096;
 export const maxConditionalDepth = 128;
@@ -53,11 +53,18 @@ const simpleKinds: Record<SimpleStatement['type'], true> = {
   RandomizeStatement: true,
 };
 
+interface Ma2LoopGuard {
+  readonly type: 'Ma2LoopGuard';
+  readonly kind: 'if' | 'unless';
+  readonly condition: Condition;
+  readonly location: Location;
+}
+
 export interface Instruction {
   readonly line: ParsedLine;
   readonly label: number;
   readonly ordinal: number;
-  readonly statement: SimpleStatement;
+  readonly statement: SimpleStatement | Ma2LoopGuard;
   readonly nextLineIndex: number;
   readonly nextIndex: number;
   readonly branches: Readonly<{whenTrue: Destination; whenFalse: Destination}> | null;
@@ -154,6 +161,13 @@ function statementsFromRoots(
 /** Positions belong to the prepared snapshot, never to invented BASIC labels. */
 export function programInstructions(
   lines: readonly ParsedLine[],
+): readonly (Instruction & {readonly statement: SimpleStatement})[];
+export function programInstructions(
+  lines: readonly ParsedLine[],
+  options: {readonly ma2StatementModifiers?: true},
+): readonly Instruction[];
+export function programInstructions(
+  lines: readonly ParsedLine[],
   options: {readonly ma2StatementModifiers?: true} = {},
 ): readonly Instruction[] {
   const instructions: Instruction[] = [];
@@ -247,7 +261,26 @@ export function programInstructions(
           statement.location.start,
           line.label,
         );
+      const guard = statement.forModifier.guard;
+      if (
+        Object.hasOwn(statement.forModifier, 'guard') &&
+        ((guard?.kind !== 'if' &&
+          (guard?.kind !== 'unless' || statement.type !== 'PrintStatement')) ||
+          (guard.condition?.type !== 'Comparison' && guard.condition?.type !== 'Ma2Condition') ||
+          !guard.keywordLocation?.start ||
+          !guard.condition.location?.end ||
+          (statement.type === 'PrintStatement'
+            ? Object.hasOwn(statement, 'conditionModifier')
+            : Object.hasOwn(statement, 'ifModifier')))
+      )
+        throw new BasicSyntaxError(
+          'INVALID_MODIFIER',
+          'Expected one condition after the FOR modifier',
+          statement.location.start,
+          line.label,
+        );
     }
+    const guardsByHeader = new Map<SimpleStatement, Ma2LoopGuard>();
     const roots = originalRoots.flatMap((statement): SimpleStatement[] => {
       if (
         (statement.type !== 'PrintStatement' && statement.type !== 'LetStatement') ||
@@ -256,6 +289,15 @@ export function programInstructions(
       )
         return [statement];
       const {forModifier, ...body} = statement;
+      if (forModifier.guard) {
+        const {kind, condition, keywordLocation} = forModifier.guard;
+        guardsByHeader.set(forModifier.header, {
+          type: 'Ma2LoopGuard',
+          kind,
+          condition,
+          location: {label: line.label, start: keywordLocation.start, end: condition.location.end},
+        });
+      }
       return [
         forModifier.header,
         {...body, location: forModifier.bodyLocation},
@@ -267,8 +309,16 @@ export function programInstructions(
       ];
     });
     const statements = statementsFromRoots(line, roots);
+    const instructionCount = statements.length + guardsByHeader.size;
+    if (instructionCount > maxLineStatements)
+      throw new BasicSyntaxError(
+        'STATEMENT_LIMIT',
+        `A line permits at most ${maxLineStatements} statements`,
+        line.statement.location.start,
+        line.label,
+      );
     const base = instructions.length;
-    const nextLineIndex = base + statements.length;
+    const nextLineIndex = base + instructionCount;
     const sizes = new Map<SimpleStatement, number>();
     const size = (branch: SimpleStatement | NodeOf<'NumberLiteral'> | null): number =>
       !branch || branch.type === 'NumberLiteral' ? 0 : sizes.get(branch)!;
@@ -279,9 +329,14 @@ export function programInstructions(
           ? 1 + size(statement.consequent) + size(statement.alternate)
           : 1,
       );
-    const pending: {statement: SimpleStatement; index: number; next: number}[] = [];
+    const pending: {statement: Instruction['statement']; index: number; next: number}[] = [];
     let start = base;
     for (const statement of roots) {
+      const guard = guardsByHeader.get(statement);
+      if (guard) {
+        pending.push({statement: guard, index: start, next: start + 1});
+        start++;
+      }
       const next = start + sizes.get(statement)!;
       pending.push({statement, index: start, next});
       start = next;

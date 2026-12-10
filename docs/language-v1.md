@@ -670,11 +670,12 @@ A loop body includes the statements after its `FOR` through its `NEXT`:
   its old frame and enters it anew. Surrounding active loops still apply.
 - `END`, error, cancellation, and a new run clear all control-flow frames.
 
-In the selected BASIC-PLUS profile, a trailing FOR modifier can repeat a
-top-level ordinary PRINT or assignment. PRINT may have one IF or UNLESS
-before FOR, and an assignment may have one IF before FOR. Each iteration
-checks the guard before evaluating the body. An empty range skips both.
-The colon successor runs once after the loop.
+In the selected BASIC-PLUS profile, a FOR modifier can repeat a top-level
+ordinary PRINT or assignment. PRINT accepts one IF or UNLESS on either side
+of FOR. An assignment accepts one IF on either side. A condition preceding
+FOR is tested per iteration. A condition following FOR is tested once before
+any FOR work and can skip the entire loop. The colon successor runs once after
+the loop completes or is skipped.
 [Selected BASIC-PLUS FOR modifiers](selected-ma2-loops.md#for-modifiers)
 
 ## Interactive session and files

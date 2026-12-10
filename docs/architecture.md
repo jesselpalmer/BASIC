@@ -25,18 +25,22 @@ are implementation modules, not additional public package entrypoints. See the
 
 Selected BASIC-PLUS FOR modifiers retain the physical statement body and header
 spans in one source AST node. Source-bound MA2 preparation lowers a PRINT or
-assignment with this modifier into shared FOR, body and implicit NEXT instructions. Each phase consumes the normal
-instruction budget and can be stepped or cancelled. The implicit NEXT uses the
-physical loop-variable span; label entry always starts at the header. Native
-preparation rejects modifier fields before effects. Colon successors remain after
-the implicit NEXT, and ordinary enclosing loops use the same lexical pairing.
+assignment with this modifier into shared FOR, body and implicit NEXT instructions.
+A condition following FOR becomes a separate instruction before the header. It
+uses the physical span from IF or UNLESS through the condition. Label entry
+starts at this guard when present, or at the FOR header otherwise. The implicit
+NEXT uses the physical loop-variable span. Every phase consumes the normal
+instruction budget and can be stepped or cancelled. Native preparation rejects
+modifier fields before effects. Colon successors remain after the implicit NEXT,
+and ordinary enclosing loops use the same lexical pairing.
 
 The selected [assignment IF](selected-ma2-assignment-if.md) and
 [PRINT IF and UNLESS](rsts-print-condition.md#selected-ma2-profile) modifiers
 bind a condition to one physical instruction. Execution tests the condition
 before evaluating the statement body and keeps the ordinary same-line successor
-on either outcome. With a trailing FOR, the guard stays on the lowered body
-and the implicit NEXT is that body's successor.
+on either outcome. A guard preceding FOR stays on the lowered body, whose
+successor is the implicit NEXT. A guard following FOR sends a skipped loop to
+that NEXT's successor through the same transfer used for an empty range.
 
 Selected BASIC-PLUS conditional positions add precedence for word operators
 around existing arithmetic and relation operands. A single ungrouped relation

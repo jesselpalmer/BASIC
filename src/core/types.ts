@@ -175,17 +175,21 @@ export type TokenOf<K extends TokenType> = {
   readonly end: Position;
 };
 export type Token = {[K in TokenType]: TokenOf<K>}[TokenType];
-/** Selected MA2 outer suffix. The lowered body span includes its guard, if present. */
-interface ForModifier {
-  readonly header: NodeOf<'ForStatement'>;
-  readonly bodyLocation: Location;
-}
-
-/** Selected MA2 conditional suffix retained on one ordinary PRINT instruction. */
-interface PrintConditionModifier<C extends Condition> {
+export interface ConditionModifier<C extends Condition> {
   readonly kind: 'if' | 'unless';
   readonly condition: C;
   readonly keywordLocation: Location;
+}
+
+/** Selected MA2 loop suffix. The body span includes a guard preceding FOR, if present. */
+interface ForModifier<C extends Condition> {
+  readonly header: NodeOf<'ForStatement'>;
+  readonly bodyLocation: Location;
+  readonly guard?: ConditionModifier<C>;
+}
+
+/** Selected MA2 conditional suffix retained on one ordinary PRINT instruction. */
+interface PrintConditionModifier<C extends Condition> extends ConditionModifier<C> {
   readonly bodyLocation: Location;
 }
 
@@ -199,7 +203,7 @@ interface ConditionalNodeFields<C extends Condition> {
   LetStatement: {
     readonly target: AssignmentTarget;
     readonly expression: Expression;
-    readonly forModifier?: ForModifier;
+    readonly forModifier?: ForModifier<C>;
     readonly ifModifier?: C;
   };
   PrintStatement: {
@@ -212,7 +216,7 @@ interface ConditionalNodeFields<C extends Condition> {
     readonly candidateSeparators?: readonly ('comma' | 'semicolon' | null)[];
     /** Extra consecutive commas after each candidate item's first comma. */
     readonly candidateCommaSkips?: readonly number[];
-    readonly forModifier?: ForModifier;
+    readonly forModifier?: ForModifier<C>;
     readonly conditionModifier?: PrintConditionModifier<C>;
   };
   StatementSequence: {

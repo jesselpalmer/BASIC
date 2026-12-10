@@ -163,12 +163,29 @@ test.each(['AND', 'OR', 'XOR', 'IMP', 'EQV'])(
 );
 
 test.each([
+  {
+    name: 'PRINT',
+    source: '10 PRINT RNDFORI=1TO2\r\n20 PRINT RND*32768\r\n30 END\r\n',
+    expected: ' .771027 \n .78183 \n 24633 \n',
+  },
+  {
+    name: 'assignment',
+    source: '10 A=RNDFORI=1TO2\r\n20 PRINT A;I;RND*32768\r\n30 END\r\n',
+    expected: ' .78183  2  24633 \n',
+  },
+])('compact RND before a lone FOR matches both V4A $name runs', ({source, expected}) => {
+  const output: string[] = [];
+  const basic = new Basic({write: (text) => output.push(text)}, {dialect});
+  expect(basic.run(source).status).toBe('halted');
+  expect(basic.run().status).toBe('halted');
+  expect(output.join('')).toBe(expected.repeat(2));
+});
+
+test.each([
   ['10 PRINT RNDOR2%', 10],
   ['10 IF 1% THEN PRINT RNDOR2%', 21],
   ['10 IF 0<RNDNOT2% THEN 20', 9],
   ['10 IF 0<RNDTHEN 20', 9],
-  ['10 PRINT RNDFORI=1TO2', 10],
-  ['10 A=RNDFORI=1TO2', 6],
   ['10 IF -1<RNDFORI=1TO2', 10],
   ['10 PRINT I IF -1<RND%FORI=1TO2', 18],
   ['10 PRINT I IF -1<RND$FORI=1TO2', 18],

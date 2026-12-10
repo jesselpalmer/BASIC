@@ -1,5 +1,9 @@
 import {expect, test} from 'bun:test';
-import Basic from './runtime.ts';
+import {createHost, Evaluator, Basic} from '../index.ts';
+import {ControlFlow} from './control_flow.ts';
+import {GraphicsState} from './graphics.ts';
+import {createNativeStatementPolicy} from './native_statement_policy.ts';
+import {prepareSelectedMa2Candidate} from './prepared_program.ts';
 
 const source =
   '10 A=0\n20 FOR I=1 TO 2\n30 A=A+I\n40 NEXT I\n' +
@@ -28,4 +32,29 @@ test('native policy keeps shared step, async input and branch ownership', async 
   expect(basic.variables).toContainEqual({name: 'N', value: 3});
   expect((await basic.runAsync()).status).toBe('halted');
   expect(writes).toEqual(['3', 'DONE\n', '3', 'DONE\n']);
+});
+
+test('native policy rejects a lowered selected FOR guard before effects', () => {
+  const prepared = prepareSelectedMa2Candidate('10 PRINT I FOR I=1 TO 2 IF 1%\n20 END');
+  const evaluator = new Evaluator();
+  const noEffect = () => {
+    throw new Error('Unexpected native effect');
+  };
+  const policy = createNativeStatementPolicy({
+    evaluator,
+    data: noEffect,
+    graphics: new GraphicsState(),
+  });
+  const context = {
+    controlFlow: new ControlFlow(prepared, evaluator),
+    host: createHost({write: noEffect, clear: noEffect}),
+    callHost: noEffect,
+    halt: noEffect,
+    restart: noEffect,
+    chain: noEffect,
+  };
+
+  expect(() => policy.execute(prepared.instructions[0], context)).toThrow(
+    'FOR guards require the selected BASIC-PLUS profile',
+  );
 });

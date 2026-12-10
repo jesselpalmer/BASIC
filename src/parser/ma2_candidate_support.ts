@@ -1,12 +1,12 @@
 import {BasicSyntaxError} from '../core/diagnostic.ts';
-import type {Dialect, NodeOf, ParsedLine, SimpleStatement} from '../core/types.ts';
+import type {Dialect, NodeOf, ParsedLine} from '../core/types.ts';
 import type {Instruction} from '../core/instructions.ts';
 import type {Ma2BlockFunction, Ma2Function} from '../core/ma2_function_numbers.ts';
 import {selectedMa2FunctionName} from './lexical_policy.ts';
 import {validateBasicPlusMa2Candidate} from './ma2_candidate_validation.ts';
 
 // Selected source admission checks every instruction, including unreachable lines.
-const candidateStatements = new Set<SimpleStatement['type']>([
+const candidateStatements = new Set<Instruction['statement']['type']>([
   'DimStatement',
   'DataStatement',
   'DefStatement',
@@ -28,6 +28,7 @@ const candidateStatements = new Set<SimpleStatement['type']>([
   'ResumeStatement',
   'ReturnStatement',
   'ForStatement',
+  'Ma2LoopGuard',
   'NextStatement',
   'PrintStatement',
   'PrintUsingStatement',
