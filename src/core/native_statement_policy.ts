@@ -57,6 +57,13 @@ export function createNativeStatementPolicy(services: {
         case 'RestoreStatement':
           services.data().restore();
           break;
+        case 'Ma2LoopGuard':
+          throw new BasicRuntimeError(
+            'UNSUPPORTED_STATEMENT',
+            'FOR guards require the selected BASIC-PLUS profile',
+            statement.location.start,
+            line.label,
+          );
         case 'ForStatement':
           context.controlFlow.beginLoop(statement);
           break;

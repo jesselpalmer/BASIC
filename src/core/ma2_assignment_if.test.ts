@@ -92,7 +92,7 @@ test('selected assignment IF preflights both the condition and attached assignme
     'A=2 IF 1',
     'A=2 IF 1=0 ELSE A=3',
     'A=2 IF 1=0 IF 1=1',
-    'A=2 FOR I=1 TO 2 IF 1=0',
+    'A=2 FOR I=1 TO 2 IF 1=0 IF 1=1',
     'A=2 UNLESS 1=0',
     'IF 1=1 THEN A=2 IF 1=0',
   ]) {

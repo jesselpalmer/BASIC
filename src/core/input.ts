@@ -2,22 +2,14 @@ import {BasicRuntimeError, BasicSyntaxError} from './diagnostic.ts';
 import {abortable, abortError, isAbortError} from './cancellation.ts';
 import {signedNumericLiteral} from './numeric_literal.ts';
 import {lineStatements} from './instructions.ts';
-import type {
-  AssignmentTarget,
-  BasicValue,
-  Host,
-  Location,
-  NodeOf,
-  ParsedLine,
-  Statement,
-} from './types.ts';
+import type {AssignmentTarget, BasicValue, Host, Location, NodeOf, ParsedLine} from './types.ts';
 
 export type InputStatement =
   NodeOf<'InputStatement'> | NodeOf<'InputTargetsStatement'> | NodeOf<'InputLineStatement'>;
 export const maxInputTargets = 4096;
 export const maxInputResponseLength = 65_536;
 
-export function isInputStatement(statement?: Statement): statement is InputStatement {
+export function isInputStatement(statement?: {readonly type: string}): statement is InputStatement {
   return (
     statement?.type === 'InputStatement' ||
     statement?.type === 'InputTargetsStatement' ||

@@ -175,6 +175,15 @@ export class ControlFlow {
     return index;
   }
 
+  skipGuardedLoop(location: Location): void {
+    // The guard falls through to its lexical FOR header.
+    this.#skipLoop(this.prepared.pairsByFor.get(this.#index)!, location);
+  }
+
+  #skipLoop(pair: LoopPair, location: Location): void {
+    this.#moveTo(this.prepared.instructions[pair.nextIndex].nextIndex, location);
+  }
+
   beginLoop(statement: NodeOf<'ForStatement'>): void {
     const name = statement.variable.name;
     const uniqueVariables = this.loopPolicy === 'native';
@@ -230,7 +239,7 @@ export class ControlFlow {
       });
       if (uniqueVariables) this.#activeLoopVariables.add(name);
     }
-    if (skip) this.#moveTo(pair.nextIndex + 1, statement.location);
+    if (skip) this.#skipLoop(pair, statement.location);
   }
 
   nextLoop(statement: NodeOf<'NextStatement'>): void {

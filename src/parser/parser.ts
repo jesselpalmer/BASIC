@@ -10,6 +10,7 @@ import type {
   TokenOf,
   Location,
   NodeFields,
+  ConditionModifier,
   NodeOf,
   Expression,
   Statement,
@@ -805,12 +806,17 @@ class Parser {
     );
     const {guard, forModifier} = this.statementModifiers(command, expression, 'assignment');
     const ifModifier = guard?.condition;
-    return this.node('LetStatement', command, forModifier?.header ?? ifModifier ?? expression, {
-      target,
-      expression,
-      ...(forModifier ? {forModifier} : {}),
-      ...(ifModifier ? {ifModifier} : {}),
-    });
+    return this.node(
+      'LetStatement',
+      command,
+      forModifier?.guard?.condition ?? forModifier?.header ?? ifModifier ?? expression,
+      {
+        target,
+        expression,
+        ...(forModifier ? {forModifier} : {}),
+        ...(ifModifier ? {ifModifier} : {}),
+      },
+    );
   }
 
   data(command: Token): NodeOf<'DataStatement'> {
@@ -1101,7 +1107,7 @@ class Parser {
     return this.node(
       'PrintStatement',
       command,
-      forModifier?.header ?? conditionModifier?.condition ?? last,
+      forModifier?.guard?.condition ?? forModifier?.header ?? conditionModifier?.condition ?? last,
       {
         items,
         ...(forModifier ? {forModifier} : {}),
@@ -1208,33 +1214,38 @@ class Parser {
     );
   }
 
-  statementModifiers(first: Token, last: Token | Expression, body: 'assignment' | 'print') {
-    let guard: NodeFields['PrintStatement']['conditionModifier'];
-    if (this.atConditionModifier(body)) {
-      if (this.conditionalDepth > 0)
-        this.fail(
-          'UNSUPPORTED_BRANCH',
-          body === 'assignment'
-            ? 'Assignment IF modifiers require a top-level statement'
-            : 'PRINT IF and UNLESS require a top-level statement',
-        );
-      const keyword = this.take();
-      guard = {
-        kind: keyword.value === 'IF' ? 'if' : 'unless',
-        condition: this.condition(),
-        keywordLocation: this.location(keyword),
-        bodyLocation: this.location(first, last),
-      };
-    }
+  conditionModifier(body: 'assignment' | 'print'): ConditionModifier<Condition> {
+    if (this.conditionalDepth > 0)
+      this.fail(
+        'UNSUPPORTED_BRANCH',
+        body === 'assignment'
+          ? 'Assignment IF modifiers require a top-level statement'
+          : 'PRINT IF and UNLESS require a top-level statement',
+      );
+    const keyword = this.take();
+    return {
+      kind: keyword.value === 'IF' ? 'if' : 'unless',
+      condition: this.condition(),
+      keywordLocation: this.location(keyword),
+    };
+  }
 
+  statementModifiers(first: Token, last: Token | Expression, body: 'assignment' | 'print') {
+    const guard = this.atConditionModifier(body)
+      ? {...this.conditionModifier(body), bodyLocation: this.location(first, last)}
+      : undefined;
     if (!this.candidate || !this.at('KEYWORD', 'FOR')) return {guard};
     if (this.branchDepth > 0)
       this.fail('UNSUPPORTED_BRANCH', 'FOR modifiers require a top-level statement');
+    const header = this.forStatement(this.take());
+    const outerGuard =
+      !guard && this.atConditionModifier(body) ? this.conditionModifier(body) : null;
     return {
       guard,
       forModifier: {
-        header: this.forStatement(this.take()),
+        header,
         bodyLocation: this.location(first, guard?.condition ?? last),
+        ...(outerGuard ? {guard: outerGuard} : {}),
       },
     };
   }

@@ -42,13 +42,15 @@ relations, signed-word truth values, and logical operators. A true condition
 runs the PRINT for `IF`, and a false condition runs it for `UNLESS`. A skipped
 PRINT leaves the output column untouched and skips all item and index
 evaluation. With a single guard, both outcomes fall through to the next colon
-statement. A trailing FOR repeats the guarded PRINT and tests the guard on each
-iteration.
+statement. A FOR after the condition repeats the guarded PRINT and tests the
+condition on each iteration. A FOR before the condition runs only if the
+condition admits the loop. This position tests the condition once before FOR.
 [Selected FOR modifiers](selected-ma2-loops.md#for-modifiers) ·
 [Selected logical conditions](language-v1.md#selected-basic-plus-logical-conditions)
 
-The guard and its PRINT form one Step and consume one unit of the instruction
-budget. Preparation checks the condition and PRINT items even in unreachable
+A condition attached to the PRINT body shares its Step and instruction budget
+unit. A condition following FOR has its own Step and budget unit. Preparation
+checks the condition and PRINT items even in unreachable
 source. The selected profile matches the `NUM`, `TEXT` and `SKIP` captures.
 On the subscript error in `IFERR` and `UNLERR`, the selected profile retains
 its atomic PRINT behavior, so only `BEGIN` is written before the diagnostic.

@@ -311,10 +311,6 @@ test('guarded FOR preflights every operand and rejects unsupported forms before 
   }
 
   for (const statement of [
-    'PRINT I FOR I=1 TO 2 IF I=1',
-    'PRINT I FOR I=1 TO 2 IF -1<RND',
-    'PRINT I FOR I=1 TO 2 UNLESS I=1',
-    'A=A+I FOR I=1 TO 2 IF I=1',
     'A=A+I UNLESS I=1 FOR I=1 TO 2',
     'PRINT I IF I=1 UNLESS I=2 FOR I=1 TO 2',
     'A=A+I IF I=1 IF I=2 FOR I=1 TO 2',

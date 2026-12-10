@@ -46,12 +46,10 @@ python3 scripts/research/capture-ma2-loop-reentry.py \
 
 ## FOR modifiers
 
-The selected profile accepts a single `FOR` suffix on an ordinary `PRINT`
+The selected profile accepts a single `FOR` modifier on an ordinary `PRINT`
 (including `&`) or assignment (with or without `LET`). The modifier repeats the
-attached statement. Statements after a colon execute once after the loop completes.
-Entry through the line label initializes the header first. An empty range skips
-the body. Descending ranges
-use the same captured step and completion rules as an ordinary FOR/NEXT loop.
+attached statement. An empty range skips the body. Descending ranges use the
+same captured step and completion rules as an ordinary FOR/NEXT loop.
 `GO TO` is accepted as the spaced spelling of GOTO in its existing statement and
 conditional-transfer contexts.
 
@@ -73,17 +71,29 @@ physical body and an implicit NEXT located at the header's loop variable.
 Each phase counts toward the instruction budget and supports Step and Stop.
 A fresh RUN creates fresh header state.
 
-A trailing FOR can follow one [PRINT IF or UNLESS](rsts-print-condition.md#selected-ma2-profile)
-or [assignment IF](selected-ma2-assignment-if.md) on the same top-level statement.
-The FOR completes its header and checks the initial range before testing the
-guard. Each iteration tests the guard before evaluating the body. A skipped
-body proceeds to its implicit NEXT, and an empty range skips the guard too.
-The colon successor runs once when the loop finishes or skips its initial range.
+A top-level ordinary PRINT can pair FOR with one IF or UNLESS. A top-level
+assignment can pair FOR with one IF.
 
-FOR followed by IF or UNLESS, multiple guards, repeated FOR, PRINT USING
-modifiers, and modifiers in inline conditional branches remain unsupported.
-The [V4A stacked modifier probes](rsts-v4a-ma2-stacked-modifiers.md) record both
-orders of FOR with a conditional guard.
+- When the condition precedes FOR, the header runs first. Each iteration tests
+  the condition before evaluating its body. A skipped body proceeds to its
+  implicit NEXT. An empty range skips the condition and body.
+- When the condition follows FOR, it runs once before the header. A false IF
+  or true UNLESS skips the header, body, and implicit NEXT. The skip makes no
+  assignment to the loop variable and evaluates no loop bounds or STEP. An
+  admitted loop uses the usual FOR, body, and implicit NEXT phases.
+
+The successor after a colon runs once when the loop completes or is skipped.
+When a line starts with a loop that has a condition following FOR, entry through
+its line label starts at the condition. That condition is a separate Step and
+consumes one instruction. Step highlights the physical IF or UNLESS and its
+condition, then the header or the successor. A trapped condition error uses
+the usual numbered-line RESUME behavior.
+
+Multiple guards, repeated FOR, PRINT USING modifiers, and modifiers in inline
+conditional branches remain unsupported.
+[V4A stacked modifier probes](rsts-v4a-ma2-stacked-modifiers.md) ·
+[Selected PRINT IF and UNLESS](rsts-print-condition.md#selected-ma2-profile) ·
+[Selected assignment IF](selected-ma2-assignment-if.md)
 
 ```sh
 PYTHONPATH=scripts/research python3 scripts/research/capture-ma2-print-for.py \

@@ -53,9 +53,10 @@ by the earlier single-IF probes.
 
 ## Selected MA2 profile
 
-The selected runtime accepts one postfix IF or UNLESS before a trailing FOR on
-top-level ordinary PRINT, and one postfix IF before a trailing FOR on a
-top-level assignment. It reproduces both RUNs for PRIFOR, PRUNFR and LTIFOR.
+The selected runtime accepts one IF or UNLESS on either side of FOR on
+top-level ordinary PRINT and one IF on either side of FOR on a top-level
+assignment. It reproduces both RUNs for PRIFOR, PRFORI, PRUNFR, PRFRUN, LTIFOR,
+LTFORI, and LETSTP.
 
 Supplementary V4A probes ORDNUM and EMPNUM use a numeric global inside the same
 block DEF to trace evaluation. ORDNUM records the digits 1235656, printed in
@@ -63,8 +64,13 @@ two fields to preserve their precision. EMPNUM records 423 and leaves I at 4.
 The selected runtime reproduces both RUNs for those probes. ORDINF's string
 global assignment inside block DEF is outside the selected function grammar.
 
-The reverse order, multiple guards, repeated FOR, inline branch modifiers,
-and PRINT USING modifiers remain outside the selected profile.
+The numeric OUTNUM, OUTSKP and OUTEMP probes exercise the condition following
+FOR. They record 512366 before normal completion, 5 before a skipped loop with
+I still at 8, and 5423 for an empty range that leaves I at 4. Further probes
+cover compact PRINT and assignment, skipped bounds and indices, a preserved
+PRINT column, and plain RESUME restarting the numbered line. Multiple guards,
+repeated FOR, inline branch modifiers and PRINT USING modifiers remain outside
+the selected profile.
 [Selected FOR modifiers](selected-ma2-loops.md#for-modifiers) ·
 [Selected PRINT IF and UNLESS](rsts-print-condition.md#selected-ma2-profile) ·
 [Selected assignment IF](selected-ma2-assignment-if.md)
