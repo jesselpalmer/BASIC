@@ -228,6 +228,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   University of Georgia origin, the unknown author, and the changed array
   declaration in the pin. The original interpreter and historical replay
   remain open.
+- **poet.bas:** the [source review](poet-source-review.md) locates POET's
+  separate description and reworking credit on the shared POETRY page and
+  records the phrase spelling changed in the pin. The original author,
+  interpreter and historical replay remain open.
 - **poker.bas:** the [source review](poker-source-review.md) identifies the
   printed author and the DECUS catalog entries, documents transcription
   differences that affect card and bet output, and leaves the original
