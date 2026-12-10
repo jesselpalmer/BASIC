@@ -1,6 +1,6 @@
 # Logical conditions on archived RSTS V4A-12 MA2
 
-Fifteen synthetic BASIC-PLUS programs exercised logical conditions on the
+Seventeen synthetic BASIC-PLUS programs exercised logical conditions on the
 reconstructed `RSTS V4A-12 V4A12MA2` image. The terminal reference preserves
 each source row, exact entry responses and LIST text, and two matching RUN
 bodies per program. It keeps terminal carriage returns, line feeds, and
@@ -24,6 +24,18 @@ spaces. The observations below apply to this V4A-12 build.
 These word results concern calculations within a conditional expression.
 PRINT and assignment positions have their own entry rules. See the
 [`VALOFF` position probes](#operand-kinds-and-statement-positions).
+
+## String ordering
+
+In `STRPAD`, the shorter string is padded with ASCII blanks. This makes
+`"A"` equal to `"A "` and the empty string equal to a blank. A padded blank
+sorts before `!`, and byte 0 sorts before a blank. Bytes 129 and 130 sort in
+ascending order, and byte 255 sorts after byte 127.
+
+`BYTEOR` checks every adjacent pair from byte 0 through byte 255 with
+`CHR$`. Both RUNs finish the loop and print `BYTE ORDER` from a compound
+condition that tests byte 0 against a blank and byte 255 against byte 127.
+[Internal and selected string relations](string-relation-conformance.md)
 
 ## Precedence and grouping
 
@@ -88,10 +100,16 @@ then `ERL=30`. Each `RESUME` follows the recorded recovery path to the
 next probe or the final `AFTER` output.
 [V4A error-handler evidence](rsts-v4a-ma2-errors.md)
 
-This capture provides revision-specific evidence for a future logical
-condition implementation. The tested logical syntax remains outside the
-selected profile. General statement positions and other kind combinations
-need their own evidence.
+The selected profile replays all fifteen accepted listings. Logical
+conditions work in IF and in the top-level PRINT and assignment conditional
+modifiers. Each logical operand accepts one unparenthesized relation. Group a
+relation with parentheses to use its result in an enclosing relation.
+Function arguments, array subscripts, ordinary PRINT items and
+assignment values still use their existing expression grammars. Use `NOT`
+with a parenthesized operand for repeated negation. A separate archive check
+rejected `IF NOT NOT 1%` and took the true arm of `IF 1% AND NOT NOT 0%`.
+The selected profile rejects adjacent unparenthesized `NOT` operators and
+preflights rejected rows before allowing output or state changes.
 [Historical integer design](integer-semantics.md) ·
 [Selected language behavior](language-v1.md#if-and-goto)
 

@@ -182,11 +182,50 @@ interface ForModifier {
 }
 
 /** Selected MA2 conditional suffix retained on one ordinary PRINT instruction. */
-interface PrintConditionModifier {
+interface PrintConditionModifier<C extends Condition> {
   readonly kind: 'if' | 'unless';
-  readonly condition: Comparison;
+  readonly condition: C;
   readonly keywordLocation: Location;
   readonly bodyLocation: Location;
+}
+
+interface ConditionalNodeFields<C extends Condition> {
+  IfStatement: {readonly condition: C; readonly target: NodeOf<'NumberLiteral'>};
+  InlineIfStatement: {
+    readonly condition: C;
+    readonly consequent: SimpleStatement<C> | NodeOf<'NumberLiteral'>;
+    readonly alternate: SimpleStatement<C> | NodeOf<'NumberLiteral'> | null;
+  };
+  LetStatement: {
+    readonly target: AssignmentTarget;
+    readonly expression: Expression;
+    readonly forModifier?: ForModifier;
+    readonly ifModifier?: C;
+  };
+  PrintStatement: {
+    readonly items: readonly Expression[];
+    readonly separators: readonly Location[];
+    readonly trailingSemicolon: boolean;
+    /** EDUSYSTEM-30 zone advances before the first item and after each item. */
+    readonly eduSystem30Commas?: readonly number[];
+    /** Selected candidate punctuation after each item; null means adjacency/end. */
+    readonly candidateSeparators?: readonly ('comma' | 'semicolon' | null)[];
+    /** Extra consecutive commas after each candidate item's first comma. */
+    readonly candidateCommaSkips?: readonly number[];
+    readonly forModifier?: ForModifier;
+    readonly conditionModifier?: PrintConditionModifier<C>;
+  };
+  StatementSequence: {
+    readonly statements: readonly SimpleStatement<C>[];
+    readonly separators: readonly Location[];
+  };
+  Line: {
+    /** Omitted only in legacy caller-supplied trees; omission means native. */
+    readonly dialect?: Dialect;
+    readonly label: number;
+    readonly source: string;
+    readonly statement: Statement<C>;
+  };
 }
 
 export interface NodeFields {
@@ -239,12 +278,10 @@ export interface NodeFields {
     readonly operator: ComparisonOperator;
     readonly operatorLocation: Location;
   };
-  IfStatement: {readonly condition: Comparison; readonly target: NodeOf<'NumberLiteral'>};
-  InlineIfStatement: {
-    readonly condition: Comparison;
-    readonly consequent: SimpleStatement | NodeOf<'NumberLiteral'>;
-    readonly alternate: SimpleStatement | NodeOf<'NumberLiteral'> | null;
-  };
+  /** Selected BASIC-PLUS signed-word conditional expression. */
+  Ma2Condition: {readonly expression: Expression};
+  IfStatement: ConditionalNodeFields<Condition>['IfStatement'];
+  InlineIfStatement: ConditionalNodeFields<Condition>['InlineIfStatement'];
   GotoStatement: {readonly target: NodeOf<'NumberLiteral'>};
   GosubStatement: {readonly target: NodeOf<'NumberLiteral'>};
   ChainStatement: {
@@ -271,12 +308,7 @@ export interface NodeFields {
     readonly step: Expression | null;
   };
   NextStatement: {readonly variable: NodeOf<'Variable'>};
-  LetStatement: {
-    readonly target: AssignmentTarget;
-    readonly expression: Expression;
-    readonly forModifier?: ForModifier;
-    readonly ifModifier?: Comparison;
-  };
+  LetStatement: ConditionalNodeFields<Condition>['LetStatement'];
   InputStatement: {
     readonly prompt: NodeOf<'StringLiteral'> | null;
     readonly target: NodeOf<'Variable'>;
@@ -290,19 +322,7 @@ export interface NodeFields {
     /** EDUSYSTEM-30 indexed INPUT $ reads one character into its numeric target. */
     readonly character?: true;
   };
-  PrintStatement: {
-    readonly items: readonly Expression[];
-    readonly separators: readonly Location[];
-    readonly trailingSemicolon: boolean;
-    /** EDUSYSTEM-30 zone advances before the first item and after each item. */
-    readonly eduSystem30Commas?: readonly number[];
-    /** Selected candidate punctuation after each item; null means adjacency/end. */
-    readonly candidateSeparators?: readonly ('comma' | 'semicolon' | null)[];
-    /** Extra consecutive commas after each candidate item's first comma. */
-    readonly candidateCommaSkips?: readonly number[];
-    readonly forModifier?: ForModifier;
-    readonly conditionModifier?: PrintConditionModifier;
-  };
+  PrintStatement: ConditionalNodeFields<Condition>['PrintStatement'];
   PrintUsingStatement: {
     readonly format: Expression;
     readonly items: readonly Expression[];
@@ -327,22 +347,18 @@ export interface NodeFields {
   StopStatement: Record<never, never>;
   RunStatement: Record<never, never>;
   RandomizeStatement: Record<never, never>;
-  StatementSequence: {
-    readonly statements: readonly SimpleStatement[];
-    readonly separators: readonly Location[];
-  };
-  Line: {
-    /** Omitted only in legacy caller-supplied trees; omission means native. */
-    readonly dialect?: Dialect;
-    readonly label: number;
-    readonly source: string;
-    readonly statement: Statement;
-  };
+  StatementSequence: ConditionalNodeFields<Condition>['StatementSequence'];
+  Line: ConditionalNodeFields<Condition>['Line'];
 }
-export type NodeOf<K extends keyof NodeFields> = {
+type LocatedNode<K extends string> = {
   readonly type: K;
   readonly location: Location;
-} & NodeFields[K];
+};
+export type NodeOf<K extends keyof NodeFields> = LocatedNode<K> & NodeFields[K];
+type ConditionalNode<
+  K extends keyof ConditionalNodeFields<C>,
+  C extends Condition,
+> = LocatedNode<K> & ConditionalNodeFields<C>[K];
 // Map each kind separately so the discriminator stays paired with its own fields.
 type Nodes<K extends keyof NodeFields> = {[P in K]: NodeOf<P>}[K];
 export type Expression = Nodes<
@@ -359,17 +375,15 @@ export type Expression = Nodes<
 export type AssignmentTarget = NodeOf<'Variable'> | NodeOf<'ArrayReference'>;
 export type ArrayDeclaration = NodeOf<'ArrayDeclaration'>;
 export type Comparison = NodeOf<'Comparison'>;
-export type SimpleStatement = Nodes<
+export type Condition = Comparison | NodeOf<'Ma2Condition'>;
+type UnconditionalStatement = Nodes<
   | 'DimStatement'
   | 'DefStatement'
   | 'DefBlockStatement'
   | 'FnEndStatement'
-  | 'LetStatement'
   | 'InputStatement'
   | 'InputTargetsStatement'
   | 'InputLineStatement'
-  | 'IfStatement'
-  | 'InlineIfStatement'
   | 'GotoStatement'
   | 'GosubStatement'
   | 'ChainStatement'
@@ -383,7 +397,6 @@ export type SimpleStatement = Nodes<
   | 'ChangeStatement'
   | 'ForStatement'
   | 'NextStatement'
-  | 'PrintStatement'
   | 'PrintUsingStatement'
   | 'RemStatement'
   | 'WaitStatement'
@@ -398,17 +411,24 @@ export type SimpleStatement = Nodes<
   | 'RunStatement'
   | 'RandomizeStatement'
 >;
-export type Statement = SimpleStatement | NodeOf<'StatementSequence'>;
+export type SimpleStatement<C extends Condition = Condition> =
+  | UnconditionalStatement
+  | ConditionalNode<'IfStatement', C>
+  | ConditionalNode<'InlineIfStatement', C>
+  | ConditionalNode<'LetStatement', C>
+  | ConditionalNode<'PrintStatement', C>;
+export type Statement<C extends Condition = Condition> =
+  SimpleStatement<C> | ConditionalNode<'StatementSequence', C>;
 export type GraphicsStatement = Extract<
   Statement,
   {type: 'ColorStatement' | 'PsetStatement' | 'LineStatement' | 'CircleStatement'}
 >;
-export type ParsedLine = NodeOf<'Line'>;
-export interface Program {
+export type ParsedLine<C extends Condition = Condition> = ConditionalNode<'Line', C>;
+export interface Program<C extends Condition = Condition> {
   readonly type: 'Program';
   /** Omitted only in legacy caller-supplied trees; omission means native. */
   readonly dialect?: Dialect;
   /** Exact source is required for historical programs and is never reconstructed from lines. */
   readonly source?: string;
-  readonly lines: readonly ParsedLine[];
+  readonly lines: readonly ParsedLine<C>[];
 }

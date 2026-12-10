@@ -391,6 +391,40 @@
         "ARITH BEFORE REL\r\nGROUPED REL\r\nXOR BEFORE IMP\r\nGROUPED IMP\r\nIMP BEFORE EQV\r\nGROUPED EQV\r\n",
         "ARITH BEFORE REL\r\nGROUPED REL\r\nXOR BEFORE IMP\r\nGROUPED IMP\r\nIMP BEFORE EQV\r\nGROUPED EQV\r\n"
       ]
+    },
+    {
+      "name": "STRPAD",
+      "keys": [
+        "10 IF \"A\"=\"A \" THEN PRINT \"EQUAL\"\r",
+        "20 IF \"A\"<\"A!\" THEN PRINT \"LT\"\r",
+        "30 IF \"A \">\"A\" THEN PRINT \"GT\" ELSE PRINT \"PAD\"\r",
+        "40 IF CHR$(255)>CHR$(127) THEN PRINT \"HIGH\" ELSE PRINT \"LOW\"\r",
+        "50 IF CHR$(0)<\" \" THEN PRINT \"NUL\"\r",
+        "60 IF CHR$(129)<CHR$(130) THEN PRINT \"BYTES\"\r",
+        "70 IF \"\"=\" \" THEN PRINT \"EMPTY\"\r",
+        "80 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 IF \"A\"=\"A \" THEN PRINT \"EQUAL\"\r\n20 IF \"A\"<\"A!\" THEN PRINT \"LT\"\r\n30 IF \"A \">\"A\" THEN PRINT \"GT\" ELSE PRINT \"PAD\"\r\n40 IF CHR$(255)>CHR$(127) THEN PRINT \"HIGH\" ELSE PRINT \"LOW\"\r\n50 IF CHR$(0)<\" \" THEN PRINT \"NUL\"\r\n60 IF CHR$(129)<CHR$(130) THEN PRINT \"BYTES\"\r\n70 IF \"\"=\" \" THEN PRINT \"EMPTY\"\r\n80 END\r\n",
+      "runs": [
+        "EQUAL\r\nLT\r\nPAD\r\nHIGH\r\nNUL\r\nBYTES\r\nEMPTY\r\n",
+        "EQUAL\r\nLT\r\nPAD\r\nHIGH\r\nNUL\r\nBYTES\r\nEMPTY\r\n"
+      ]
+    },
+    {
+      "name": "BYTEOR",
+      "keys": [
+        "10 FOR I=0 TO 254\r",
+        "20 IF CHR$(I)<CHR$(I+1) THEN 50\r",
+        "30 PRINT \"ORDER ERROR\";I\r",
+        "40 END\r",
+        "50 NEXT I\r",
+        "60 IF CHR$(0)<\" \" AND CHR$(255)>CHR$(127) THEN PRINT \"BYTE ORDER\"\r",
+        "70 END\r"
+      ],
+      "entryResponses": [],
+      "listing": "10 FOR I=0 TO 254\r\n20 IF CHR$(I)<CHR$(I+1) THEN 50\r\n30 PRINT \"ORDER ERROR\";I\r\n40 END\r\n50 NEXT I\r\n60 IF CHR$(0)<\" \" AND CHR$(255)>CHR$(127) THEN PRINT \"BYTE ORDER\"\r\n70 END\r\n",
+      "runs": ["BYTE ORDER\r\n", "BYTE ORDER\r\n"]
     }
   ]
 }

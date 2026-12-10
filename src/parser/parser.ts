@@ -14,11 +14,11 @@ import type {
   Expression,
   Statement,
   SimpleStatement,
-  ComparisonOperator,
   Comparison,
+  Condition,
 } from '../core/types.ts';
 import {BasicSyntaxError} from '../core/diagnostic.ts';
-import {expressionType} from '../core/comparison.ts';
+import {expressionType, isComparisonOperator} from '../core/comparison.ts';
 import {
   isSelectedMa2ErrorRegister,
   isSelectedMa2StringNumber,
@@ -52,8 +52,10 @@ import {validateMa2BlockDraft} from './ma2_block_functions.ts';
 export {validateProgram} from './program_validation.ts';
 import {tokenize} from './tokenizer.ts';
 
+type NonMa2Dialect = Exclude<Dialect, 'basic-plus-v4a12-ma2'>;
+
 const maxNesting = 256;
-const comparisonOperators = new Set(['=', '<>', '<', '<=', '>', '>=']);
+const ma2LogicalLevels: readonly (readonly string[])[] = [['EQV'], ['IMP'], ['OR', 'XOR'], ['AND']];
 const selectedMa2FormalName = /^[A-Z]%?$/;
 
 // Selected inline branches cover the statement forms verified in the V4A capture.
@@ -68,6 +70,11 @@ const selectedMa2InlineBodies = new Set<SimpleStatement['type']>([
   'ReturnStatement',
 ]);
 
+export function parseLine(
+  source: string,
+  options?: SourceOptions & {dialect?: NonMa2Dialect},
+): ParsedLine<Comparison> | null;
+export function parseLine(source: string, options?: SourceOptions): ParsedLine | null;
 export function parseLine(source: string, options: SourceOptions = {}): ParsedLine | null {
   return parseNumberedLine(source, options);
 }
@@ -129,6 +136,11 @@ function parseNumberedLine(
   return freezeTree(lines[0]);
 }
 
+export function parseProgram(
+  source: string,
+  options?: LanguageOptions & {dialect?: NonMa2Dialect},
+): Program<Comparison>;
+export function parseProgram(source: string, options?: LanguageOptions): Program;
 export function parseProgram(source: string, options: LanguageOptions = {}): Program {
   const dialect = validateDialect(options.dialect);
   if (dialect === 'basic-plus-v4a12-ma2') {
@@ -265,6 +277,7 @@ class Parser {
   allowWordLiterals = false;
   allowMa2BlockWords = false;
   ma2PowerExpression?: {hasPower: boolean; word?: TokenOf<'RAW_NUMBER'>};
+  ma2ConditionScope?: {operators: number};
   constructor(
     source: string,
     {line = 1, offset = 0, dialect}: SourceOptions = {},
@@ -594,10 +607,15 @@ class Parser {
           );
         this.conditionalDepth++;
         try {
-          const condition = this.comparison();
+          const condition = this.condition();
           const transfer = this.peek();
           if (!this.at('KEYWORD', 'THEN') && !this.at('KEYWORD', 'GOTO'))
-            this.fail('EXPECTED_TOKEN', 'Expected THEN or GOTO after the comparison');
+            this.fail(
+              'EXPECTED_TOKEN',
+              this.candidate
+                ? 'Expected THEN or GOTO after the condition'
+                : 'Expected THEN or GOTO after the comparison',
+            );
           this.take();
           const consequent =
             transfer.value === 'GOTO' ? this.jumpTarget() : this.conditionalBranch();
@@ -786,12 +804,12 @@ class Parser {
       () => this.expression(),
     );
     const forModifier = this.forModifier(command, expression);
-    let ifModifier: Comparison | undefined;
+    let ifModifier: Condition | undefined;
     if (this.candidate && !forModifier && this.at('KEYWORD', 'IF')) {
       if (this.conditionalDepth > 0)
         this.fail('UNSUPPORTED_BRANCH', 'Assignment IF modifiers require a top-level statement');
       this.take();
-      ifModifier = this.comparison();
+      ifModifier = this.condition();
     }
     return this.node('LetStatement', command, ifModifier ?? forModifier?.header ?? expression, {
       target,
@@ -907,10 +925,10 @@ class Parser {
     if (!this.at('PUNCTUATION', '(')) return this.node('Variable', name, name, {name: name.value});
     const open = this.arrayOpener(name);
     return this.nested(open, () => {
-      const indices: Expression[] = [this.expression()];
+      const indices: Expression[] = [this.ordinaryOperand()];
       if (this.at('PUNCTUATION', ',')) {
         this.take();
-        indices.push(this.expression());
+        indices.push(this.ordinaryOperand());
       }
       const close = this.expect('PUNCTUATION', ')', 'Expected closing ) after array indices');
       return this.node('ArrayReference', name, close, {
@@ -1095,7 +1113,7 @@ class Parser {
       const keyword = this.take();
       conditionModifier = {
         kind: keyword.value === 'IF' ? 'if' : 'unless',
-        condition: this.comparison(),
+        condition: this.condition(),
         keywordLocation: this.location(keyword),
         bodyLocation: this.location(command, last),
       };
@@ -1292,7 +1310,7 @@ class Parser {
   comparison(): Comparison {
     const left = this.expression();
     const operator = this.peek();
-    if (operator.type !== 'OPERATOR' || !comparisonOperators.has(operator.value)) {
+    if (operator.type !== 'OPERATOR' || !isComparisonOperator(operator.value)) {
       this.fail('EXPECTED_COMPARISON', 'Expected one comparison operator', operator);
     }
     this.take();
@@ -1300,9 +1318,77 @@ class Parser {
     return this.node('Comparison', left, right, {
       left,
       right,
-      operator: operator.value as ComparisonOperator,
+      operator: operator.value,
       operatorLocation: this.location(operator),
     });
+  }
+
+  condition(): Condition {
+    if (!this.candidate) return this.comparison();
+    const scope = (this.ma2ConditionScope = {operators: 0});
+    try {
+      const expression = this.wordOperands(true, () => this.ma2LogicalExpression(scope));
+      if (
+        scope.operators === 1 &&
+        expression.type === 'BinaryExpression' &&
+        isComparisonOperator(expression.operator)
+      ) {
+        const {left, right, operatorLocation} = expression;
+        return this.node('Comparison', left, right, {
+          left,
+          right,
+          operator: expression.operator,
+          operatorLocation,
+        });
+      }
+      return this.node('Ma2Condition', expression, expression, {expression});
+    } finally {
+      this.ma2ConditionScope = undefined;
+    }
+  }
+
+  ma2LogicalExpression(scope: {operators: number}, level = 0): Expression {
+    const operators = ma2LogicalLevels[level];
+    if (operators) return this.binary(() => this.ma2LogicalExpression(scope, level + 1), operators);
+    if (this.at('OPERATOR', 'NOT')) {
+      const operator = this.take();
+      const argument = this.nested(operator, () => this.ma2Relation(scope));
+      scope.operators++;
+      return this.node('UnaryExpression', operator, argument, {
+        operator: 'NOT',
+        operatorLocation: this.location(operator),
+        argument,
+      });
+    }
+    return this.ma2Relation(scope);
+  }
+
+  ma2Relation(scope: {operators: number}): Expression {
+    const left = this.expression();
+    const operator = this.peek();
+    if (operator.type !== 'OPERATOR' || !isComparisonOperator(operator.value)) return left;
+    this.take();
+    const right = this.expression();
+    scope.operators++;
+    return this.node('BinaryExpression', left, right, {
+      left,
+      right,
+      operator: operator.value,
+      operatorLocation: this.location(operator),
+    });
+  }
+
+  ordinaryOperand(): Expression {
+    const scope = this.ma2ConditionScope;
+    if (!scope) return this.expression();
+    // Arguments and subscripts keep the enclosing word-literal mode but their
+    // own parentheses only group ordinary expressions.
+    this.ma2ConditionScope = undefined;
+    try {
+      return this.expression();
+    } finally {
+      this.ma2ConditionScope = scope;
+    }
   }
 
   expression(): Expression {
@@ -1327,11 +1413,13 @@ class Parser {
     return this.binary(() => this.unary(), ['*', '/']);
   }
 
-  binary(operand: () => Expression, operators: string[]): Expression {
+  binary(operand: () => Expression, operators: readonly string[]): Expression {
     let left = operand();
     while (this.at('OPERATOR') && operators.includes(String(this.peek().value))) {
       const operator = this.take();
       const right = operand();
+      if (this.ma2ConditionScope && ma2LogicalLevels.includes(operators))
+        this.ma2ConditionScope.operators++;
       left = this.node('BinaryExpression', left, right, {
         operator: operator.value as string,
         operatorLocation: this.location(operator),
@@ -1487,7 +1575,11 @@ class Parser {
     }
     if (this.at('PUNCTUATION', '(')) {
       this.take();
-      const expression = this.nested(token, () => this.expression());
+      const expression = this.nested(token, () =>
+        this.ma2ConditionScope
+          ? this.ma2LogicalExpression(this.ma2ConditionScope)
+          : this.expression(),
+      );
       const close = this.expect('PUNCTUATION', ')', 'Expected closing )');
       return this.node('GroupExpression', token, close, {expression});
     }
@@ -1509,7 +1601,7 @@ class Parser {
           const expressions: Expression[] = [];
           if (!this.at('PUNCTUATION', ')')) {
             for (;;) {
-              expressions.push(this.expression());
+              expressions.push(this.ordinaryOperand());
               if (!this.at('PUNCTUATION', ',')) break;
               this.take();
             }

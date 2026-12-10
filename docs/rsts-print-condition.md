@@ -35,11 +35,12 @@ file-channel output untested.
 ## Selected MA2 profile
 
 The `basic-plus-v4a12-ma2` profile accepts a single trailing `IF` or `UNLESS`
-comparison on a top-level ordinary PRINT. It uses the existing selected MA2
-numeric relations and string equality and inequality. A true comparison runs
-the PRINT for `IF`, and a false comparison runs it for `UNLESS`. A skipped
+condition on a top-level ordinary PRINT. Conditions accept numeric and string
+relations, signed-word truth values, and logical operators. A true condition
+runs the PRINT for `IF`, and a false condition runs it for `UNLESS`. A skipped
 PRINT leaves the output column untouched and skips all item and index
 evaluation. Both outcomes fall through to the next colon statement.
+[Selected logical conditions](language-v1.md#selected-basic-plus-logical-conditions)
 
 The guard and its PRINT form one Step and consume one unit of the instruction
 budget. Preparation checks the condition and PRINT items even in unreachable

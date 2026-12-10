@@ -65,6 +65,7 @@ test('a conditional PRINT retains physical spans and its colon successor in prep
   expect(span(modifier.bodyLocation)).toBe('PRINT "IF:UNLESS";');
   expect(span(modifier.keywordLocation)).toBe('UNLESS');
   expect(span(modifier.condition.location)).toBe('1=0');
+  if (modifier.condition.type !== 'Comparison') throw Error('Expected a comparison');
   expect(span(modifier.condition.operatorLocation)).toBe('=');
   expect(statement.location).toMatchObject({
     label: 10,
@@ -110,7 +111,7 @@ test('conditional PRINT preflights the condition and items even after END', () =
   const basic = new Basic({write: (chunk) => output.push(chunk)}, {dialect});
   for (const [statement, code] of [
     ['PRINT "BODY" IF A$=1', 'UNSUPPORTED_MA2_STRING'],
-    ['PRINT "BODY" UNLESS A$<"B"', 'UNSUPPORTED_MA2_STRING'],
+    ['PRINT "BODY" UNLESS A$<1', 'UNSUPPORTED_MA2_STRING'],
     ['PRINT ATN(1) IF 1=0', 'UNSUPPORTED_FUNCTION'],
     ['PRINT TAB("A") UNLESS 1=1', 'UNSUPPORTED_MA2_TAB'],
     ['PRINT A(1,2) IF 1=0', 'ARRAY_RANK_MISMATCH'],
@@ -171,7 +172,7 @@ test('conditional PRINT remains source-bound and rejects malformed supplied modi
     const lines = structuredClone(supplied.lines);
     Object.assign(lines[0].statement, modifierFields);
     expect(() => programInstructions(lines, {ma2StatementModifiers: true})).toThrow(
-      'Expected one comparison after the PRINT IF or UNLESS modifier',
+      'Expected a condition after the PRINT IF or UNLESS modifier',
     );
   }
   for (const source of ['10 PRINT "BODY"', '10 PRINT "BODY":END', '10 END']) {

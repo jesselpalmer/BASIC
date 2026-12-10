@@ -6,7 +6,7 @@ import {BASIC_PLUS_STRING_LIMIT} from './basic_plus_strings.ts';
 import {preflightBasicPlusMa2Candidate} from '../parser/ma2_candidate_support.ts';
 import {readSelectedMa2Input} from './ma2_statement_input.ts';
 import {SelectedMa2StringState} from './ma2_replay_strings.ts';
-import type {NodeOf} from './types.ts';
+import type {Comparison, NodeOf} from './types.ts';
 
 const fixture = readFileSync(
   join(import.meta.dir, '../../scripts/package/fixtures/classic/1check-mar75-text.bas'),
@@ -18,10 +18,11 @@ function statement(label: number) {
   if (!result) throw Error('Missing fixture statement');
   return result;
 }
-function replay(label: number): NodeOf<'IfStatement'> {
+function replay(label: number): NodeOf<'IfStatement'> & {readonly condition: Comparison} {
   const result = statement(label);
-  if (result.type !== 'IfStatement') throw Error('Expected IF');
-  return result;
+  if (result.type !== 'IfStatement' || result.condition.type !== 'Comparison')
+    throw Error('Expected IF comparison');
+  return {...result, condition: result.condition};
 }
 function input(): NodeOf<'InputStatement'> {
   const result = statement(562);
@@ -82,9 +83,11 @@ describe('selected MA2 replay string state', () => {
     );
     expect(state.snapshot()).toEqual([]);
     const numeric = publicAPI.parseProgram('10 IF 1=1 THEN 20\n20 END').lines[0].statement;
-    if (numeric.type !== 'IfStatement') throw Error('Expected IF');
-    expect(() => state.validateReplay(numeric.condition)).toThrow('short string scalar or literal');
-    expect(() => state.resolve(numeric.condition.left)).toThrow('selected short string');
+    if (numeric.type !== 'IfStatement' || numeric.condition.type !== 'Comparison')
+      throw Error('Expected IF comparison');
+    const comparison = numeric.condition;
+    expect(() => state.validateReplay(comparison)).toThrow('short string scalar or literal');
+    expect(() => state.resolve(comparison.left)).toThrow('selected short string');
     expect(state.resolve(replay(570).condition.left)).toBe('');
     expect(state.snapshot()).toEqual([]);
   });

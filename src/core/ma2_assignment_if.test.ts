@@ -132,7 +132,7 @@ test('selected instruction planning rejects malformed or combined assignment mod
 
   for (const lines of [invalid, stacked]) {
     expect(() => programInstructions(lines, {ma2StatementModifiers: true})).toThrow(
-      'Expected one comparison after the assignment IF modifier',
+      'Expected a condition after the assignment IF modifier',
     );
   }
 });

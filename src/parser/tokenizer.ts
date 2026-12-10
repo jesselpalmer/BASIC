@@ -41,6 +41,7 @@ class Scanner {
   statementWord: string | null = null;
   statementTokenStart = 0;
   openConditionals = 0;
+  inMa2Condition = false;
   printParentheses = 0;
   listContinuationStart = 0;
   listContinuationEnd = 0;
@@ -219,11 +220,12 @@ class Scanner {
     this.statementWord = null;
     this.statementTokenStart = this.tokens.length;
     this.openConditionals = 0;
+    this.inMa2Condition = false;
     this.printParentheses = 0;
   }
 
   historicalWordAllowed(word: string): boolean {
-    const entry = this.policy.word(word, 0)!;
+    const entry = this.policy.word(word, 0, this.inMa2Condition)!;
     if (
       this.policy.ma2 &&
       ((word === 'FOR' && (this.statementWord === 'PRINT' || this.statementWord === 'LET')) ||
@@ -249,6 +251,7 @@ class Scanner {
         (this.policy.blockFunctions === true && selectedMa2FunctionName.test(word))
       );
     if (entry.role === 'function') return true;
+    if (entry.role === 'logical') return this.inMa2Condition;
     if (word === 'TO' && this.statementWord === 'CHANGE') return true;
     if (word === 'TO' || word === 'STEP') return this.statementWord === 'FOR';
     if (word === 'THEN') return this.statementWord === 'IF';
@@ -267,6 +270,9 @@ class Scanner {
       if (previous?.type === 'KEYWORD' && (previous.value === 'THEN' || previous.value === 'ELSE'))
         this.fail('UNSUPPORTED_BRANCH', 'Unsupported selected MA2 inline branch body');
     }
+    if (word === 'IF' || word === 'UNLESS') this.inMa2Condition = true;
+    if (word === 'THEN' || word === 'ELSE' || word === 'GOTO' || word === 'GOSUB')
+      this.inMa2Condition = false;
     if (word === 'THEN' || word === 'ELSE') {
       if (word === 'ELSE') this.openConditionals--;
       this.statementStart = true;
@@ -506,7 +512,7 @@ class Scanner {
       }
     }
     if (this.policy.compact) {
-      const word = this.policy.word(this.source, this.index);
+      const word = this.policy.word(this.source, this.index, this.inMa2Condition);
       if (word && !this.historicalWordAllowed(word.word))
         this.fail('UNSUPPORTED_LEXICAL_FORM', 'Unsupported or misplaced historical word');
       this.statementStart = false;
@@ -530,7 +536,10 @@ class Scanner {
     if (this.source[this.index] === 'e')
       this.fail('UNSUPPORTED_LEXICAL_FORM', 'Lowercase historical spelling is not implemented');
     // ELSE/END start new words; an E exponent remains part of its number.
-    if (this.source[this.index] === 'E' && !this.policy.word(this.source, this.index)) {
+    if (
+      this.source[this.index] === 'E' &&
+      !this.policy.word(this.source, this.index, this.inMa2Condition)
+    ) {
       this.index++;
       if (this.source[this.index] === '+' || this.source[this.index] === '-') this.index++;
       while (digit(this.source[this.index])) this.index++;
@@ -547,7 +556,7 @@ class Scanner {
     if (
       following === '.' ||
       following === '$' ||
-      (letter(following) && !this.policy.word(this.source, this.index))
+      (letter(following) && !this.policy.word(this.source, this.index, this.inMa2Condition))
     )
       while (this.index < this.source.length && /[A-Za-z0-9.$]/.test(this.source[this.index]))
         this.index++;
@@ -574,6 +583,7 @@ class Scanner {
       return;
     }
     let historicalKeyword = false;
+    let historicalLogical = false;
     if (this.policy.compact) {
       if (this.source[this.index] !== this.source[this.index].toUpperCase())
         this.fail(
@@ -581,18 +591,19 @@ class Scanner {
           'Lowercase historical spelling is not implemented',
           start,
         );
-      const word = this.policy.word(this.source, this.index);
+      const word = this.policy.word(this.source, this.index, this.inMa2Condition);
       if (word) {
         this.acceptHistoricalWord(word.word);
         this.index += word.word.length;
         historicalKeyword = true;
+        historicalLogical = word.role === 'logical';
       } else {
         this.index++;
         if (digit(this.source[this.index])) this.index++;
         if (this.source[this.index] === '$' || this.source[this.index] === '%') this.index++;
         if (this.source[this.index] === '$' || this.source[this.index] === '%')
           this.fail('UNSUPPORTED_LEXICAL_FORM', 'Expected one historical name suffix', start);
-        const nextWord = this.policy.word(this.source, this.index);
+        const nextWord = this.policy.word(this.source, this.index, this.inMa2Condition);
         if (
           digit(this.source[this.index]) ||
           (letter(this.source[this.index]) &&
@@ -658,7 +669,7 @@ class Scanner {
     )
       ? 'KEYWORD'
       : 'IDENTIFIER';
-    this.emit(type, start, value);
+    this.emit(historicalLogical ? 'OPERATOR' : type, start, value);
     if (this.policy.ma2 && value === 'DATA') this.readHistoricalData();
     if (value === 'REM') {
       this.readComment();

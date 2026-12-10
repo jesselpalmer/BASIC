@@ -1,3 +1,4 @@
+import {requireComparison} from '../core/comparison.ts';
 import {BasicSyntaxError} from '../core/diagnostic.ts';
 import {
   eduSystem30OutputCode,
@@ -176,10 +177,12 @@ function validateStatement(statement: SimpleStatement): void {
     case 'ReadStatement':
       statement.targets.forEach(validateNumber);
       return;
-    case 'IfStatement':
-      validateNumber(statement.condition.left);
-      validateNumber(statement.condition.right);
+    case 'IfStatement': {
+      const {left, right} = requireComparison(statement.condition);
+      validateNumber(left);
+      validateNumber(right);
       return;
+    }
     case 'InputStatement':
       if (statement.prompt) unsupported(statement.prompt, 'unprompted scalar INPUT');
       validateScalar(statement.target);

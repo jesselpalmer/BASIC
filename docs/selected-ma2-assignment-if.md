@@ -1,18 +1,18 @@
 # Selected BASIC-PLUS assignment IF
 
-The selected `basic-plus-v4a12-ma2` profile accepts one trailing `IF` comparison
+The selected `basic-plus-v4a12-ma2` profile accepts one trailing `IF` condition
 on a top-level assignment to a supported scalar or array element. The optional
-`LET` keyword and compact form have the same behavior. A true comparison
-executes the assignment. A false comparison skips it, including evaluation of
+`LET` keyword and compact form have the same behavior. A true condition
+executes the assignment. A false condition skips it, including evaluation of
 the right-hand value and any target indices. The next colon statement still
-executes. Numeric comparisons use MA2 values. String comparisons use the
-existing selected equality and inequality rules.
+executes. Conditions accept numeric and string relations, signed-word truth
+values, and logical operators.
+[Selected logical conditions](language-v1.md#selected-basic-plus-logical-conditions)
 
 The guard and its assignment form one step and use one unit of the instruction
 budget. Preparation checks both parts before execution, including in
 unreachable source. It preserves the exact source and physical locations.
-Assignments require a comparison and permit only a single `IF` modifier on a
-top-level statement. Ordinary PRINT has its own conditional modifier support.
+Ordinary PRINT has its own conditional modifier support.
 [Selected PRINT IF and UNLESS](rsts-print-condition.md#selected-ma2-profile)
 
 Section 8.7.1 of the October 1972 BASIC-PLUS manual describes suffix `IF` and

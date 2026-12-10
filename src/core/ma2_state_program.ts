@@ -19,7 +19,15 @@ import {SelectedMa2StringState} from './ma2_replay_strings.ts';
 import {selectedMa2CandidateImages} from './ma2_using_image.ts';
 import {abortError} from './cancellation.ts';
 import {expressionType} from './comparison.ts';
-import type {Comparison, Expression, Host, Location, NodeOf, ParsedLine} from './types.ts';
+import type {
+  Comparison,
+  Condition,
+  Expression,
+  Host,
+  Location,
+  NodeOf,
+  ParsedLine,
+} from './types.ts';
 import type {Instruction} from './instructions.ts';
 
 /** Internal state/control execution slice. It has no host effects or public profile. */
@@ -136,8 +144,9 @@ function prepareSelectedMa2Program(
     opening &&
     (expressionType(condition.left, true) === 'string' ||
       expressionType(condition.right, true) === 'string');
-  const validateComparison = (condition: Comparison) => {
-    if (usesStringComparison(condition)) strings.validateReplay(condition);
+  const validateCondition = (condition: Condition) => {
+    if (condition.type === 'Ma2Condition') state.validateCondition(condition);
+    else if (usesStringComparison(condition)) strings.validateReplay(condition);
     else state.validateComparison(condition);
   };
   // Check every statement, including dead source, before changing state.
@@ -157,7 +166,7 @@ function prepareSelectedMa2Program(
         statement.location.label,
       );
     if (statement.type === 'LetStatement') {
-      if (statement.ifModifier) validateComparison(statement.ifModifier);
+      if (statement.ifModifier) validateCondition(statement.ifModifier);
       if (opening && statement.target.name.endsWith('$')) {
         strings.validateAssignment(statement);
         continue;
@@ -185,7 +194,7 @@ function prepareSelectedMa2Program(
     } else if (statement.type === 'ChangeStatement') {
       strings.validateOperand(statement.source);
     } else if (statement.type === 'IfStatement' || statement.type === 'InlineIfStatement') {
-      validateComparison(statement.condition);
+      validateCondition(statement.condition);
     } else if (statement.type === 'OnStatement') {
       state.validateNode(statement.selector);
     } else if (statement.type === 'InputStatement' || statement.type === 'InputTargetsStatement') {
@@ -230,7 +239,7 @@ function prepareSelectedMa2Program(
       (statement.type === 'PrintStatement' || statement.type === 'PrintUsingStatement')
     ) {
       if (statement.type === 'PrintStatement' && statement.conditionModifier)
-        validateComparison(statement.conditionModifier.condition);
+        validateCondition(statement.conditionModifier.condition);
       const expressions =
         statement.type === 'PrintUsingStatement'
           ? [statement.format, ...statement.items]
@@ -297,9 +306,13 @@ function prepareSelectedMa2Program(
     if (result.kind === 'numeric-event') throw ma2NumericRuntimeError(result.code, message, at);
     throw new BasicRuntimeError('UNSUPPORTED_MA2_VALUE', message, at.start, at.label);
   };
-  const matchesCondition = (condition: Comparison): boolean => {
-    if (usesStringComparison(condition)) return strings.compareReplay(condition);
-    const result = state.compareNode(condition);
+  const matchesCondition = (condition: Condition): boolean => {
+    if (condition.type === 'Comparison' && usesStringComparison(condition))
+      return strings.compareReplay(condition);
+    const result =
+      condition.type === 'Comparison'
+        ? state.compareNode(condition)
+        : state.evaluateCondition(condition);
     return 'value' in result ? result.value : fail(result, condition.location);
   };
   const value = (expression: Expression): number => {

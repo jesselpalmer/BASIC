@@ -84,7 +84,7 @@ test.each([
   },
 );
 
-test.each(['10 A%=2% IF A%=1%', '10 A%=2%:PRINT 1%', '10 A%=2%:A=1%'])(
+test.each(['10 A%=2%:PRINT 1%', '10 A%=2%:A=1%'])(
   'explicit word literal permission ends with the word assignment expression in %s',
   (source) => {
     const output: string[] = [];

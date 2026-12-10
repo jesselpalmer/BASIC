@@ -11,7 +11,7 @@ import type {Expression, NodeOf, TokenOf, Position} from './types.ts';
 import {tokenize} from '../parser/tokenizer.ts';
 import {prepareBasicPlusMa2Literal, validateBasicPlusMa2Literal} from './basic_plus_ma2_literal.ts';
 import {expressionType} from './comparison.ts';
-import {firstMa2Literal} from './foreign_literal.ts';
+import {findForeignMa2Syntax} from './foreign_literal.ts';
 import reference from './__tests__/ma2-decimal-reference.json';
 
 function token(raw: string): TokenOf<'RAW_NUMBER'> {
@@ -232,6 +232,7 @@ describe('internal selected-MA2 literal preparation and native boundary', () => 
     if (
       print.type !== 'PrintStatement' ||
       condition.type !== 'IfStatement' ||
+      condition.condition.type !== 'Comparison' ||
       assign.type !== 'LetStatement' ||
       assign.target.type !== 'ArrayReference'
     )
@@ -254,7 +255,8 @@ describe('internal selected-MA2 literal preparation and native boundary', () => 
       right: node,
     };
     diagnostic(() => evaluator.evaluate(binary), BasicRuntimeError);
-    diagnostic(() => evaluator.compare({...condition.condition, right: node}), BasicRuntimeError);
+    const comparison = condition.condition;
+    diagnostic(() => evaluator.compare({...comparison, right: node}), BasicRuntimeError);
     diagnostic(() => evaluator.assign({...target, indices: [random, node]}, 1), BasicRuntimeError);
     expect(effects).toBe(0);
     expect(evaluator.snapshotVariables()).toEqual([]);
@@ -301,10 +303,13 @@ describe('internal selected-MA2 literal preparation and native boundary', () => 
     const node = literal();
     let deep: unknown = node;
     for (let i = 0; i < 10000; i++) deep = {child: deep};
-    expect(firstMa2Literal(deep)).toBe(node);
+    expect(findForeignMa2Syntax(deep)).toMatchObject({
+      code: 'UNSUPPORTED_NUMERIC_LITERAL',
+      location: node.location,
+    });
     const shared: Record<string, unknown> = {value: 1};
     shared.loop = shared;
-    expect(firstMa2Literal([null, 1, shared, shared])).toBe(null);
+    expect(findForeignMa2Syntax([null, 1, shared, shared])).toBe(null);
     const native = parseProgram('10 PRINT 1.0000001').lines[0].statement;
     if (native.type !== 'PrintStatement') throw new Error('Expected PRINT');
     expect(native.items[0]).toMatchObject({

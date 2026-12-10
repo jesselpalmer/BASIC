@@ -35,11 +35,7 @@ describe('selected MA2 whole-program execution preflight', () => {
     for (const [source, code, label] of [
       ['10 PRINT "READY"\n20 INPUT F\n30 INPUT Q%\n40 END', 'UNSUPPORTED_MA2_INPUT', 30],
       ['10 PRINT "READY"\n20 INPUT F\n30 END\n40 A$=A$+42', 'UNSUPPORTED_MA2_STRING', 40],
-      [
-        '10 PRINT "READY"\n20 INPUT F\n30 IF A$<"MAYBE" THEN 10\n40 END',
-        'UNSUPPORTED_MA2_STRING',
-        30,
-      ],
+      ['10 PRINT "READY"\n20 INPUT F\n30 IF A$<1 THEN 10\n40 END', 'UNSUPPORTED_MA2_STRING', 30],
       ['10 PRINT "READY"\n20 INPUT F\n30 PRINT C$+42\n40 END', 'UNSUPPORTED_EXPRESSION', 30],
       ['10 PRINT "READY"\n20 INPUT F\n30 PRINT "Ω"\n40 END', 'UNSUPPORTED_MA2_STRING', 30],
       ['10 PRINT "READY"\n20 INPUT F\n30 PRINT USING A$,1\n40 END', 'UNSUPPORTED_MA2_STRING', 30],

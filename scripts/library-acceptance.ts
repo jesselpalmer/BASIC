@@ -1122,6 +1122,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     );
     const branch = api.parseLine('10 IF 1 < 2 THEN 20');
     assert.ok(branch?.statement.type === 'IfStatement');
+    assert.ok(branch.statement.condition.type === 'Comparison');
     assert.ok(evaluator.compare(branch.statement.condition));
   });
   await check('greeting preserves input', async () => {
