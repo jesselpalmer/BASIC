@@ -2999,14 +2999,17 @@
         "title": "POET",
         "referencePage": 171,
         "dialectHint": "EduSystem ?",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 171
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
+      "reviewRecord": "poet-source-review.md#poet-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
-        "randomization": [90]
+        "randomization": [90],
+        "bare-rnd": [210, 212, 215]
       },
       "firstNativeDiagnostic": {
         "code": "UNEXPECTED_CHARACTER",
