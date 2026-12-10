@@ -180,6 +180,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   printed credit, changed calculations, reconstructed picture spacing and
   first preparation diagnostics across the public profiles. The original
   interpreter and historical replay remain open.
+- **boxing.bas:** the [source review](boxing-source-review.md) verifies Jesse
+  Lynch's printed credit and records differences in the loop variable, jab
+  calculation and output. The original interpreter and historical replay
+  remain open.
 - **buzzwd.bas:** see the [source review](buzzwd-edusystem30.md) for the printed
   listing comparison and the tested EduSystem 30 adaptation.
 - **animal.bas:** the [source review](animal-source-review.md) verifies DIGITAL
