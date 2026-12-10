@@ -70,6 +70,36 @@ describe('selected MA2 FOR/NEXT execution policy', () => {
     expect(observed(reentry, 'J')).toBe(3);
   });
 
+  test('an ordinary FOR reads the scalar after the limit and STEP run in order', () => {
+    const output: string[] = [];
+    const basic = new Basic(
+      {write: (text) => output.push(text)},
+      {dialect: 'basic-plus-v4a12-ma2'},
+    );
+    const source = [
+      '10 T=0',
+      '20 FOR I=4 TO FNA(3) STEP FNB(1)',
+      '30 PRINT I',
+      '40 NEXT I',
+      '50 PRINT "TAIL";I;T',
+      '60 END',
+      '100 DEF FNA(X)',
+      '110 T=I',
+      '120 I=5',
+      '130 FNA=X',
+      '140 FNEND',
+      '200 DEF FNB(X)',
+      '210 T=T*10+I',
+      '220 I=1',
+      '230 FNB=X',
+      '240 FNEND',
+    ].join('\r\n');
+
+    expect(basic.run(source).status).toBe('halted');
+    expect(basic.run().status).toBe('halted');
+    expect(output.join('')).toBe(' 1 \n 2 \n 3 \nTAIL 3  45 \n'.repeat(2));
+  });
+
   test('retains native increment and loop-exit guards', () => {
     const basic = new Basic();
     basic.run('10 FOR J=1 TO 3\n20 NEXT J\n30 END');

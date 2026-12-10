@@ -128,14 +128,13 @@ test('conditional PRINT preflights the condition and items even after END', () =
   }
 });
 
-test('conditional PRINT requires one top-level ordinary PRINT modifier', () => {
+test('conditional PRINT requires a single guard on a top-level ordinary PRINT', () => {
   const output: string[] = [];
   const basic = new Basic({write: (chunk) => output.push(chunk)}, {dialect});
   for (const statement of [
     'PRINT "BODY" IF 1',
     'PRINT "BODY" UNLESS 1=0 IF 1=1',
     'PRINT "BODY" IF 1=1 UNLESS 1=0',
-    'PRINT "BODY" IF 1=1 FOR I=1 TO 2',
     'PRINT "BODY" FOR I=1 TO 2 UNLESS 1=0',
     'PRINT USING B$,2 IF 1=1',
     'PRINT USING B$,2 UNLESS 1=0',

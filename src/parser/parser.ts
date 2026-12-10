@@ -803,15 +803,9 @@ class Parser {
           (this.allowMa2BlockWords && !target.name.endsWith('$'))),
       () => this.expression(),
     );
-    const forModifier = this.forModifier(command, expression);
-    let ifModifier: Condition | undefined;
-    if (this.candidate && !forModifier && this.at('KEYWORD', 'IF')) {
-      if (this.conditionalDepth > 0)
-        this.fail('UNSUPPORTED_BRANCH', 'Assignment IF modifiers require a top-level statement');
-      this.take();
-      ifModifier = this.condition();
-    }
-    return this.node('LetStatement', command, ifModifier ?? forModifier?.header ?? expression, {
+    const {guard, forModifier} = this.statementModifiers(command, expression, 'assignment');
+    const ifModifier = guard?.condition;
+    return this.node('LetStatement', command, forModifier?.header ?? ifModifier ?? expression, {
       target,
       expression,
       ...(forModifier ? {forModifier} : {}),
@@ -1013,12 +1007,10 @@ class Parser {
       }
     };
     if (this.eduSystem30) takeEduSystem30Commas();
-    const atConditionModifier = () =>
-      this.candidate && (this.at('KEYWORD', 'IF') || this.at('KEYWORD', 'UNLESS'));
     const atPrintEnd = () =>
       this.atStatementEnd() ||
       (this.candidate && this.at('KEYWORD', 'FOR')) ||
-      atConditionModifier();
+      this.atConditionModifier('print');
     if (!atPrintEnd()) {
       let adjacent = false;
       for (;;) {
@@ -1105,23 +1097,11 @@ class Parser {
         }
       }
     }
-    const forModifier = this.forModifier(command, last);
-    let conditionModifier: NodeFields['PrintStatement']['conditionModifier'];
-    if (!forModifier && atConditionModifier()) {
-      if (this.conditionalDepth > 0)
-        this.fail('UNSUPPORTED_BRANCH', 'PRINT IF and UNLESS require a top-level statement');
-      const keyword = this.take();
-      conditionModifier = {
-        kind: keyword.value === 'IF' ? 'if' : 'unless',
-        condition: this.condition(),
-        keywordLocation: this.location(keyword),
-        bodyLocation: this.location(command, last),
-      };
-    }
+    const {guard: conditionModifier, forModifier} = this.statementModifiers(command, last, 'print');
     return this.node(
       'PrintStatement',
       command,
-      conditionModifier?.condition ?? forModifier?.header ?? last,
+      forModifier?.header ?? conditionModifier?.condition ?? last,
       {
         items,
         ...(forModifier ? {forModifier} : {}),
@@ -1221,11 +1201,42 @@ class Parser {
     return this.node('NumberLiteral', token, token, {value: Number(token.raw), raw: token.raw});
   }
 
-  forModifier(first: Token, last: Token | Expression) {
-    if (!this.candidate || !this.at('KEYWORD', 'FOR')) return undefined;
+  atConditionModifier(body: 'assignment' | 'print'): boolean {
+    return (
+      this.candidate &&
+      (this.at('KEYWORD', 'IF') || (body === 'print' && this.at('KEYWORD', 'UNLESS')))
+    );
+  }
+
+  statementModifiers(first: Token, last: Token | Expression, body: 'assignment' | 'print') {
+    let guard: NodeFields['PrintStatement']['conditionModifier'];
+    if (this.atConditionModifier(body)) {
+      if (this.conditionalDepth > 0)
+        this.fail(
+          'UNSUPPORTED_BRANCH',
+          body === 'assignment'
+            ? 'Assignment IF modifiers require a top-level statement'
+            : 'PRINT IF and UNLESS require a top-level statement',
+        );
+      const keyword = this.take();
+      guard = {
+        kind: keyword.value === 'IF' ? 'if' : 'unless',
+        condition: this.condition(),
+        keywordLocation: this.location(keyword),
+        bodyLocation: this.location(first, last),
+      };
+    }
+
+    if (!this.candidate || !this.at('KEYWORD', 'FOR')) return {guard};
     if (this.branchDepth > 0)
       this.fail('UNSUPPORTED_BRANCH', 'FOR modifiers require a top-level statement');
-    return {header: this.forStatement(this.take()), bodyLocation: this.location(first, last)};
+    return {
+      guard,
+      forModifier: {
+        header: this.forStatement(this.take()),
+        bodyLocation: this.location(first, guard?.condition ?? last),
+      },
+    };
   }
 
   forStatement(command: Token): NodeOf<'ForStatement'> {

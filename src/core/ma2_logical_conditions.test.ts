@@ -128,6 +128,25 @@ test('compact PRINT items retain legacy variable and intrinsic adjacency', () =>
   expect(output).toEqual([' 0 BC\n']);
 });
 
+test('bare postfix guards distinguish short names from overlapping keywords', () => {
+  const output: string[] = [];
+  const basic = new Basic({write: (text) => output.push(text)}, {dialect});
+  const source = [
+    '10 F=1',
+    '20 X=1',
+    '25 D=1',
+    '30 PRINT "F" IF 0<FOR0%',
+    '40 PRINT "X" IF 0<XOR0%',
+    '50 PRINT "XOR" IF 0%XOR1%',
+    '60 PRINT "X" UNLESS 1<XOR0%',
+    '70 A=2 IF 0<FOR0%:PRINT A',
+    '80 PRINT "D" IF 0<DIMP1%',
+    '90 END',
+  ].join('\n');
+  expect(basic.run(source).status).toBe('halted');
+  expect(output).toEqual(['F\n', 'X\n', 'XOR\n', 'X\n', ' 2 \n', 'D\n']);
+});
+
 test.each(['AND', 'OR', 'XOR', 'IMP', 'EQV'])(
   'bare RND can immediately precede %s in a selected condition',
   (operator) => {
@@ -148,6 +167,12 @@ test.each([
   ['10 IF 1% THEN PRINT RNDOR2%', 21],
   ['10 IF 0<RNDNOT2% THEN 20', 9],
   ['10 IF 0<RNDTHEN 20', 9],
+  ['10 PRINT RNDFORI=1TO2', 10],
+  ['10 A=RNDFORI=1TO2', 6],
+  ['10 IF -1<RNDFORI=1TO2', 10],
+  ['10 PRINT I IF -1<RND%FORI=1TO2', 18],
+  ['10 PRINT I IF -1<RND$FORI=1TO2', 18],
+  ['10 PRINT I IF -1<RND2FORI=1TO2', 18],
 ])('preserves the RND name boundary in %s', (source, column) => {
   expect(() => parseLine(source, {dialect})).toThrow(
     `Line 10, column ${column}: Expected a short historical name or documented word`,

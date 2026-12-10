@@ -5,9 +5,11 @@ on a top-level assignment to a supported scalar or array element. The optional
 `LET` keyword and compact form have the same behavior. A true condition
 executes the assignment. A false condition skips it, including evaluation of
 the right-hand value and any target indices. The next colon statement still
-executes. Conditions accept numeric and string relations, signed-word truth
-values, and logical operators.
-[Selected logical conditions](language-v1.md#selected-basic-plus-logical-conditions)
+executes. A trailing FOR repeats the guarded assignment and tests the guard
+on each iteration before reaching the colon successor. Conditions accept
+numeric and string relations, signed-word truth values, and logical operators.
+[Selected logical conditions](language-v1.md#selected-basic-plus-logical-conditions) ·
+[Selected FOR modifiers](selected-ma2-loops.md#for-modifiers)
 
 The guard and its assignment form one step and use one unit of the instruction
 budget. Preparation checks both parts before execution, including in

@@ -343,6 +343,9 @@ function prepareSelectedMa2Program(
   };
   const loopValues: LoopValues = {
     evaluate: (expression) => loopInteger(value(expression), expression.location),
+    // The entry test only compares the stored value. A block DEF can leave
+    // a fractional scalar outside the range without reaching NEXT arithmetic.
+    readEntryScalar: value,
     validateIncrement: loopInteger,
     assign: (target: NodeOf<'Variable'>, number: number) => {
       const result = state.injectNode(target, loopInteger(number, target.location));

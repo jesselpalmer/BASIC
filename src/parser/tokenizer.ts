@@ -10,7 +10,12 @@ import {BasicSyntaxError} from '../core/diagnostic.ts';
 import {isSelectedMa2ErrorRegister} from '../core/intrinsics.ts';
 import {reservedWords} from '../dictionaries/reserved_words.ts';
 import {numericLiteral} from '../core/numeric_literal.ts';
-import {scannerPolicy, selectedMa2FunctionName, type LexicalPolicy} from './lexical_policy.ts';
+import {
+  scannerPolicy,
+  selectedMa2FunctionName,
+  type LexicalPolicy,
+  type Ma2ConditionContext,
+} from './lexical_policy.ts';
 import {eduSystem30CharacterLiteral} from '../core/edusystem30_floating.ts';
 import {historicalNumericSpelling} from './historical_numeric.ts';
 import {listContinuation, listContinuationEnd} from './list_continuation.ts';
@@ -41,7 +46,7 @@ class Scanner {
   statementWord: string | null = null;
   statementTokenStart = 0;
   openConditionals = 0;
-  inMa2Condition = false;
+  ma2Condition: Ma2ConditionContext | undefined;
   printParentheses = 0;
   listContinuationStart = 0;
   listContinuationEnd = 0;
@@ -220,12 +225,12 @@ class Scanner {
     this.statementWord = null;
     this.statementTokenStart = this.tokens.length;
     this.openConditionals = 0;
-    this.inMa2Condition = false;
+    this.ma2Condition = undefined;
     this.printParentheses = 0;
   }
 
   historicalWordAllowed(word: string): boolean {
-    const entry = this.policy.word(word, 0, this.inMa2Condition)!;
+    const entry = this.policy.word(word, 0, this.ma2Condition)!;
     if (
       this.policy.ma2 &&
       ((word === 'FOR' && (this.statementWord === 'PRINT' || this.statementWord === 'LET')) ||
@@ -251,7 +256,7 @@ class Scanner {
         (this.policy.blockFunctions === true && selectedMa2FunctionName.test(word))
       );
     if (entry.role === 'function') return true;
-    if (entry.role === 'logical') return this.inMa2Condition;
+    if (entry.role === 'logical') return this.ma2Condition !== undefined;
     if (word === 'TO' && this.statementWord === 'CHANGE') return true;
     if (word === 'TO' || word === 'STEP') return this.statementWord === 'FOR';
     if (word === 'THEN') return this.statementWord === 'IF';
@@ -270,9 +275,12 @@ class Scanner {
       if (previous?.type === 'KEYWORD' && (previous.value === 'THEN' || previous.value === 'ELSE'))
         this.fail('UNSUPPORTED_BRANCH', 'Unsupported selected MA2 inline branch body');
     }
-    if (word === 'IF' || word === 'UNLESS') this.inMa2Condition = true;
-    if (word === 'THEN' || word === 'ELSE' || word === 'GOTO' || word === 'GOSUB')
-      this.inMa2Condition = false;
+    if (word === 'IF' || word === 'UNLESS') {
+      this.ma2Condition =
+        this.statementWord === 'PRINT' || this.statementWord === 'LET' ? 'modifier' : 'statement';
+    }
+    if (word === 'THEN' || word === 'ELSE' || word === 'GOTO' || word === 'GOSUB' || word === 'FOR')
+      this.ma2Condition = undefined;
     if (word === 'THEN' || word === 'ELSE') {
       if (word === 'ELSE') this.openConditionals--;
       this.statementStart = true;
@@ -512,7 +520,7 @@ class Scanner {
       }
     }
     if (this.policy.compact) {
-      const word = this.policy.word(this.source, this.index, this.inMa2Condition);
+      const word = this.policy.word(this.source, this.index, this.ma2Condition);
       if (word && !this.historicalWordAllowed(word.word))
         this.fail('UNSUPPORTED_LEXICAL_FORM', 'Unsupported or misplaced historical word');
       this.statementStart = false;
@@ -538,7 +546,7 @@ class Scanner {
     // ELSE/END start new words; an E exponent remains part of its number.
     if (
       this.source[this.index] === 'E' &&
-      !this.policy.word(this.source, this.index, this.inMa2Condition)
+      !this.policy.word(this.source, this.index, this.ma2Condition)
     ) {
       this.index++;
       if (this.source[this.index] === '+' || this.source[this.index] === '-') this.index++;
@@ -556,7 +564,7 @@ class Scanner {
     if (
       following === '.' ||
       following === '$' ||
-      (letter(following) && !this.policy.word(this.source, this.index, this.inMa2Condition))
+      (letter(following) && !this.policy.word(this.source, this.index, this.ma2Condition))
     )
       while (this.index < this.source.length && /[A-Za-z0-9.$]/.test(this.source[this.index]))
         this.index++;
@@ -570,6 +578,25 @@ class Scanner {
       while (this.source[next] === ' ' || this.source[next] === '\t') next++;
     }
     return this.source[next] === '=' || this.source[next] === '(';
+  }
+
+  ma2GuardWordStartsWithName(word: string): boolean {
+    if (!this.policy.conditionalPrint || this.ma2Condition !== 'modifier') return false;
+
+    // At an operand, I FOR, F OR, X OR, and D IMP start with the short scalar name.
+    const overlapsName =
+      word === 'FOR' ||
+      word === 'XOR' ||
+      (word === 'IF' && this.source.startsWith('FOR', this.index + 1)) ||
+      (word === 'DIM' && this.source.startsWith('IMP', this.index + 1));
+    if (!overlapsName) return false;
+
+    const previous = this.tokens.at(-1);
+    return (
+      previous?.type === 'OPERATOR' ||
+      (previous?.type === 'KEYWORD' && (previous.value === 'IF' || previous.value === 'UNLESS')) ||
+      (previous?.type === 'PUNCTUATION' && (previous.value === '(' || previous.value === ','))
+    );
   }
 
   readName() {
@@ -591,8 +618,8 @@ class Scanner {
           'Lowercase historical spelling is not implemented',
           start,
         );
-      const word = this.policy.word(this.source, this.index, this.inMa2Condition);
-      if (word) {
+      const word = this.policy.word(this.source, this.index, this.ma2Condition);
+      if (word && !this.ma2GuardWordStartsWithName(word.word)) {
         this.acceptHistoricalWord(word.word);
         this.index += word.word.length;
         historicalKeyword = true;
@@ -603,7 +630,7 @@ class Scanner {
         if (this.source[this.index] === '$' || this.source[this.index] === '%') this.index++;
         if (this.source[this.index] === '$' || this.source[this.index] === '%')
           this.fail('UNSUPPORTED_LEXICAL_FORM', 'Expected one historical name suffix', start);
-        const nextWord = this.policy.word(this.source, this.index, this.inMa2Condition);
+        const nextWord = this.policy.word(this.source, this.index, this.ma2Condition);
         if (
           digit(this.source[this.index]) ||
           (letter(this.source[this.index]) &&

@@ -51,9 +51,20 @@ expression, 5 the condition, and 6 the PRINT item.
 by the earlier single-IF probes.
 [V4A logical-condition evidence](rsts-v4a-ma2-logical.md#operand-kinds-and-statement-positions)
 
-The observations cover the captured two-modifier forms, top-level ordinary
-PRINT and LET, and this V4A-12 build. The selected runtime accepts the single
-modifiers documented in its loop and conditional references.
+## Selected MA2 profile
+
+The selected runtime accepts one postfix IF or UNLESS before a trailing FOR on
+top-level ordinary PRINT, and one postfix IF before a trailing FOR on a
+top-level assignment. It reproduces both RUNs for PRIFOR, PRUNFR and LTIFOR.
+
+Supplementary V4A probes ORDNUM and EMPNUM use a numeric global inside the same
+block DEF to trace evaluation. ORDNUM records the digits 1235656, printed in
+two fields to preserve their precision. EMPNUM records 423 and leaves I at 4.
+The selected runtime reproduces both RUNs for those probes. ORDINF's string
+global assignment inside block DEF is outside the selected function grammar.
+
+The reverse order, multiple guards, repeated FOR, inline branch modifiers,
+and PRINT USING modifiers remain outside the selected profile.
 [Selected FOR modifiers](selected-ma2-loops.md#for-modifiers) ·
 [Selected PRINT IF and UNLESS](rsts-print-condition.md#selected-ma2-profile) ·
 [Selected assignment IF](selected-ma2-assignment-if.md)

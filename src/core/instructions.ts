@@ -191,7 +191,7 @@ export function programInstructions(
             modifier.condition?.type !== 'Ma2Condition') ||
           !modifier.keywordLocation ||
           !modifier.bodyLocation ||
-          Object.hasOwn(statement, 'forModifier')
+          (Object.hasOwn(statement, 'forModifier') && !statement.forModifier)
         )
           throw new BasicSyntaxError(
             'INVALID_MODIFIER',
@@ -215,7 +215,7 @@ export function programInstructions(
         if (
           (statement.ifModifier?.type !== 'Comparison' &&
             statement.ifModifier?.type !== 'Ma2Condition') ||
-          Object.hasOwn(statement, 'forModifier')
+          (Object.hasOwn(statement, 'forModifier') && !statement.forModifier)
         )
           throw new BasicSyntaxError(
             'INVALID_MODIFIER',
