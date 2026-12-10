@@ -35,7 +35,8 @@ The selected [assignment IF](selected-ma2-assignment-if.md) and
 [PRINT IF and UNLESS](rsts-print-condition.md#selected-ma2-profile) modifiers
 bind a condition to one physical instruction. Execution tests the condition
 before evaluating the statement body and keeps the ordinary same-line successor
-on either outcome.
+on either outcome. With a trailing FOR, the guard stays on the lowered body
+and the implicit NEXT is that body's successor.
 
 Selected BASIC-PLUS conditional positions add precedence for word operators
 around existing arithmetic and relation operands. A single ungrouped relation

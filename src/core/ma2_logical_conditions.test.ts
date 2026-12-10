@@ -148,6 +148,12 @@ test.each([
   ['10 IF 1% THEN PRINT RNDOR2%', 21],
   ['10 IF 0<RNDNOT2% THEN 20', 9],
   ['10 IF 0<RNDTHEN 20', 9],
+  ['10 PRINT RNDFORI=1TO2', 10],
+  ['10 A=RNDFORI=1TO2', 6],
+  ['10 IF -1<RNDFORI=1TO2', 10],
+  ['10 PRINT I IF -1<RND%FORI=1TO2', 18],
+  ['10 PRINT I IF -1<RND$FORI=1TO2', 18],
+  ['10 PRINT I IF -1<RND2FORI=1TO2', 18],
 ])('preserves the RND name boundary in %s', (source, column) => {
   expect(() => parseLine(source, {dialect})).toThrow(
     `Line 10, column ${column}: Expected a short historical name or documented word`,

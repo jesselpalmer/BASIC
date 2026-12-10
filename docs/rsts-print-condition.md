@@ -41,7 +41,10 @@ condition on a top-level ordinary PRINT. Conditions accept numeric and string
 relations, signed-word truth values, and logical operators. A true condition
 runs the PRINT for `IF`, and a false condition runs it for `UNLESS`. A skipped
 PRINT leaves the output column untouched and skips all item and index
-evaluation. Both outcomes fall through to the next colon statement.
+evaluation. With a single guard, both outcomes fall through to the next colon
+statement. A trailing FOR repeats the guarded PRINT and tests the guard on each
+iteration.
+[Selected FOR modifiers](selected-ma2-loops.md#for-modifiers) ·
 [Selected logical conditions](language-v1.md#selected-basic-plus-logical-conditions)
 
 The guard and its PRINT form one Step and consume one unit of the instruction

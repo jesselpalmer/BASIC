@@ -67,10 +67,19 @@ separate statements.
 Preparation expands each supported modifier into the real FOR header, the
 physical body and an implicit NEXT located at the header's loop variable.
 Each phase counts toward the instruction budget and supports Step and Stop.
-A fresh RUN creates fresh header state. Multiple modifiers, PRINT USING
-modifiers, and modifiers nested in inline conditional branches remain
-unsupported. The [V4A stacked modifier probes](rsts-v4a-ma2-stacked-modifiers.md)
-record both orders of FOR with a conditional guard.
+A fresh RUN creates fresh header state.
+
+A trailing FOR can follow one [PRINT IF or UNLESS](rsts-print-condition.md#selected-ma2-profile)
+or [assignment IF](selected-ma2-assignment-if.md) on the same top-level statement.
+The FOR captures its start, limit and step before testing the guard. Each
+iteration tests the guard before evaluating the body. A skipped body proceeds
+to its implicit NEXT, and an empty range skips the guard too. The colon
+successor runs once when the loop finishes or skips its initial range.
+
+FOR followed by IF or UNLESS, multiple guards, repeated FOR, PRINT USING
+modifiers, and modifiers in inline conditional branches remain unsupported.
+The [V4A stacked modifier probes](rsts-v4a-ma2-stacked-modifiers.md) record both
+orders of FOR with a conditional guard.
 
 ```sh
 PYTHONPATH=scripts/research python3 scripts/research/capture-ma2-print-for.py \

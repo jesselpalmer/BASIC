@@ -92,7 +92,6 @@ test('selected assignment IF preflights both the condition and attached assignme
     'A=2 IF 1',
     'A=2 IF 1=0 ELSE A=3',
     'A=2 IF 1=0 IF 1=1',
-    'A=2 IF 1=0 FOR I=1 TO 2',
     'A=2 FOR I=1 TO 2 IF 1=0',
     'A=2 UNLESS 1=0',
     'IF 1=1 THEN A=2 IF 1=0',
@@ -123,7 +122,7 @@ test('selected assignment IF validates a parseable assignment on an unreachable 
   expect(output).toEqual([]);
 });
 
-test('selected instruction planning rejects malformed or combined assignment modifiers', () => {
+test('selected instruction planning rejects malformed assignment modifier fields', () => {
   const source = '10 A=2 IF 1=1\n20 END';
   const invalid = structuredClone(parseProgram(source, {dialect}).lines);
   const stacked = structuredClone(parseProgram(source, {dialect}).lines);

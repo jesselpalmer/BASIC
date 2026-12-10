@@ -10,6 +10,8 @@ import {
 export type LexicalPolicy =
   'native' | 'basic-plus-1972-10' | 'selected-ma2' | 'altair-8k-4.0' | 'edusystem-30';
 
+export type Ma2ConditionContext = 'statement' | 'modifier';
+
 interface ScannerPolicy {
   readonly compact: boolean;
   readonly maximumLabel: number;
@@ -23,7 +25,7 @@ interface ScannerPolicy {
   readonly word: (
     source: string,
     index: number,
-    inMa2Condition?: boolean,
+    ma2Condition?: Ma2ConditionContext,
   ) => HistoricalWord | undefined;
 }
 
@@ -175,17 +177,17 @@ const compactMa2BinaryLogicalOperator = /^(?:AND|OR|XOR|IMP|EQV)/;
 function selectedMa2Word(
   source: string,
   index: number,
-  inMa2Condition = false,
+  ma2Condition?: Ma2ConditionContext,
 ): HistoricalWord | undefined {
   // In a condition, compact ERROR starts with ERR followed by OR.
-  if (!inMa2Condition && source.startsWith('ERROR', index))
-    return {word: 'ERROR', role: 'delimiter'};
+  if (!ma2Condition && source.startsWith('ERROR', index)) return {word: 'ERROR', role: 'delimiter'};
   const prefix = source.slice(index, index + 3);
   const errorRegister = isSelectedMa2ErrorRegister(prefix);
   if (errorRegister || prefix === 'RND') {
     const following = source.slice(index + 3);
     if (
-      (inMa2Condition && compactMa2BinaryLogicalOperator.test(following)) ||
+      (ma2Condition && compactMa2BinaryLogicalOperator.test(following)) ||
+      (prefix === 'RND' && ma2Condition === 'modifier' && following.startsWith('FOR')) ||
       (errorRegister &&
         (!/[A-Za-z0-9$%]/.test(following[0] ?? '') || compactMa2RegisterClause.test(following)))
     )
@@ -196,7 +198,7 @@ function selectedMa2Word(
   if (selectedMa2FunctionName.test(name) && !/[A-Za-z0-9$%]/.test(source[end] ?? ''))
     return {word: name, role: 'function'};
   return (
-    (inMa2Condition ? matchWord(selectedMa2LogicalWords, source, index) : undefined) ??
+    (ma2Condition ? matchWord(selectedMa2LogicalWords, source, index) : undefined) ??
     matchWord(selectedMa2Words, source, index) ??
     historicalWord(source, index)
   );

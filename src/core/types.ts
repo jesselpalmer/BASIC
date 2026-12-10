@@ -175,7 +175,7 @@ export type TokenOf<K extends TokenType> = {
   readonly end: Position;
 };
 export type Token = {[K in TokenType]: TokenOf<K>}[TokenType];
-/** Selected MA2 suffix lowered into a header, body and implicit NEXT. */
+/** Selected MA2 outer suffix. The lowered body span includes its guard, if present. */
 interface ForModifier {
   readonly header: NodeOf<'ForStatement'>;
   readonly bodyLocation: Location;
