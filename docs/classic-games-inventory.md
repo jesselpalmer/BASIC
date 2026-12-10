@@ -236,6 +236,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   credit and documents the pin's malformed drawing branch and terminal output
   differences. A separate DECUS version targets OS/8 BASIC. The book
   interpreter and historical replay remain open.
+- **word.bas:** the [source review](word-source-review.md) verifies the printed
+  author credit and records differences in the win check, give-up path and
+  common-letter array. The original interpreter and historical replay remain
+  open.
 - **Other rows:** no absence-of-defect claim. Certify them in #115, attach required
   feature tickets and execute behavioral acceptance in #129.
 

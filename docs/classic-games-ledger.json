@@ -4104,11 +4104,13 @@
         "title": "WORD",
         "referencePage": 236,
         "dialectHint": "BASIC-PLUS",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 237
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
+      "reviewRecord": "word-source-review.md#word-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "arrays": [5],
