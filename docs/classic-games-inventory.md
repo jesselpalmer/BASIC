@@ -220,6 +220,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   submission and documents differences in the edited book listing. The book
   interpreter and historical replay of terminal behavior and manual resumption
   remain open.
+- **pizza.bas:** the [source review](pizza-source-review.md) records the tentative
+  University of Georgia origin, the unknown author, and the changed array
+  declaration in the pin. The original interpreter and historical replay
+  remain open.
 - **poker.bas:** the [source review](poker-source-review.md) identifies the
   printed author and the DECUS catalog entries, documents transcription
   differences that affect card and bet output, and leaves the original
