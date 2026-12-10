@@ -113,6 +113,31 @@ test.each([
     expected: ' .78183  2 \n',
   },
   {
+    name: 'PRSTRT',
+    lines: ['10 PRINTIFORI=1+0*RNDTO2IF1%', '20 PRINT RND*32768', '30 END'],
+    expected: ' 1 \n 2 \n 25619 \n',
+  },
+  {
+    name: 'PRLIMT',
+    lines: ['10 PRINTIFORI=1TO2+0*RNDSTEP1IF1%', '20 PRINT RND*32768', '30 END'],
+    expected: ' 1 \n 2 \n 25619 \n',
+  },
+  {
+    name: 'LART',
+    lines: ['10 A=0', '20A=A+IFORI=1+0*RNDTO2+0*RNDSTEP1IF1%:PRINT A;I;RND*32768', '30 END'],
+    expected: ' 3  2  24633 \n',
+  },
+  {
+    name: 'USKIP',
+    lines: ['10 I=8', '20 PRINTI FORI=RNDTO2+0*RNDSTEP1IF0%:PRINT I;RND*32768', '30 END'],
+    expected: ' 8  25265 \n',
+  },
+  {
+    name: 'UNSTEP',
+    lines: ['10 PRINTIFORI=3+0*RNDTO1+0*RNDSTEP-1UNLESS0%', '20 PRINT RND*32768', '30 END'],
+    expected: ' 3 \n 2 \n 1 \n 24633 \n',
+  },
+  {
     name: 'RNDLIM',
     lines: ['10 PRINTI FORI=1TO2+0*RNDIF1%', '20 PRINT RND*32768', '30 END'],
     expected: ' 1 \n 2 \n 25619 \n',
@@ -148,11 +173,16 @@ test.each([
 test.each([
   '10 PRINT RNDIF1%',
   '10 FOR I=1 TO RNDIF0%:NEXT I',
+  '10 FOR I=RNDTO 2:NEXT I',
+  '10 FOR I=1 TO RNDSTEP 1:NEXT I',
   '10 IF RNDIF0% THEN END',
   '10 IF 1% THEN PRINT RNDFOR I=1 TO 2',
+  '10 IF 1% THEN PRINT I FOR I=RNDTO2',
   '10 IF 1% THEN END ELSE A=RNDFOR I=1 TO 2',
   '10 PRINT USING "##",RNDFOR I=1 TO 2',
+  '10 PRINT USING "##",I FOR I=1 TO RNDSTEP1',
   '10 A=I FOR I=1 TO RNDUNLESS0%',
+  '10 PRINT I FOR I=RND%TO2 IF 1%',
 ])('compact RND keeps its existing lexical boundary in %s', (source) => {
   expect(() => parseProgram(source, {dialect})).toThrow(
     'Expected a short historical name or documented word',

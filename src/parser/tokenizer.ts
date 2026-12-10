@@ -615,7 +615,7 @@ class Scanner {
     );
   }
 
-  atBareRndBeforeLoopModifier(): boolean {
+  atBareRndLoopBoundary(): boolean {
     if (
       !this.policy.conditionalPrint ||
       this.ma2Condition ||
@@ -632,6 +632,8 @@ class Scanner {
     const next = this.index + 3;
     if (this.forModifierBody === null) return this.source.startsWith('FOR', next);
     return (
+      this.source.startsWith('TO', next) ||
+      this.source.startsWith('STEP', next) ||
       this.source.startsWith('IF', next) ||
       (body === 'PRINT' && this.source.startsWith('UNLESS', next))
     );
@@ -656,7 +658,7 @@ class Scanner {
           'Lowercase historical spelling is not implemented',
           start,
         );
-      const word = this.atBareRndBeforeLoopModifier()
+      const word = this.atBareRndLoopBoundary()
         ? {word: 'RND', role: 'function' as const}
         : this.policy.word(this.source, this.index, this.ma2Condition);
       if (word && !this.ma2WordStartsWithName(word.word)) {
