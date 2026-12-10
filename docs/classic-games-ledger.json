@@ -739,15 +739,22 @@
         "title": "BOAT",
         "referencePage": 43,
         "dialectHint": null,
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 44
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
+      "reviewRecord": "boat-source-review.md#boat-source-review",
       "dialectStatus": "unverified",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "randomization": [120, 220, 530],
-        "spaced-jump": [300, 690, 800, 840, 880, 920, 970]
+        "spaced-jump": [300, 690, 800, 840, 880, 920, 970],
+        "rng": [140, 240, 540],
+        "trigonometry": [330, 360, 370, 380],
+        "duplicate-label": [660],
+        "compact-print": [820, 830, 850, 860, 870, 890, 900, 910, 930, 950, 960],
+        "terminal-layout": [10, 210, 320, 346, 710, 790, 1800, 1900]
       },
       "firstNativeDiagnostic": {
         "code": "INVALID_LABEL",

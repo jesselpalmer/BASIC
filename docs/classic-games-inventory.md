@@ -176,8 +176,12 @@ result; the unresolved rows and release blockers below remain authoritative.
 - **bull.bas:** the [source review](bull-source-review.md) records the printed
   Timeshared-8 conversion, transcription differences, and the overstruck end
   of the formula at label 1390.
-- **boat.bas / buzzwd.bas:** the upstream notes identify reconstructed or
-  unreliable portions that still need individual comparisons.
+- **boat.bas:** the [source review](boat-source-review.md) records the tentative
+  printed credit, changed calculations, reconstructed picture spacing and
+  first preparation diagnostics across the public profiles. The original
+  interpreter and historical replay remain open.
+- **buzzwd.bas:** see the [source review](buzzwd-edusystem30.md) for the printed
+  listing comparison and the tested EduSystem 30 adaptation.
 - **animal.bas:** the [source review](animal-source-review.md) verifies DIGITAL
   RSTS-11 attribution, the printed opening string and source differences.
   File/channel behavior and original-interpreter acceptance remain open.
