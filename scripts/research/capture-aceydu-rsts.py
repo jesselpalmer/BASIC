@@ -1,4 +1,4 @@
-"""Verify ACEYDU on archived RSTS/E V04B-17 and replay its default random stream."""
+"""Play pinned and reviewed ACEYDU on archived RSTS/E V04B-17."""
 
 import argparse
 import json
@@ -19,9 +19,9 @@ REVIEWED_SHA256 = '4fe731f92c62c0a28f871459780ec859ee586883d9afb97ca62a6f443deb0
 BET = 'WHAT IS YOUR BET? '
 REPLAY = 'TRY AGAIN (YES OR NO)? '
 READY = 'Ready\r\n'
-BANKRUPT = 'SORRY, FRIEND, BUT YOU BLEW YOUR WAD. \r\n'
+BANKRUPT = 'SORRY, FRIEND, BUT YOU BLEW YOUR WAD.'
 FAREWELL = '\r\nO. K. HOPE YOU HAD FUN!!\r\n\r\n'
-BANKROLL = re.compile(r'YOU NOW HAVE (\d+) DOLLARS\. \r\n')
+BANKROLL = re.compile(r'YOU NOW HAVE (\d+) DOLLARS\. ?\r\n')
 DEFAULT_INPUTS = ['101', '0', '10', '20', '70', '140', 'YES', '100', 'NO']
 
 
@@ -44,41 +44,70 @@ def start(console, enter):
     console.expect(r'ACEYDU +[^\r\n]*\r\n')
     console.expect_exact(BET)
     opening = console.before
-    assert BANKROLL.search(opening).group(1) == '100'
+    check_bankroll(opening, 100)
     return opening
+
+
+def check_bankroll(output, expected):
+    match = BANKROLL.search(output)
+    assert match and int(match[1]) == expected, repr(output)
 
 
 def respond(console, answer):
     console.send(answer + '\r')
     console.expect_exact(answer + '\r\n')
+    assert not console.before, repr(console.before)
     console.expect_exact([BET, REPLAY, READY])
     return console.before, console.after
 
 
-def play_reviewed(console, enter):
-    start(console, enter)
-    output, prompt = respond(console, '101')
-    assert prompt == BET and 'YOU HAVE ONLY 100 DOLLARS TO BET.' in output
-    output, prompt = respond(console, '0')
-    assert prompt == BET and output.startswith('CHICKEN!!\r\n')
+def play_clock_seeded(console, enter, reviewed):
+    opening = start(console, enter)
+    padding = ' ' if reviewed else ''
+    farewell = FAREWELL if reviewed else FAREWELL.replace('O. K.', 'O.K.')
+    transcript = [opening + BET]
+    inputs = []
+
+    def answer(value):
+        output, prompt = respond(console, value)
+        inputs.append(value)
+        transcript.append(value + '\r\n' + output + prompt)
+        return output, prompt
+
+    output, prompt = answer('101')
+    assert prompt == BET and output == (
+        'SORRY, MY FRIEND, BUT YOU BET TOO MUCH\r\n'
+        'YOU HAVE ONLY 100 DOLLARS TO BET.\r\n\r\n'
+    ), repr(output)
+    output, prompt = answer('0')
+    assert prompt == BET and output.startswith(
+        f'CHICKEN!!\r\n\r\nHERE ARE YOUR NEXT TWO CARDS...{padding}\r\n'
+    ), repr(output)
 
     for replay in ('YES', 'NO'):
         bankroll = 100
-        for _ in range(20):
-            output, prompt = respond(console, str(bankroll))
-            if prompt == REPLAY:
-                assert output.endswith(BANKRUPT)
+        for turn in range(20):
+            wager = 10 if turn == 0 else bankroll
+            output, prompt = answer(str(wager))
+            if 'YOU WIN!!!\r\n' in output:
+                bankroll += wager
+            else:
+                assert f'SORRY, YOU LOSE.{padding}\r\n' in output, repr(output)
+                bankroll -= wager
+            if bankroll == 0:
+                assert prompt == REPLAY and output.endswith(f'{BANKRUPT}{padding}\r\n'), repr(output)
                 break
-            assert prompt == BET and 'YOU WIN!!!' in output
-            bankroll *= 2
-            assert int(BANKROLL.search(output).group(1)) == bankroll
+            assert prompt == BET
+            check_bankroll(output, bankroll)
         else:
-            raise AssertionError('Expected bankruptcy within 20 all-in bets')
-        output, prompt = respond(console, replay)
+            raise AssertionError('Expected bankruptcy within 20 wagers')
+        output, prompt = answer(replay)
         if replay == 'YES':
-            assert prompt == BET and BANKROLL.search(output).group(1) == '100'
+            assert prompt == BET
+            check_bankroll(output, 100)
         else:
-            assert prompt == READY and output == FAREWELL
+            assert prompt == READY and output == farewell
+    return {'inputs': inputs, 'transcript': ''.join(transcript).replace('\r\n', '\n')}
 
 
 def play_default(console, enter):
@@ -123,10 +152,14 @@ def capture_rng(console, enter):
 
 
 def main():
+    if not __debug__:
+        raise SystemExit('ACEYDU capture requires Python assertions. Disable -O and PYTHONOPTIMIZE.')
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--simulator', type=Path, required=True)
     parser.add_argument('--disk', type=Path, required=True)
     parser.add_argument('--record', action='store_true')
+    parser.add_argument('--raw-session', type=Path, help='write the observed pinned-source session to JSON')
     args = parser.parse_args()
 
     shared = runpy.run_path(str(Path(__file__).with_name('capture-nicoma-rsts.py')))
@@ -143,7 +176,11 @@ def main():
     def capture(play, source):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)
-            shutil.copyfile(disk, path / 'working.dsk')
+            working_disk = path / 'working.dsk'
+            shutil.copyfile(disk, working_disk)
+            assert digest(working_disk.read_bytes()) == shared['DISK_SHA256'], (
+                'Working disk does not match the pinned archive'
+            )
             (path / 'boot.ini').write_text(fipfop['BOOT'], encoding='ascii')
             with pexpect.spawn(
                 str(simulator), ['boot.ini'], cwd=directory, encoding='ascii', timeout=15
@@ -151,7 +188,8 @@ def main():
                 load(console, shared['boot'], fipfop['enter'], source.decode('ascii').splitlines())
                 return play(console, fipfop['enter'])
 
-    capture(play_reviewed, reviewed)
+    raw_session = capture(lambda console, enter: play_clock_seeded(console, enter, reviewed=False), raw)
+    capture(lambda console, enter: play_clock_seeded(console, enter, reviewed=True), reviewed)
     transcript = capture(play_default, probe)
     evidence = {
         'simulatorCommit': shared['SIMULATOR'],
@@ -176,7 +214,17 @@ def main():
         REFERENCE.write_text(json.dumps(evidence, indent=2) + '\n', encoding='ascii')
     else:
         assert evidence == json.loads(REFERENCE.read_text(encoding='ascii')), evidence
-    print(f'Verified reviewed ACEYDU and its default-stream replay on {shared["BUILD"]}')
+    if args.raw_session:
+        session = {
+            'system': shared['BUILD'],
+            'simulatorCommit': shared['SIMULATOR'],
+            'diskSha256': shared['DISK_SHA256'],
+            'sourceSha256': RAW_SHA256,
+            'sourceLinesListed': len(raw.splitlines()),
+            **raw_session,
+        }
+        args.raw_session.write_text(json.dumps(session, indent=2) + '\n', encoding='ascii')
+    print(f'Verified pinned and reviewed ACEYDU and the default-stream replay on {shared["BUILD"]}')
 
 
 if __name__ == '__main__':
