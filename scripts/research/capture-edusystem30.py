@@ -449,6 +449,7 @@ def capture_mathd(console, source):
     console.expect_exact('sim> ')
     command('break 02755')
     console.sendline('continue')
+    console.expect_exact('continue\r\n')
     send_line(console, 'RUN')
     console.expect_exact('EDUSYSTEM-30\r\n\r\n')
     prompt = '       = ?'
@@ -482,7 +483,7 @@ def capture_mathd(console, source):
     return {
         'simulatorCommit': SIMULATOR,
         'tapeSha256': TAPE_SHA256,
-        'fixtureSha256': MATHD_SHA256,
+        'fixtureSha256': digest(source.encode('ascii')),
         'clockWords': MATHD_CLOCK_WORDS,
         'faces': faces,
         'answers': [answer for round_answers in MATHD_ROUNDS for answer in round_answers],
