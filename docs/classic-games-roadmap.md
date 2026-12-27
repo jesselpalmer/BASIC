@@ -316,8 +316,9 @@ under [release #109](https://github.com/jesselpalmer/BASIC/issues/109) and
 
 The [corpus ledger](classic-games-ledger.json) records **108 reviewed
 source differences / 0 unresolved**, **43 printed-system identifications / 65
-unverified**, and **2 partial native paths / 106 not run**. These are distinct
-evidence categories. Raw execution has a separate evidence column.
+unverified**, and a native execution status of **2 partial native paths / 106
+without a native run**. The [archived-interpreter results](#complete-playthroughs-on-archived-interpreters)
+document completed rounds with the pinned listings.
 The [BINGO and BOWL source review](bingo-bowl-source-review.md) records the
 printed listing differences and the remaining interpreter evidence.
 The [BATTLE and SPACWR source review](battle-spacwr-source-review.md) records
