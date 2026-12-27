@@ -277,6 +277,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   on page 187. It records differences in the flight calculations and the
   selected MA2 reset failure after a successful parse. The original
   interpreter and historical replay remain open.
+- The [ROULET source review](roulet-source-review.md) documents the broken
+  opening string, missing spin target and duplicate label 4460 in the pin.
+  The sample shows two spins and ends on a replay response. The original
+  interpreter and historical replay remain open.
 - The [SPACWR source review](spacwr-source-review.md) verifies the printed
   credit and listing pages for `spcwar.bas`, identifies the pin's transcription
   differences, and records the sample's scan and status output. The original

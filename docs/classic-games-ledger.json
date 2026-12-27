@@ -3400,11 +3400,13 @@
         "title": "ROULET",
         "referencePage": 189,
         "dialectHint": "generic",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 190
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
+      "reviewRecord": "roulet-source-review.md#roulet-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "gosub": [
