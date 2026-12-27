@@ -34,7 +34,7 @@ and its Git blob is `4ed45348e7f2d7839d385a8c5909624af401e47f`.
 | 390          | The print separates `INPUT` from the replay `IF` with a backslash. The pin uses a colon there. Both already mix colons and backslashes, including colons at 5 and 370.                                                                             |
 
 The printed banner at 5 and the Italy message at 50 have no visible closing
-quote in this scan. The pin leaves 5 open and closes 50. Upstream's notes flag
+quote in this scan. The pin has closing quotes for both. Upstream's notes flag
 BOMBER's mixed separators and warn that some separator conversions may be
 incorrect. The printed London path is visible in the sample. France is outside
 that sample, and acceptance of the pin's duplicate label 260 remains open.
