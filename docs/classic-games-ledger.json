@@ -1812,11 +1812,13 @@
         "title": "FOOTBAL",
         "referencePage": 104,
         "dialectHint": null,
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 104
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
+      "reviewRecord": "fotbal-source-review.md#footbal-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
         "randomization": [100, 920, 1485, 1645, 1680],

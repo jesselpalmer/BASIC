@@ -203,6 +203,10 @@ result; the unresolved rows and release blockers below remain authoritative.
 - **dogs.bas:** the [source review](dogs-source-review.md) identifies DIGITAL
   EduSystem 50, source differences and the disk record and terminal dependencies.
   First-run and restart persistence need archived execution.
+- **fotbal.bas:** the [source review](fotbal-source-review.md) verifies Raymond
+  W. Miseyka's FOTBAL credit and records differences in the instructions,
+  play charts, yardage and touchdown path. The original interpreter and
+  historical replay remain open.
 - **furs.bas:** the [source review](furs-source-review.md) verifies the printed
   credit and records differences in price calculations, replay and itemized
   output. The original interpreter and historical replay remain open.
