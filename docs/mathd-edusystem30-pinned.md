@@ -11,15 +11,19 @@ the pinned SIMH PDP-8 build.
 The capture sets the clock word at each `RANDOMIZE` for a repeatable
 sequence. The dice roll 1 and 6, 2 and 5, and 3 and 4. A correct answer
 finishes the first round. The second round gives one retry and accepts
-the corrected sum. Two wrong answers in the third round reveal 7. The
-fourth round rolls 1 and 2 and prompts before the harness interrupts and
-waits for READY. The distinct [reviewed text capture](mathd-edusystem30-reference.json)
+the corrected sum. Two wrong answers in the third round reveal 7. Line 23
+of the listing tells the player to press Ctrl+C at an answer prompt to quit
+the repeating drill. The fourth round rolls 1 and 2. At its answer prompt,
+the harness sends Ctrl+C and checks for the return to `READY` separately.
+The distinct [reviewed text capture](mathd-edusystem30-reference.json)
 records the same outcomes and the printed five-dash die edge.
 
 Use Python 3 with `pexpect`, jq and the
 [pinned SIMH PDP-8 build](classic-source-review.md#march-1975-listing-and-edusystem-30-reference-run).
-The capture preserves the terminal output in its transcript digest after
-removing simulator framing. The book's exact interpreter revision remains unknown.
+The transcript digest covers program output through the fourth round's
+answer prompt. It excludes terminal input echo, the EDU30 run banner,
+simulator framing, and the later `READY` prompt. The book's exact interpreter
+revision remains unknown.
 
 ```sh
 replay_dir=$(mktemp -d) &&
