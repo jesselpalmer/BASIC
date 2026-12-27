@@ -57,12 +57,26 @@ label 15. [Listing][listing] · [Pinned source][source] ·
 ## Printed sample and replay limits
 
 In the first game, the human's secret is `12345`. The first computer guess is
-`68321` and receives `1,2`. On the eighth turn the human guesses `94638` and
-wins with five bulls. The second game has human secret `13579` and includes
-the computer guess `02173`, preserving the leading zero. The fourth computer
-guess, `35719`, receives `0,5`. The annotation and description give `1,4` as
-the correct score. Two turns later the listing's impossible-scores message
-ends the visible transcript.
+`68321` and correctly receives `1,2`. The second game's human secret is
+`13579`. Four printed replies differ from the bulls-and-cows scores for the
+stated secrets. The book's description and sample annotation identify the
+error for `35719`.
+
+| Human secret | Computer turn | Computer guess | Printed reply | Expected score |
+| ------------ | ------------- | -------------- | ------------- | -------------- |
+| `12345`      | 7             | `15342`        | `2,3`         | `3,2`          |
+| `13579`      | 3             | `02173`        | `0,3`         | `1,2`          |
+| `13579`      | 4             | `35719`        | `0,5`         | `1,4`          |
+| `13579`      | 5             | `91537`        | `0,5`         | `1,4`          |
+
+Filtering all five-digit strings with distinct digits, including those with
+a leading zero, by the cumulative printed replies leaves two candidates
+before the `15342` reply and zero after it. On the next turn, the human wins
+with `94638`. The printed listing handles that five-bull win at label 55
+before it would call the candidate search at label 68. In the second game,
+four candidates remain after the `35719` reply and zero remain after the
+`91537` reply. The transcript ends with the impossible-scores message after
+the human's next guess, `23568`.
 [Description and credit][credit] · [Listing and sample][listing]
 
 Historical replay needs the `RANDOMIZE` and `RND(1)` sequence, the numeric
