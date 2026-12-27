@@ -51,12 +51,16 @@ archive continues with the same sequence. The
 [rebuilt V4A-12 MA2 archive](rsts-v4a-ma2-rng.md) reproduces the default
 values with both forms.
 
-Run the capture with Python 3 and `pexpect`.
+Run the capture with Python 3, `pexpect`, the
+[pinned SIMH PDP-11 build](rsts-v4a-build.md#pinned-inputs-and-resulting-code),
+and the pinned V04B-17 disk image. The session JSON goes in a fresh temporary
+directory.
 
 ```sh
+capture_dir=$(mktemp -d) &&
 python3 scripts/research/capture-aceydu-rsts.py \
   --simulator /path/to/simh/BIN/pdp11 --disk /path/to/RSTS11v4B.DSK \
-  --raw-session /tmp/aceydu-pinned-session.json
+  --raw-session "$capture_dir/aceydu-pinned-session.json"
 ```
 
 ## Play the reviewed listing

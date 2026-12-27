@@ -152,6 +152,9 @@ def capture_rng(console, enter):
 
 
 def main():
+    if not __debug__:
+        raise SystemExit('ACEYDU capture requires Python assertions. Disable -O and PYTHONOPTIMIZE.')
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--simulator', type=Path, required=True)
     parser.add_argument('--disk', type=Path, required=True)
@@ -173,7 +176,11 @@ def main():
     def capture(play, source):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)
-            shutil.copyfile(disk, path / 'working.dsk')
+            working_disk = path / 'working.dsk'
+            shutil.copyfile(disk, working_disk)
+            assert digest(working_disk.read_bytes()) == shared['DISK_SHA256'], (
+                'Working disk does not match the pinned archive'
+            )
             (path / 'boot.ini').write_text(fipfop['BOOT'], encoding='ascii')
             with pexpect.spawn(
                 str(simulator), ['boot.ini'], cwd=directory, encoding='ascii', timeout=15
