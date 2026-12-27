@@ -272,6 +272,11 @@ result; the unresolved rows and release blockers below remain authoritative.
   label 99999 and documents different move calculations and duplicated label
   3340 in the pin. The originating interpreter and historical replay remain
   open.
+- **rockt2.bas:** the [source review](rockt2-source-review.md) locates William
+  Labaree II's listing on page 186 and the English and metric crash samples
+  on page 187. It records differences in the flight calculations and the
+  selected MA2 reset failure after a successful parse. The original
+  interpreter and historical replay remain open.
 - The [SPACWR source review](spacwr-source-review.md) verifies the printed
   credit and listing pages for `spcwar.bas`, identifies the pin's transcription
   differences, and records the sample's scan and status output. The original
