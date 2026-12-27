@@ -14,6 +14,63 @@ PINNED_SHA256 = '81e0671eda626980ff0e80f59cb81d82426c46ffac1bbcd60e7cce6a6da1747
 V4B_DISK_SHA256 = '653dca363a376ba6a99a434cbacac7cd6ef050993db70184430544062802343f'
 
 
+def capture_pinned(console, enter, ready, source, groups):
+    prompt_prefix = '     WHAT IS A SYNONYM OF '
+    prompt_suffix = '? '
+    opening_lines = []
+    for line in source:
+        number, statement = line.split(' ', 1)
+        if 70 <= int(number) <= 145:
+            opening_lines.extend(re.findall(r'(?:^|:)PRINT(?: "([^"]*)")?(?=:|$)', statement))
+    opening = '\n'.join(opening_lines) + '\n\n\n'
+    praise_line = next(line for line in source if line.startswith('20 '))
+    praises = re.findall(r'R\$\(\d+\)="([^"]+)"', praise_line)
+    ending = '\n\nSYNONYM DRILL COMPLETED.\nSTOP at line 420 \n\n'
+    chunks = []
+    turns = []
+
+    def read_response(answer=None, *, finished=False):
+        if answer is not None:
+            turns.append({'prompt': '', 'answer': answer})
+            enter(console, answer)
+            assert not console.before, repr(console.before)
+        console.expect_exact([prompt_suffix, ready])
+        assert console.after == (ready if finished else prompt_suffix), repr(console.before)
+        response = console.before.replace('\r\n', '\n')
+        chunks.append(response + ('' if finished else prompt_suffix))
+        return response
+
+    def prompt_word(response, prefix):
+        match = re.fullmatch(re.escape(prefix + prompt_prefix) + r'([A-Z]+)', response)
+        assert match and match[1] in groups, repr(response)
+        return match[1]
+
+    next_word = prompt_word(read_response(), opening)
+    prompt = prompt_prefix + next_word
+    response = read_response('NOTAWORD')
+    assert response == '     TRY AGAIN.\n' + prompt, repr(response)
+    hints = {f'**** A SYNONYM OF {next_word} IS {synonym}.\n\n{prompt}' for synonym in groups[next_word]}
+    for _ in range(2):
+        response = read_response('HELP')
+        assert response in hints, repr(response)
+        hints.remove(response)
+
+    completed_words = []
+    for index in range(10):
+        word = next_word
+        assert word not in completed_words, word
+        finished = index == 9
+        response = read_response(groups[word][0], finished=finished)
+        if finished:
+            assert response in {praise + ending for praise in praises}, repr(response)
+        else:
+            praise, _, next_prompt = response.partition('\n')
+            assert praise in praises, repr(response)
+            next_word = prompt_word(next_prompt, '\n\n')
+        completed_words.append(word)
+    return {'completedWords': completed_words, 'turns': turns, 'output': ''.join(chunks)[:-1]}
+
+
 def capture(console, boot, shared, source, *, pinned=False):
     boot(console)
     enter, ready = shared['enter'], shared['READY']
@@ -30,18 +87,21 @@ def capture(console, boot, shared, source, *, pinned=False):
     assert console.before[title.end():] == expected + '\r\n', repr(console.before[title.end():])
     enter(console, 'RUN')
     console.expect(r'SYNONM +[^\r\n]*\r\n')
-    console.expect_exact('? ')
-    chunks = [console.before + console.after]
-    turns = []
     groups = {}
     for line in source:
         if re.match(r'5[1-9]0 DATA|600 DATA', line):
             words = re.findall(r'"([^"]*)"', line)
-            groups[words[0]] = words[1]
+            groups[words[0]] = words[1:]
+    if pinned:
+        return capture_pinned(console, enter, ready, source, groups)
+
+    console.expect_exact('? ')
+    chunks = [console.before + console.after]
+    turns = []
     while True:
         output = ''.join(chunks)
         word = re.findall(r'WHAT IS A SYNONYM OF ([A-Z]+)', output)[-1]
-        answer = 'NOTAWORD' if len(turns) == 0 else 'HELP' if len(turns) in (1, 2) else groups[word]
+        answer = 'NOTAWORD' if len(turns) == 0 else 'HELP' if len(turns) in (1, 2) else groups[word][0]
         turns.append({'prompt': '', 'answer': answer})
         enter(console, answer)
         match = console.expect_exact(['? ', ready])
@@ -51,16 +111,9 @@ def capture(console, boot, shared, source, *, pinned=False):
         assert len(turns) < 30
     output = ''.join(chunks).replace('\r\n', '\n')
     assert 'TRY AGAIN.' in output and output.count('**** A SYNONYM') == 2
-    if pinned:
-        praise_line = next(line for line in source if line.startswith('20 '))
-        praises = re.findall(r'R\$\(\d+\)="([^"]+)"', praise_line)
-        ending = '\n\nSYNONYM DRILL COMPLETED.\nSTOP at line 420 \n\n'
-        final_response = console.before.replace('\r\n', '\n')
-        assert final_response in {praise + ending for praise in praises}, repr(final_response)
-    else:
-        assert 'SYNONYM DRILL COMPLETED.' in output
-        # The reviewed/adapted oracle excludes the monitor's STOP notice.
-        output = re.sub(r'STOP at line 420 *\n', '', output)
+    assert 'SYNONYM DRILL COMPLETED.' in output
+    # The reviewed/adapted oracle excludes the monitor's STOP notice.
+    output = re.sub(r'STOP at line 420 *\n', '', output)
     return {'turns': turns, 'output': output[:-1]}
 
 
@@ -106,17 +159,11 @@ def main():
 
     if args.pinned_v4b:
         captured = replay(args.v4b_disk, v4b['boot'], raw, pinned=True)
-        prompts = re.findall(r'WHAT IS A SYNONYM OF ([A-Z]+)', captured['output'])
-        assert len(prompts) == 13 and prompts[:4] == prompts[:1] * 4, prompts
-        words = prompts[3:]
-        assert len(set(words)) == 10, words
-        assert len(captured['turns']) == 13, captured['turns']
         args.output.write_text(json.dumps({
             'simulatorCommit': v4b['SIMULATOR'],
             'system': v4b['BUILD'],
             'v4bDiskSha256': V4B_DISK_SHA256,
             'pinnedFixtureSha256': PINNED_SHA256,
-            'completedWords': words,
             **captured,
         }, indent=2) + '\n', encoding='ascii')
         return

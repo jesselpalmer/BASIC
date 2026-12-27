@@ -36,10 +36,12 @@ sample remains unknown.
 
 Use Python 3 with `pexpect`, the pinned SIMH PDP-11 revision and the
 [V04B-17 disk](nicoma-source-review.md#archived-rsts-v04b-17-replay).
-The command checks the source, disk image and exact final response through the
-Ready prompt. The JSON output includes the final praise, completion message and
-STOP notice. It omits the checked Ready prompt. The recorded word order and
-praise can vary with the archive clock.
+The command checks the source and disk image, then verifies the full opening,
+the retry, two distinct hints from the first word's DATA group, and a praise
+response for each of ten distinct word sets. It verifies the exact completion
+message and STOP notice followed by Ready. The JSON output includes the final
+praise, completion message and STOP notice. It omits the checked Ready prompt.
+The recorded word order and praise can vary with the archive clock.
 
 ```sh
 replay_dir=$(mktemp -d) &&
