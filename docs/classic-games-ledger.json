@@ -3362,14 +3362,18 @@
         "title": "ROCKT2",
         "referencePage": 185,
         "dialectHint": "generic",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 186
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
       "dialectStatus": "unverified",
+      "reviewRecord": "rockt2-source-review.md#rockt2-source-review",
       "verifiedDialect": null,
       "observedFeatureLabels": {
-        "scientific-literals": [70, 800, 845, 880, 885, 890]
+        "scientific-literals": [70, 800, 845, 880, 885, 890],
+        "trigonometry": [645, 650],
+        "terminal-layout": [385, 390, 395, 400, 405, 410, 420, 835, 840]
       },
       "firstNativeDiagnostic": {
         "code": "INVALID_NUMBER",
