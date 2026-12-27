@@ -33,6 +33,7 @@ RNG_PRODUCT_PC = '03541'
 RNG_COMMIT_PC = '03554'
 LETTER_FIXTURE = 'scripts/package/fixtures/classic/letter-mar75-text.bas'
 LETTER_FIXTURE_SHA256 = 'c454938f15d835185d5512fbbc7dae548010da77f4ab6394ecec26672524dcb0'
+LETTER_PROMPT = 'WHAT IS YOUR GUESS?'
 LETTER_CLOCK_WORD = 0o2304
 LETTER_ANSWERS = list('AZDAAAAAW')
 TRAP_FIXTURE = 'scripts/package/fixtures/classic/trap-mar75-text.bas'
@@ -279,7 +280,7 @@ def capture_matches_comparison(simulator, tape, root):
     }
 
 
-def capture_letter(console, source):
+def start_letter_run(console, source):
     for line in source.splitlines():
         send_line(console, line)
 
@@ -292,6 +293,8 @@ def capture_letter(console, source):
     console.expect_exact('sim> ')
     command('break 02755,02757')
     console.sendline('continue')
+    # Wait for the simulator command echo before typing at the BASIC console.
+    console.expect_exact('continue\r\n')
     send_line(console, 'RUN')
     console.expect_exact('Breakpoint, PC: 02755')
     console.expect_exact('sim> ')
@@ -304,19 +307,25 @@ def capture_letter(console, source):
     added = command('examine ac')
     assert re.search(r'AC:\s+3765', added), added
     console.sendline('continue')
-    console.expect_exact('\r\n')  # Simulator command echo.
+    console.expect_exact('continue\r\n')
 
-    prompt = 'WHAT IS YOUR GUESS?'
+
+def capture_letter_guesses(console, answers):
     chunks = []
-    for answer in LETTER_ANSWERS:
-        console.expect_exact(prompt)
-        chunks.append(console.before + prompt)
+    for answer in answers:
+        console.expect_exact(LETTER_PROMPT)
+        chunks.append(console.before + LETTER_PROMPT)
         console.send(answer)
         console.expect_exact(answer)
         assert console.before == '', console.before
-    console.expect_exact(prompt)
-    chunks.append(console.before + prompt)
-    transcript = normalize(''.join(chunks))
+    console.expect_exact(LETTER_PROMPT)
+    chunks.append(console.before + LETTER_PROMPT)
+    return normalize(''.join(chunks))
+
+
+def capture_letter(console, source):
+    start_letter_run(console, source)
+    transcript = capture_letter_guesses(console, LETTER_ANSWERS)
     assert transcript.startswith('LETTER GUESSING GAME\n'), repr(transcript[:90])
     assert re.findall(r'YOU GOT IT IN (\d+) GUESSES!!', transcript) == ['3', '6']
     assert transcript.count('LET\'S PLAY AGAIN.....') == 2
@@ -514,6 +523,8 @@ def main():
         args.output.write_text(json.dumps(evidence, indent=2) + '\n', encoding='ascii')
         return
     if args.letter:
+        if not __debug__:
+            parser.error('the LETTER capture requires Python assertions to be enabled')
         letter = (root / LETTER_FIXTURE).read_bytes()
         assert digest(letter) == LETTER_FIXTURE_SHA256
         with edu30(simulator, tape, space_parity=True) as console:
