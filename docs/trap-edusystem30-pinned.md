@@ -24,12 +24,13 @@ Use Python 3 with `pexpect`, jq and the
 [pinned SIMH PDP-8 build](classic-source-review.md#march-1975-listing-and-edusystem-30-reference-run).
 
 ```sh
-python3 scripts/research/capture-edusystem30-trap-pinned.py \
-  --simulator /path/to/simh/BIN/pdp8 --tape /path/to/edu30.tu56 \
-  --output /tmp/trap-edusystem30-pinned-reference.json
-jq -S . docs/trap-edusystem30-pinned-reference.json > /tmp/trap-expected.json
-jq -S . /tmp/trap-edusystem30-pinned-reference.json > /tmp/trap-captured.json
-diff -u /tmp/trap-expected.json /tmp/trap-captured.json
+capture_dir=$(mktemp -d "${TMPDIR:-/tmp}/trap-edusystem30.XXXXXX") &&
+  python3 scripts/research/capture-edusystem30-trap-pinned.py \
+    --simulator /path/to/simh/BIN/pdp8 --tape /path/to/edu30.tu56 \
+    --output "$capture_dir/reference.json" &&
+  jq -S . docs/trap-edusystem30-pinned-reference.json > "$capture_dir/expected.json" &&
+  jq -S . "$capture_dir/reference.json" > "$capture_dir/captured.json" &&
+  diff -u "$capture_dir/expected.json" "$capture_dir/captured.json"
 ```
 
 [scan]: https://bitsavers.trailing-edge.com/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=224

@@ -16,6 +16,9 @@ def main():
     parser.add_argument('--tape', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
+    if not __debug__:
+        parser.error('Run Python without optimization (-O or PYTHONOPTIMIZE).')
+
     shared = runpy.run_path(str(Path(__file__).with_name('capture-edusystem30.py')))
     tape = args.tape.resolve()
     digest = shared['digest']
