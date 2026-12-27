@@ -14,7 +14,7 @@ PINNED_SHA256 = '81e0671eda626980ff0e80f59cb81d82426c46ffac1bbcd60e7cce6a6da1747
 V4B_DISK_SHA256 = '653dca363a376ba6a99a434cbacac7cd6ef050993db70184430544062802343f'
 
 
-def capture(console, boot, shared, source, *, preserve_stop=False):
+def capture(console, boot, shared, source, *, pinned=False):
     boot(console)
     enter, ready = shared['enter'], shared['READY']
     enter(console, 'NEW SYNONM')
@@ -44,17 +44,21 @@ def capture(console, boot, shared, source, *, preserve_stop=False):
         answer = 'NOTAWORD' if len(turns) == 0 else 'HELP' if len(turns) in (1, 2) else groups[word]
         turns.append({'prompt': '', 'answer': answer})
         enter(console, answer)
-        match = console.expect([re.compile(re.escape('? ')), re.compile(re.escape(ready))])
+        match = console.expect_exact(['? ', ready])
         chunks.append(console.before + (console.after if match == 0 else ''))
         if match == 1:
             break
         assert len(turns) < 30
     output = ''.join(chunks).replace('\r\n', '\n')
     assert 'TRY AGAIN.' in output and output.count('**** A SYNONYM') == 2
-    assert 'SYNONYM DRILL COMPLETED.' in output
-    if preserve_stop:
-        assert re.search(r'^STOP at line 420 *$', output, re.M), output
+    if pinned:
+        praise_line = next(line for line in source if line.startswith('20 '))
+        praises = re.findall(r'R\$\(\d+\)="([^"]+)"', praise_line)
+        ending = '\n\nSYNONYM DRILL COMPLETED.\nSTOP at line 420 \n\n'
+        final_response = console.before.replace('\r\n', '\n')
+        assert final_response in {praise + ending for praise in praises}, repr(final_response)
     else:
+        assert 'SYNONYM DRILL COMPLETED.' in output
         # The reviewed/adapted oracle excludes the monitor's STOP notice.
         output = re.sub(r'STOP at line 420 *\n', '', output)
     return {'turns': turns, 'output': output[:-1]}
@@ -96,7 +100,7 @@ def main():
             (path / 'boot.ini').write_text(shared['BOOT'], encoding='ascii')
             console = pexpect.spawn(str(args.simulator.resolve()), ['boot.ini'], cwd=path, encoding='ascii', timeout=25)
             try:
-                return capture(console, boot, shared, lines, preserve_stop=pinned)
+                return capture(console, boot, shared, lines, pinned=pinned)
             finally:
                 console.close(force=True)
 
