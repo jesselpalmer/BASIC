@@ -9,7 +9,7 @@ original interpreter still needs verification. [Release tracker #109](https://gi
 | Measure                                                                |  Progress |
 | ---------------------------------------------------------------------- | --------: |
 | Runnable through the library, CLI/editor and browser                   | 60 of 108 |
-| Source reviewed against primary evidence                               | 96 of 108 |
+| Source reviewed against primary evidence                               | 97 of 108 |
 | Printed system identified                                              | 42 of 108 |
 | Raw listings certified through a complete game on the original dialect |  0 of 108 |
 
