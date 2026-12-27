@@ -797,7 +797,13 @@ export async function checkLocalCli(consumer: string, installed: string): Promis
   checkEditorSession(context);
   checkEditorRecovery(context);
   await checkEditorInterrupts(context);
-  for (const [, check] of classicCliChecks) await checkClassicCliSession(executable, check);
+  for (const [name, check] of classicCliChecks) {
+    try {
+      await checkClassicCliSession(executable, check);
+    } catch (cause) {
+      throw new Error(`Installed CLI acceptance failed: ${name}`, {cause});
+    }
+  }
   await checkPersistenceSessions(executable);
   await checkAltairCli(executable, consumer);
   await checkNicomaCli(executable, consumer);

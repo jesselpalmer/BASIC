@@ -185,21 +185,30 @@ export const libraryAcceptanceCases = [
   'replacement run isolates a pending scheduler',
 ] as const;
 
+type LibraryAcceptanceCase = [
+  name: (typeof libraryAcceptanceCases)[number],
+  run: () => Promise<void>,
+];
+
 // Runtime code comes only from the supplied module. Type imports disappear when
 // this harness is copied into the isolated installed-package consumer.
-export async function runLibraryAcceptance(api: Api, examplesDirectory: string): Promise<string[]> {
-  const completed: string[] = [];
+export function defineLibraryAcceptanceCases(
+  api: Api,
+  examplesDirectory: string,
+): LibraryAcceptanceCase[] {
+  const cases: LibraryAcceptanceCase[] = [];
   const fixture = (name: string) => readFileSync(join(examplesDirectory, name), 'utf8');
-  async function check(
-    name: (typeof libraryAcceptanceCases)[number],
-    action: () => void | Promise<void>,
-  ) {
-    try {
-      await action();
-      completed.push(name);
-    } catch (cause) {
-      throw new Error(`Library acceptance failed: ${name}`, {cause});
-    }
+  function addTestCase(name: LibraryAcceptanceCase[0], action: () => void | Promise<void>) {
+    cases.push([
+      name,
+      async () => {
+        try {
+          await action();
+        } catch (cause) {
+          throw new Error(`Library acceptance failed: ${name}`, {cause});
+        }
+      },
+    ]);
   }
   function setup(answers: (string | null)[] = [], host: Partial<Host> = {}) {
     const remaining = [...answers];
@@ -228,7 +237,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     return {...result, requests};
   }
 
-  await check('public program execution and stepping', () => {
+  addTestCase('public program execution and stepping', () => {
     const {basic, output} = setup();
     basic.run(
       '50 END\n40 PRINT "package "; A\n30 PRINT "skipped"\n20 IF A=6 THEN 40\n10 LET A = INT(2.9)*3',
@@ -243,7 +252,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     basic.run('10 FOR I=1 TO 2\n20 PRINT I;\n30 NEXT I\n40 PRINT I');
     assert.equal(output.join(''), 'package 6\nstep\n123\n');
   });
-  await check('selected MA2 source-bound Program executes and isolates native', () => {
+  addTestCase('selected MA2 source-bound Program executes and isolates native', () => {
     const source = '30 END\r\n10 A=12\r\n20 PRINT A\r\n';
     const program = api.parseProgram(source, {dialect: 'basic-plus-v4a12-ma2'});
     assert.equal(program.source, source);
@@ -261,7 +270,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     assert.throws(() => new api.Basic().run(program), TypeError);
     assert.throws(() => selected.run(api.parseProgram('10 END')), TypeError);
   });
-  await check(
+  addTestCase(
     'reviewed 1CHECK completes under the selected profile in installed consumers',
     async () => {
       const source = readFileSync(
@@ -329,7 +338,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       assert.equal(program.source, source);
     },
   );
-  await check('common classic spellings preserve native names and execution', () => {
+  addTestCase('common classic spellings preserve native names and execution', () => {
     const source = [
       '10 go=4',
       '20 LET TOGETHER=GO+1',
@@ -350,7 +359,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       {name: 'TOGETHER', value: 5},
     ]);
   });
-  await check('unchanged 23 Matches loss/replay path and explicit native RNG limit', async () => {
+  addTestCase('unchanged 23 Matches loss/replay path and explicit native RNG limit', async () => {
     const source = readFileSync(
       new URL('./package/fixtures/classic/23mtch.bas', import.meta.url),
       'utf8',
@@ -396,190 +405,190 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     basic.run('10 recovered$="after game"\n20 PRINT recovered$');
     assert.ok(output.join('').endsWith('after game\n'));
   });
-  await check('reviewed 23 Matches correction retains exact native retry/replay output', () =>
+  addTestCase('reviewed 23 Matches correction retains exact native retry/replay output', () =>
     runMatchesCorrectionAcceptance(api),
   );
-  await check('reviewed 23MTCH matches the EDUSYSTEM-30 transcript and fresh RUN', () =>
+  addTestCase('reviewed 23MTCH matches the EDUSYSTEM-30 transcript and fresh RUN', () =>
     runEduSystem30Acceptance(api),
   );
-  await check('reviewed LETTER matches the EDUSYSTEM-30 guesses, bell and replay', () =>
+  addTestCase('reviewed LETTER matches the EDUSYSTEM-30 guesses, bell and replay', () =>
     runLetterAcceptance(api),
   );
-  await check('reviewed TRAP matches the EDUSYSTEM-30 win, loss, replay and numeric INPUT', () =>
+  addTestCase('reviewed TRAP matches the EDUSYSTEM-30 win, loss, replay and numeric INPUT', () =>
     runTrapAcceptance(api),
   );
-  await check('reviewed LITQZ matches all EDUSYSTEM-30 quiz endings and STOP', () =>
+  addTestCase('reviewed LITQZ matches all EDUSYSTEM-30 quiz endings and STOP', () =>
     runLitqzAcceptance(api),
   );
-  await check('reviewed MATHD matches archived dice, retries, reveals and fresh RUN', () =>
+  addTestCase('reviewed MATHD matches archived dice, retries, reveals and fresh RUN', () =>
     runMathdAcceptance(api),
   );
-  await check('reviewed NUMBER matches archived scores, jackpots and both wins', () =>
+  addTestCase('reviewed NUMBER matches archived scores, jackpots and both wins', () =>
     runNumberAcceptance(api),
   );
-  await check('reviewed STARS matches archived clues, loss, replay and fresh RUN', () =>
+  addTestCase('reviewed STARS matches archived clues, loss, replay and fresh RUN', () =>
     runStarsAcceptance(api),
   );
-  await check('reviewed HURKLE matches archived directions, win, loss, replay and fresh RUN', () =>
+  addTestCase('reviewed HURKLE matches archived directions, win, loss, replay and fresh RUN', () =>
     runHurkleAcceptance(api),
   );
-  await check('reviewed EDUSYSTEM-30 CHANGE matches archived receipts and fresh RUN', () =>
+  addTestCase('reviewed EDUSYSTEM-30 CHANGE matches archived receipts and fresh RUN', () =>
     runChangeAcceptance(api),
   );
-  await check(
+  addTestCase(
     'reviewed CHEMST matches archived dilution outcomes, retry, ending and fresh RUN',
     () => runChemstAcceptance(api),
   );
-  await check('reviewed DIAMND matches repaired archive patterns and fresh RUN', () =>
+  addTestCase('reviewed DIAMND matches repaired archive patterns and fresh RUN', () =>
     runDiamndAcceptance(api),
   );
-  await check('reviewed BATNUM matches archived games, retries and fresh RUN', () =>
+  addTestCase('reviewed BATNUM matches archived games, retries and fresh RUN', () =>
     runBatnumAcceptance(api),
   );
-  await check('reviewed EVEN matches archived wins, losses, validation and fresh RUN', () =>
+  addTestCase('reviewed EVEN matches archived wins, losses, validation and fresh RUN', () =>
     runEvenAcceptance(api),
   );
-  await check('reviewed ROCKET matches archived landing, crash and fresh RUN', () =>
+  addTestCase('reviewed ROCKET matches archived landing, crash and fresh RUN', () =>
     runRocketAcceptance(api),
   );
-  await check('adapted KINEMA matches archived scoring, replay and fresh RUN', () =>
+  addTestCase('adapted KINEMA matches archived scoring, replay and fresh RUN', () =>
     runKinemaAcceptance(api),
   );
-  await check('reviewed BOUNCE matches archived plots, replay and fresh RUN', () =>
+  addTestCase('reviewed BOUNCE matches archived plots, replay and fresh RUN', () =>
     runBounceAcceptance(api),
   );
-  await check('reviewed BLKJAK matches archived wagers, replay and bankroll summaries', () =>
+  addTestCase('reviewed BLKJAK matches archived wagers, replay and bankroll summaries', () =>
     runBlkjakAcceptance(api),
   );
-  await check('reviewed GOLF matches archived scores, traps, water and fresh RUN', () =>
+  addTestCase('reviewed GOLF matches archived scores, traps, water and fresh RUN', () =>
     runGolfAcceptance(api),
   );
-  await check('reviewed CHOMP matches archived board states, retries and replay', () =>
+  addTestCase('reviewed CHOMP matches archived board states, retries and replay', () =>
     runChompAcceptance(api),
   );
-  await check('adapted BUZZWD matches archived phrases, numeric input retries and fresh RUN', () =>
+  addTestCase('adapted BUZZWD matches archived phrases, numeric input retries and fresh RUN', () =>
     runBuzzwdAcceptance(api),
   );
-  await check('adapted TOWER matches archived boards, retries, replay and fresh RUN', () =>
+  addTestCase('adapted TOWER matches archived boards, retries, replay and fresh RUN', () =>
     runTowerAcceptance(api),
   );
-  await check('reviewed SLOTS matches archived reels, payouts, replay and fresh RUN', () =>
+  addTestCase('reviewed SLOTS matches archived reels, payouts, replay and fresh RUN', () =>
     runSlotsAcceptance(api),
   );
-  await check('adapted REVERSE matches archived moves, win, replay and fresh RUN', () =>
+  addTestCase('adapted REVERSE matches archived moves, win, replay and fresh RUN', () =>
     runReverseAcceptance(api),
   );
-  await check('adapted EVEN1 matches archived learning, wins, losses and fresh RUN', () =>
+  addTestCase('adapted EVEN1 matches archived learning, wins, losses and fresh RUN', () =>
     runEven1Acceptance(api),
   );
-  await check(
+  addTestCase(
     'adapted GUESS matches archived clues, assessments, limit changes and fresh RUN',
     () => runGuessAcceptance(api),
   );
-  await check('adapted CALNDR matches archived common-year and leap-year calendars', () =>
+  addTestCase('adapted CALNDR matches archived common-year and leap-year calendars', () =>
     runCalndrAcceptance(api),
   );
-  await check('adapted CHIEF matches archived arithmetic, endings and lightning', () =>
+  addTestCase('adapted CHIEF matches archived arithmetic, endings and lightning', () =>
     runChiefAcceptance(api),
   );
-  await check('adapted HI-LO matches archived jackpots, replay and fresh RUN', () =>
+  addTestCase('adapted HI-LO matches archived jackpots, replay and fresh RUN', () =>
     runHiLoAcceptance(api),
   );
-  await check('adapted ROCKT1 matches archived landing, crash and fresh RUN', () =>
+  addTestCase('adapted ROCKT1 matches archived landing, crash and fresh RUN', () =>
     runRockt1Acceptance(api),
   );
-  await check('adapted ROCKSP matches archived rounds, retries and fresh RUN', () =>
+  addTestCase('adapted ROCKSP matches archived rounds, retries and fresh RUN', () =>
     runRockspAcceptance(api),
   );
-  await check('pinned 3DPLOT matches all archived plot rows and fresh RUN', () =>
+  addTestCase('pinned 3DPLOT matches all archived plot rows and fresh RUN', () =>
     runPlotAcceptance(api),
   );
-  await check('reviewed MUGWUMP matches archived wins, losses and fresh RUN', () =>
+  addTestCase('reviewed MUGWUMP matches archived wins, losses and fresh RUN', () =>
     runMugwumpAcceptance(api),
   );
-  await check('adapted GOMOKO matches archived boards, move retries and replay', () =>
+  addTestCase('adapted GOMOKO matches archived boards, move retries and replay', () =>
     runGomokoAcceptance(api),
   );
-  await check('adapted AMAZIN matches archived seeded mazes and dimension retry', () =>
+  addTestCase('adapted AMAZIN matches archived seeded mazes and dimension retry', () =>
     runAmazinAcceptance(api),
   );
-  await check('adapted CUBE matches the archived win, wager retry and both losses', () =>
+  addTestCase('adapted CUBE matches the archived win, wager retry and both losses', () =>
     runCubeAcceptance(api),
   );
-  await check('adapted CRAPS matches archived wagers, shooter changes and endings', () =>
+  addTestCase('adapted CRAPS matches archived wagers, shooter changes and endings', () =>
     runCrapsAcceptance(api),
   );
-  await check('reviewed SYNONM matches archived ten-question drill, help and completion', () =>
+  addTestCase('reviewed SYNONM matches archived ten-question drill, help and completion', () =>
     runSynonmAcceptance(api),
   );
-  await check('reviewed CHECKR matches archived captures, kinging and complete win', () =>
+  addTestCase('reviewed CHECKR matches archived captures, kinging and complete win', () =>
     runCheckrAcceptance(api),
   );
-  await check('adapted WAR matches the archived complete deck, retries and fresh RUN', () =>
+  addTestCase('adapted WAR matches the archived complete deck, retries and fresh RUN', () =>
     runWarAcceptance(api),
   );
-  await check('adapted BULEYE matches archived named-player rounds and replay', () =>
+  addTestCase('adapted BULEYE matches archived named-player rounds and replay', () =>
     runBuleyeAcceptance(api),
   );
-  await check('adapted GUNNER matches archived target hits, defeat and replay', () =>
+  addTestCase('adapted GUNNER matches archived target hits, defeat and replay', () =>
     runGunnerAcceptance(api),
   );
-  await check('adapted RUSROU matches archived outcomes and next rounds', () =>
+  addTestCase('adapted RUSROU matches archived outcomes and next rounds', () =>
     runRusrouAcceptance(api),
   );
-  await check('adapted HMRABI matches archived city management and endings', () =>
+  addTestCase('adapted HMRABI matches archived city management and endings', () =>
     runHmrabiAcceptance(api),
   );
-  await check('adapted NIM matches archived play, retries and replay', () => runNimAcceptance(api));
-  await check('adapted SALVO 1 matches archived victories and defeats', () =>
+  addTestCase('adapted NIM matches archived play, retries and replay', () => runNimAcceptance(api));
+  addTestCase('adapted SALVO 1 matches archived victories and defeats', () =>
     runSalvo1Acceptance(api),
   );
-  await check('adapted HORSES matches the archived race, payouts and return to DEMON', () =>
+  addTestCase('adapted HORSES matches the archived race, payouts and return to DEMON', () =>
     runHorsesAcceptance(api),
   );
-  await check('adapted TICTAC matches the archived computer win, tie and return to DEMON', () =>
+  addTestCase('adapted TICTAC matches the archived computer win, tie and return to DEMON', () =>
     runTictacAcceptance(api),
   );
-  await check('reviewed FIPFOP correction matches archived string boards and inline loops', () =>
+  addTestCase('reviewed FIPFOP correction matches archived string boards and inline loops', () =>
     runFipfopReviewedAcceptance(api),
   );
-  await check('randomized FIPFOP matches archived restart, repeated moves and replay', () =>
+  addTestCase('randomized FIPFOP matches archived restart, repeated moves and replay', () =>
     runFipfopRandomAcceptance(api),
   );
-  await check('adapted FIPFOP matches the archived fixed puzzle, repeated move and replay', () =>
+  addTestCase('adapted FIPFOP matches the archived fixed puzzle, repeated move and replay', () =>
     runFipfopAcceptance(api),
   );
-  await check('adapted WEKDAY matches the archived date facts and return to DEMON', () =>
+  addTestCase('adapted WEKDAY matches the archived date facts and return to DEMON', () =>
     runWekdayAcceptance(api),
   );
-  await check('reviewed BAGLES matches archived clues, retries, victory and replay', () =>
+  addTestCase('reviewed BAGLES matches archived clues, retries, victory and replay', () =>
     runBaglesAcceptance(api),
   );
-  await check('reviewed ACEYDU matches the archived default deal, wagers and replay', () =>
+  addTestCase('reviewed ACEYDU matches the archived default deal, wagers and replay', () =>
     runAceyduAcceptance(api),
   );
-  await check('adapted DICE matches archived frequency tables and replay', () =>
+  addTestCase('adapted DICE matches archived frequency tables and replay', () =>
     runDiceAcceptance(api),
   );
-  await check('adapted TRAIN matches archived distance answers and replay', () =>
+  addTestCase('adapted TRAIN matches archived distance answers and replay', () =>
     runTrainAcceptance(api),
   );
-  await check('adapted ZOOP matches archived self-CHAIN and return to DEMON', () =>
+  addTestCase('adapted ZOOP matches archived self-CHAIN and return to DEMON', () =>
     runZoopAcceptance(api),
   );
-  await check('adapted WAR-2 matches the archived treaty, loss and win', () =>
+  addTestCase('adapted WAR-2 matches the archived treaty, loss and win', () =>
     runWar2Acceptance(api),
   );
-  await check('reviewed NICOMA matches the archived guesses and string retries', () =>
+  addTestCase('reviewed NICOMA matches the archived guesses and string retries', () =>
     runNicomaAcceptance(api),
   );
-  await check('adapted OMSI Baseball matches the full archived game and return to DEMON', () =>
+  addTestCase('adapted OMSI Baseball matches the full archived game and return to DEMON', () =>
     runBaseballAcceptance(api),
   );
-  await check('reviewed LIFE2 matches the Altair win, draw, restart and retry transcripts', () =>
+  addTestCase('reviewed LIFE2 matches the Altair win, draw, restart and retry transcripts', () =>
     runAltairLife2Acceptance(api),
   );
-  await check('public parser snapshots and diagnostics', () => {
+  addTestCase('public parser snapshots and diagnostics', () => {
     const program = api.parseProgram('20 END\n10 LET A = 1+2*3');
     const first = program.lines[0];
     assert.equal(first.label, 10);
@@ -603,7 +612,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       },
     );
   });
-  await check(
+  addTestCase(
     'explicit native context rejects unsupported program metadata before effects',
     async () => {
       const options = {dialect: 'native'} as const;
@@ -650,13 +659,13 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       assert.equal(output.at(-1), 'A"B\n');
     },
   );
-  await check('explicit arrays execute board moves, enforce bounds, and isolate fresh runs', () =>
+  addTestCase('explicit arrays execute board moves, enforce bounds, and isolate fresh runs', () =>
     runArrayAcceptance(
       api,
       readFileSync(new URL('./package/fixtures/arrays/board.bas', import.meta.url), 'utf8'),
     ),
   );
-  await check(
+  addTestCase(
     'CHANGE converts byte strings and numeric-array prefixes atomically across fresh runs',
     async () => {
       const output: string[] = [];
@@ -683,22 +692,22 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       assert.equal(output.at(-1), '\n');
     },
   );
-  await check(
+  addTestCase(
     'string-involved PRINT adjacency preserves expressions, names, and atomic writes',
     () => runAdjacentPrintAcceptance(api),
   );
-  await check('native integer PRINT USING preserves names, alignment, and errors', () =>
+  addTestCase('native integer PRINT USING preserves names, alignment, and errors', () =>
     runPrintUsingAcceptance(api),
   );
-  await check(
+  addTestCase(
     'reviewed 1CHECK correction executes native moves, retry, replay, and normal exit',
     () => runNativeCheckerAcceptance(api),
   );
-  await check(
+  addTestCase(
     'March 1975 reviewed 1CHECK text preserves exact spaces across native game paths',
     () => runNativeCheckerAcceptance(api, 'march1975-text'),
   );
-  await check(
+  addTestCase(
     'scientific literals and powers execute corpus formulas with bounded failures',
     async () => {
       const source = readFileSync(
@@ -731,7 +740,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       assert.deepEqual(output, ['8\n']);
     },
   );
-  await check(
+  addTestCase(
     'statement sequences preserve positions, line scope and preflight validation',
     async () => {
       const source = readFileSync(
@@ -771,7 +780,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       assert.deepEqual(limited.output, ['1\n']);
     },
   );
-  await check(
+  addTestCase(
     'literal subroutines preserve caller loops, shared values and real return positions',
     async () => {
       const source = readFileSync(
@@ -818,7 +827,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       assert.equal(output.join(''), '1234\n');
     },
   );
-  await check(
+  addTestCase(
     'native data pools preserve corpus literals, sequential reads and fresh cursors',
     async () => {
       const source = readFileSync(
@@ -865,7 +874,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       assert.equal(output.join(''), expected);
     },
   );
-  await check(
+  addTestCase(
     'INPUT lists retry whole rows, commit indexed targets and isolate late replies',
     async () => {
       const source = readFileSync(
@@ -918,7 +927,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       assert.equal(raw.output.join(''), '  "x,y"  \n');
     },
   );
-  await check(
+  addTestCase(
     'INPUT LINE preserves raw scalar and indexed strings without prompts or parsing',
     async () => {
       const answers = ['  a,b,"quoted"  ', ''],
@@ -949,7 +958,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       assert.equal(b.variables.find((v) => v.name === 'S$')?.value, 'kept');
     },
   );
-  await check(
+  addTestCase(
     'inline conditionals preserve physical clause scope, nested tests and call continuations',
     async () => {
       const source = readFileSync(
@@ -998,7 +1007,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       assert.equal(old.output.join(''), 'fresh\n');
     },
   );
-  await check(
+  addTestCase(
     'computed dispatch selects bounded targets and preserves real call continuations',
     async () => {
       const source = readFileSync(
@@ -1035,7 +1044,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       assert.equal(io.output.join(''), '7\n');
     },
   );
-  await check(
+  addTestCase(
     'native intrinsic signatures preserve errors, result types and host evaluation order',
     () => {
       const trace: string[] = [];
@@ -1097,7 +1106,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       assert.deepEqual(output, ['234\n']);
     },
   );
-  await check('public evaluator values and diagnostics', () => {
+  addTestCase('public evaluator values and diagnostics', () => {
     const evaluator = new api.Evaluator({random: () => 0.41});
     const assignment = api.parseLine('10 LET SECRET = INT(RND()*100)+1');
     assert.ok(assignment?.statement.type === 'LetStatement');
@@ -1125,14 +1134,14 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     assert.ok(branch.statement.condition.type === 'Comparison');
     assert.ok(evaluator.compare(branch.statement.condition));
   });
-  await check('greeting preserves input', async () => {
+  addTestCase('greeting preserves input', async () => {
     const {basic, output, prompts, remaining} = setup(['  Ada LoveLace  ']);
     assert.equal((await basic.runAsync(fixture('greeting.bas'))).status, 'halted');
     assert.deepEqual(prompts, ['What is your name? ']);
     assert.deepEqual(output, ['Hello,   Ada LoveLace  !\n']);
     assert.deepEqual(remaining, []);
   });
-  await check('guessing game and fresh rerun', async () => {
+  addTestCase('guessing game and fresh rerun', async () => {
     let randomCalls = 0;
     const {basic, output, prompts, remaining} = setup(['20', '80', '42', '42'], {
       random() {
@@ -1152,7 +1161,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     assert.equal(randomCalls, 2);
     assert.deepEqual(remaining, []);
   });
-  await check('times-table example', async () => {
+  addTestCase('times-table example', async () => {
     const {basic, output, prompts} = setup(['3']);
     assert.equal((await basic.runAsync(fixture('times-table.bas'))).status, 'halted');
     assert.deepEqual(prompts, ['Which times table? ']);
@@ -1161,7 +1170,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       Array.from({length: 10}, (_, i) => `${i + 1} x 3 = ${(i + 1) * 3}\n`),
     );
   });
-  await check('graphics primitives and unsupported host diagnostics', () => {
+  addTestCase('graphics primitives and unsupported host diagnostics', () => {
     const commands: GraphicsCommand[] = [];
     const {basic, output} = setup([], {draw: (command) => commands.push(command)});
     assert.equal(basic.run(fixture('picture.bas')).status, 'halted');
@@ -1182,7 +1191,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       },
     );
   });
-  await check('cooperative WAIT, stepping, and cancellation', async () => {
+  addTestCase('cooperative WAIT, stepping, and cancellation', async () => {
     const durations: number[] = [];
     const {basic, output} = setup([], {
       wait(milliseconds) {
@@ -1233,7 +1242,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     });
     assert.equal((await new api.Basic().runAsync('10 WAIT 0')).status, 'halted');
   });
-  await check('logical keyboard input and unsupported hosts', async () => {
+  addTestCase('logical keyboard input and unsupported hosts', async () => {
     const keys: LogicalKey[] = ['A', 'LEFT'];
     const observations: LogicalKey[] = [];
     const {basic, output} = setup([], {
@@ -1263,7 +1272,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     }
     assert.throws(() => basic.run('10 END\n20 PRINT KEYDOWN(1)'), api.BasicSyntaxError);
   });
-  await check('packaged Pong starts, renders, cancels and reruns', async () => {
+  addTestCase('packaged Pong starts, renders, cancels and reruns', async () => {
     const source = fixture('pong.bas');
     let presented!: () => void;
     const commands: GraphicsCommand[] = [];
@@ -1322,7 +1331,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     assert.equal(prompts.length, 2);
   });
 
-  await check('stepping, reset, and instance isolation', () => {
+  addTestCase('stepping, reset, and instance isolation', () => {
     const first = setup();
     const second = setup();
     first.basic.reset('30 END\n20 PRINT A\n10 LET A=7');
@@ -1349,7 +1358,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       },
     );
   });
-  await check('source-located syntax and runtime failures', () => {
+  addTestCase('source-located syntax and runtime failures', () => {
     const {basic, output} = setup();
     assert.throws(
       () => basic.run('1 PRINT "must not run"\n20 PRINT 1+'),
@@ -1379,7 +1388,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     assert.deepEqual(output, []);
     assert.equal(basic.run('10 END').status, 'halted');
   });
-  await check('arithmetic and string failures preserve diagnostics and allow recovery', () => {
+  addTestCase('arithmetic and string failures preserve diagnostics and allow recovery', () => {
     const {basic, output} = setup();
     for (const {expression, code, column, message} of [
       {
@@ -1420,7 +1429,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       assert.deepEqual(output, ['before\n', 'recovered\n']);
     }
   });
-  await check('numeric retry and input EOF', async () => {
+  addTestCase('numeric retry and input EOF', async () => {
     const {basic, output, prompts} = setup(['12oops', ' \t-2.5\t ', null]);
     assert.equal((await basic.runAsync('10 INPUT "Number"; N\n20 PRINT N*2')).status, 'halted');
     assert.deepEqual(output, ['Invalid number; please enter a finite decimal.\n', '-5\n']);
@@ -1435,7 +1444,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     assert.equal(basic.status, 'error');
     assert.deepEqual(output, ['Invalid number; please enter a finite decimal.\n', '-5\n']);
   });
-  await check('cancellation and late reply', async () => {
+  addTestCase('cancellation and late reply', async () => {
     const {basic, requests, output} = pending();
     const old = basic.runAsync('10 INPUT N\n20 PRINT "old";N');
     const rejected = assert.rejects(old, {name: 'AbortError'});
@@ -1451,7 +1460,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     assert.deepEqual(basic.state, current);
     assert.deepEqual(output, ['9\n']);
   });
-  await check('replacement run isolates old input', async () => {
+  addTestCase('replacement run isolates old input', async () => {
     const {basic, requests, output} = pending();
     const old = basic.runAsync('10 INPUT N\n20 PRINT "old";N');
     const rejected = assert.rejects(old, {name: 'AbortError'});
@@ -1465,7 +1474,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     assert.equal((await fresh).status, 'halted');
     assert.deepEqual(output, ['new:5\n']);
   });
-  await check('nested, descending, empty, and inactive loops', () => {
+  addTestCase('nested, descending, empty, and inactive loops', () => {
     const {basic, output} = setup();
     basic.reset(
       [
@@ -1495,7 +1504,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
       },
     );
   });
-  await check('instruction limits and cooperative batches', async () => {
+  addTestCase('instruction limits and cooperative batches', async () => {
     const {basic, output} = setup();
     let yields = 0;
     await assert.rejects(
@@ -1521,7 +1530,7 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     assert.equal((await basic.runAsync('10 PRINT "recovered"')).status, 'halted');
     assert.deepEqual(output, ['1\n', '2\n', 'recovered\n']);
   });
-  await check('replacement run isolates a pending scheduler', async () => {
+  addTestCase('replacement run isolates a pending scheduler', async () => {
     const {basic, output} = setup();
     let scheduled!: () => void;
     const ready = new Promise<void>((resolve) => {
@@ -1552,6 +1561,18 @@ export async function runLibraryAcceptance(api: Api, examplesDirectory: string):
     assert.deepEqual(basic.state, current);
     assert.deepEqual(output, ['old\n', 'new\n']);
   });
-  assert.deepEqual(completed, libraryAcceptanceCases);
+  assert.deepEqual(
+    cases.map(([name]) => name),
+    libraryAcceptanceCases,
+  );
+  return cases;
+}
+
+export async function runLibraryAcceptance(api: Api, examplesDirectory: string): Promise<string[]> {
+  const completed: string[] = [];
+  for (const [name, run] of defineLibraryAcceptanceCases(api, examplesDirectory)) {
+    await run();
+    completed.push(name);
+  }
   return completed;
 }

@@ -8,7 +8,6 @@ import {checkBaseballCli} from './check-baseball.ts';
 import {runProcess, runWithOpenInput} from '../subprocess.ts';
 import {
   checkChangeCli,
-  checkCompletedEduSystem30Cli,
   checkEduSystem30Cli,
   checkHurkleCli,
   checkLetterCli,
@@ -16,7 +15,8 @@ import {
   checkMatchesCli,
   checkStarsCli,
   checkTrapCli,
-  checkWaitingEduSystem30Cli,
+  completedEduSystem30CliChecks,
+  waitingEduSystem30CliChecks,
 } from './check-matches.ts';
 
 const quote = (path: string): string => `"${path.replaceAll('"', '""')}"`;
@@ -36,12 +36,12 @@ export const classicCliChecks = [
   ['EDUSYSTEM-30 23 Matches', checkEduSystem30Cli],
   ['LETTER', checkLetterCli],
   ['TRAP', checkTrapCli],
-  ['completed EDUSYSTEM-30 examples', checkCompletedEduSystem30Cli],
+  ...completedEduSystem30CliChecks,
   ['MATHD', checkMathdCli],
   ['STARS', checkStarsCli],
   ['HURKLE', checkHurkleCli],
   ['CHANGE', checkChangeCli],
-  ['EDUSYSTEM-30 examples waiting for input', checkWaitingEduSystem30Cli],
+  ...waitingEduSystem30CliChecks,
 ] as const;
 
 export async function checkClassicCliSession(
