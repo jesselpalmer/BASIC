@@ -72,11 +72,14 @@ def edu30(simulator, tape, *, space_parity=False):
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory)
         # The OS/8 port writes scratch blocks while compiling a RUN.
-        shutil.copyfile(tape, path / 'working.tu56')
+        working_tape = path / 'working.tu56'
+        shutil.copyfile(tape, working_tape)
+        if digest(working_tape.read_bytes()) != TAPE_SHA256:
+            raise ValueError('The working DECtape copy does not match the pinned EDUSYSTEM-30 SHA-256')
         (path / 'boot.ini').write_text(
             'set cpu 32k\nset tti 7b\nset tto 7b\n'
             + ('set tti space\n' if space_parity else '') +
-            'attach dt0 working.tu56\nboot dt0\n',
+            f'attach dt0 {working_tape.name}\nboot dt0\n',
             encoding='ascii',
         )
         with pexpect.spawn(
@@ -501,6 +504,8 @@ def main():
     game.add_argument('--litqz', action='store_true', help='Capture the LITQZ endings and STOP behavior')
     game.add_argument('--mathd', action='store_true', help='Capture the MATHD dice and retries')
     args = parser.parse_args()
+    if args.matches and not __debug__:
+        parser.error('--matches requires Python assertions (run without -O, -OO, or PYTHONOPTIMIZE)')
     simulator, tape = args.simulator.resolve(), args.tape.resolve()
     assert digest(tape.read_bytes()) == TAPE_SHA256
     root = Path(__file__).resolve().parents[2]

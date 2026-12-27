@@ -38,18 +38,25 @@ transcript SHA-256 matches the earlier capture of the same fixture.
 
 ## Reproduce
 
-Use Python with `pexpect`, SIMH PDP-8 built at commit
-`698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6`, and the archived tape named above.
-The script checks the source and tape hashes and gives each listing a
-disposable writable tape copy for compilation.
+From the repository root, use Python 3 with assertions enabled and `pexpect`
+(`python3 -m pip install pexpect==4.9.0` in an active virtual environment).
+Build `BIN/pdp8` at SIMH commit `698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6`
+and download the archived `edu30.tu56` tape linked above. The script checks the
+source and tape hashes and verifies each disposable writable tape copy before
+boot. [Pinned PDP-8 build instructions](edusystem50-tss8-reference.md#replay)
 
 ```sh
-python3 scripts/research/capture-edusystem30.py --matches \
-  --simulator /path/to/simh/BIN/pdp8 --tape /path/to/edu30.tu56 \
-  --output /tmp/23mtch-edusystem30-reference.json
-diff -u \
-  <(python3 -m json.tool docs/23mtch-edusystem30-reference.json) \
-  <(python3 -m json.tool /tmp/23mtch-edusystem30-reference.json)
+(
+  scratch=$(mktemp -d "${TMPDIR:-/tmp}/23mtch.XXXXXX") || exit 1
+  trap 'rm -rf "$scratch"' EXIT
+  python3 scripts/research/capture-edusystem30.py --matches \
+    --simulator /path/to/simh/BIN/pdp8 --tape /path/to/edu30.tu56 \
+    --output "$scratch/captured.json" &&
+    python3 -m json.tool --sort-keys \
+      docs/23mtch-edusystem30-reference.json "$scratch/expected.json" &&
+    python3 -m json.tool --sort-keys "$scratch/captured.json" "$scratch/actual.json" &&
+    diff -u "$scratch/expected.json" "$scratch/actual.json"
+)
 ```
 
 This run covers the two printed rounds, a third-round opening and a fresh
