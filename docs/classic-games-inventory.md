@@ -176,6 +176,10 @@ result; the unresolved rows and release blockers below remain authoritative.
 - **bull.bas:** the [source review](bull-source-review.md) records the printed
   Timeshared-8 conversion, transcription differences, and the overstruck end
   of the formula at label 1390.
+- **bullcow.bas:** the [BULCOW source review](bullcow-source-review.md) verifies
+  Geoff Wyvill's printed credit and records the scoring and output differences
+  and both sample outcomes. The original interpreter and historical replay
+  remain open.
 - **boat.bas:** the [source review](boat-source-review.md) records the tentative
   printed credit, changed calculations, reconstructed picture spacing and
   first preparation diagnostics across the public profiles. The original
