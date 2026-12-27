@@ -263,6 +263,11 @@ result; the unresolved rows and release blockers below remain authoritative.
   printed author and the DECUS catalog entries, documents transcription
   differences that affect card and bet output, and leaves the original
   interpreter and complete terminal replay open.
+- **qubic.bas:** the [source review](qubic-source-review.md) locates the listing
+  on page 176 and documents the shared label `0` and differences in board
+  initialization and move selection. The book tentatively traces QUBIC to G.E.
+  timesharing. The author, interpreter of the sample and historical replay
+  remain open.
 - **queen.bas:** the [source review](queen-source-review.md) confirms printed
   label 99999 and documents different move calculations and duplicated label
   3340 in the pin. The originating interpreter and historical replay remain
