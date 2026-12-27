@@ -390,6 +390,8 @@ The [recovered RNG transition](edusystem30-rng.md) uses exact words from the
 same archived build. The [bounded EDUSYSTEM-30 profile](edusystem30-profile.md)
 matches the archived game transcript through library, CLI and browser. The
 partial native path remains available for the raw and one-byte-corrected sources.
+A [separate archived run of the exact pinned listing](23mtch-edusystem30.md)
+records both sample rounds and compares its terminal output with the reviewed text.
 
 ## LETTER
 

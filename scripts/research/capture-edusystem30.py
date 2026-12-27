@@ -19,6 +19,8 @@ import pexpect
 
 SIMULATOR = '698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6'
 TAPE_SHA256 = '281c9c5f125996d3496c7118e4601e20c7f29320e4abc7626d26de01502a081a'
+RAW_MATCHES_FIXTURE = 'scripts/package/fixtures/classic/23mtch.bas'
+RAW_MATCHES_SHA256 = '6406621c19cfac9961d0b4fa36ba50d322f4697648b1021fe99cace6ef9d8896'
 FIXTURE = 'scripts/package/fixtures/classic/23mtch-corrected.bas'
 FIXTURE_SHA256 = '6e20090bfdebc2f4760baa7568d53d6a64e18310f2f9daf6e95a883666956364'
 REVIEWED_FIXTURE = 'scripts/package/fixtures/classic/23mtch-mar75-text.bas'
@@ -180,13 +182,11 @@ def capture_random_state(console):
     }
 
 
-def capture_game(console, source, joined_prompt, loss_message='I WON!! BETTER'):
-    for line in source.splitlines():
-        send_line(console, line)
+def play_matches(console, answers, joined_prompt):
     send_line(console, 'RUN')
     question = 'HOW MANY DO YOU TAKE' + ('' if joined_prompt else '\r\n') + '?'
     output = []
-    for answer in [*ANSWERS, REPLAY_PROBE_ANSWER]:
+    for answer in answers:
         console.expect_exact(question)
         output.append(console.before + question)
         send_line(console, str(answer))
@@ -196,7 +196,10 @@ def capture_game(console, source, joined_prompt, loss_message='I WON!! BETTER'):
     console.sendcontrol('c')
     console.expect_exact('READY')
 
-    transcript = normalize(''.join(output))
+    return normalize(''.join(output))
+
+
+def summarize_matches(transcript, loss_message):
     counts = [int(value) for value in re.findall(r'THERE ARE NOW (\d+) MATCHES', transcript)]
     moves = [int(value) for value in re.findall(r'I TOOK (\d+)', transcript)]
     retry = transcript.index('YOU CHEATED!')
@@ -212,6 +215,64 @@ def capture_game(console, source, joined_prompt, loss_message='I WON!! BETTER'):
         'invalidMoveRetried': 0,
         'stoppedDuringThirdRound': True,
         'transcriptSha256': digest(transcript.encode('ascii')),
+    }
+
+
+def load_matches(console, source):
+    for line in source.splitlines():
+        send_line(console, line)
+
+
+def capture_game(console, source, joined_prompt, loss_message='I WON!! BETTER'):
+    load_matches(console, source)
+    transcript = play_matches(console, [*ANSWERS, REPLAY_PROBE_ANSWER], joined_prompt)
+    return summarize_matches(transcript, loss_message)
+
+
+def capture_matches_comparison(simulator, tape, root):
+    reference = json.loads((root / 'docs/edusystem30-reference.json').read_text(encoding='ascii'))
+    rng_choices = [int(3 * Decimal(value)) + 1 for value in reference['rng']['printedRnd0'][:6]]
+    variants = {}
+    for name, fixture, sha256, joined, loss in [
+        ('pinned', RAW_MATCHES_FIXTURE, RAW_MATCHES_SHA256, False, 'I WON!! BETTER'),
+        ('reviewedMar75', REVIEWED_FIXTURE, REVIEWED_SHA256, True, 'I WON!!! BETTER'),
+    ]:
+        source = (root / fixture).read_bytes()
+        assert digest(source) == sha256
+        with edu30(simulator, tape) as console:
+            load_matches(console, source.decode('ascii'))
+            transcript = play_matches(console, [*ANSWERS, REPLAY_PROBE_ANSWER], joined)
+            fresh_run = play_matches(console, [REPLAY_PROBE_ANSWER], joined)
+
+        game = summarize_matches(transcript, loss)
+        assert game['computerMoves'][5:] == rng_choices
+        assert '?0\nYOU CHEATED!' in transcript
+        separator = '' if joined else '\n'
+        assert transcript.count(f'HOW MANY DO YOU TAKE{separator}?') == len(ANSWERS) + 2
+        turn = rf'I TOOK ([1-3]) \.\.\.{separator}THERE ARE NOW ([0-9]+) MATCHES\.'
+        assert len(re.findall(turn, transcript)) == len(game['computerMoves'])
+        assert re.findall(turn, fresh_run) == [('1', '20')]
+        variants[name] = {
+            'fixture': fixture,
+            'fixtureSha256': sha256,
+            **game,
+            'transcript': transcript.split('\n'),
+            'freshRunWithOpeningTwo': {
+                'computerMove': rng_choices[0],
+                'remaining': 20,
+                'transcriptSha256': digest(fresh_run.encode('ascii')),
+            },
+        }
+
+    assert variants['reviewedMar75']['transcriptSha256'] == reference['game']['reviewedTranscriptSha256']
+    assert variants['pinned']['transcriptSha256'] != variants['reviewedMar75']['transcriptSha256']
+    return {
+        'schemaVersion': 1,
+        'simulatorCommit': SIMULATOR,
+        'tapeSha256': TAPE_SHA256,
+        'answers': ANSWERS,
+        'thirdRoundProbeAnswer': REPLAY_PROBE_ANSWER,
+        'variants': variants,
     }
 
 
@@ -434,6 +495,7 @@ def main():
     parser.add_argument('--tape', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     game = parser.add_mutually_exclusive_group()
+    game.add_argument('--matches', action='store_true', help='Compare exact pinned and reviewed 23MTCH')
     game.add_argument('--letter', action='store_true', help='Capture the LETTER replay')
     game.add_argument('--trap', action='store_true', help='Capture the TRAP replay and numeric INPUT')
     game.add_argument('--litqz', action='store_true', help='Capture the LITQZ endings and STOP behavior')
@@ -442,6 +504,10 @@ def main():
     simulator, tape = args.simulator.resolve(), args.tape.resolve()
     assert digest(tape.read_bytes()) == TAPE_SHA256
     root = Path(__file__).resolve().parents[2]
+    if args.matches:
+        evidence = capture_matches_comparison(simulator, tape, root)
+        args.output.write_text(json.dumps(evidence, indent=2) + '\n', encoding='ascii')
+        return
     if args.letter:
         letter = (root / LETTER_FIXTURE).read_bytes()
         assert digest(letter) == LETTER_FIXTURE_SHA256
