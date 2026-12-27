@@ -2,34 +2,63 @@
 
 The [March 1975 printing, pages 109–110](https://archive.decromancer.ca/bitsavers.org/pdf/dec/_Books/101_BASIC_Computer_Games_Mar75.pdf#page=109)
 credits Howard Kargman and explicitly identifies DIGITAL EduSystem 30. The
-description names DECUS BASIC 8-560 and instructs the operator to enter
+description lists the program as DECUS BASIC 8-560, singles out statements
+140 and 150 as specific to that system, and directs the operator to enter
 `NOLINE` before `RUN`.
 
 The [pinned transcription](../scripts/package/fixtures/classic/golf.bas)
-has SHA-256 `e6eb8ea402a4fab51cdd62de4d42ca33ced97c74fd0efcc9fd886ffe66f15fce`.
+has 3,545 bytes across 135 numbered lines and SHA-256
+`e6eb8ea402a4fab51cdd62de4d42ca33ced97c74fd0efcc9fd886ffe66f15fce`.
 The [reviewed listing](../scripts/package/fixtures/classic/golf-mar75-text.bas)
 has SHA-256 `b6a6f7810e7f648aaae559e150ece86360532d8d33d08478e2fbca49f4f10d50`.
 It restores the character input and constants at 130–150, the course
 distance array `A` at 380, 410 and 490, the bound `N(10)` at 440, the
-score subscript `M(Q,J)` at 1000, and the club-range multiplications at
-1140–1280. It also restores the printed PRINT separators and wording. The
-right edge of the directions question on line 120 is clipped. The printed
-sample supplies its ending, `N FOR NO`. The reviewed file separates adjacent
-tokens with spaces for readability. The archive capture removes those
-spaces outside quoted strings before entering each line.
+branch to 830 at line 800, the score subscript `M(Q,J)` at 1000, and the
+club-range multiplications at 1140–1280. It also restores the printed PRINT
+separators and wording. The right edge of the directions question on line 120
+is clipped. The printed sample supplies its ending, `N FOR NO`. The reviewed
+file separates adjacent tokens with spaces for readability. The archive
+capture removes those spaces outside quoted strings before entering each line.
 
-## Archived playthroughs
+## Pinned transcription on stock EDU30.SV
 
-The [reference capture](golf-edusystem30-reference.json) pins two completed
-two-hole games on stock EDU30.SV. With clock word 0, the game skips directions
+The capture boots the archived OS/8 DECtape, runs `R EDU30`, and verifies the
+`EDUSYSTEM-30` banner. It uses SIMH PDP-8 V4.0-0 at commit
+`698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6` and verifies the tape's SHA-256
+before booting a writable copy. [Archived DECtape](https://www.pdp8online.com/ftp/images/os8/edu30.tu56)
+
+The capture enters all 135 pinned lines exactly as written, sending a terminal
+carriage return after each line. `NOLINE` followed by `RUN` reports the following
+compiler diagnostics and returns to `READY` before the first game prompt.
+
+```text
+S1 140
+S1 150
+```
+
+The pinned lines compare `Z$` to `"Y"` and `"N"`. The printed listing compares
+`Z` to `#Y` and `#N` at the same labels. The pinned transcription is blocked
+at compilation on this archived interpreter.
+
+## Reviewed listing playthroughs
+
+The [reference capture](golf-edusystem30-reference.json) records an 18-hole
+game and two shorter games on the reviewed March 1975 listing. In the full
+course, clock word 0, `N` for directions, and one player produce **79 strokes
+against par 72**. The capture records each hole's par and player score. The
+terminal shows two traps, three extra trap prompts, the rough, and a shot
+sunk on hole 16. It prints `PLAYER NUMBER 1 SHOT 79 FOR 18 HOLES  PAR IS 72`
+and returns to `READY` after the final score.
+
+In the first two-hole game, clock word 0 skips directions
 when answered `N`, rejects five players, then finishes with 9 and 11 strokes
 for two players against par 9. It includes a shot in the rough. With clock
 word 660, answering `Y` displays directions, and the round includes two
 traps, three extra trap prompts, water with a one-stroke message, and a sunk
 shot. The final total is 11 strokes against par 9. The capture excludes
 keyboard echo, the OS/8 banner, and the transition back to `READY`. The
-clock word makes each capture reproducible; the book's five-hole example
-does not identify its clock word.
+capture sets the clock word at `RANDOMIZE` for reproducible runs. The book's
+five-hole example does not identify its clock word.
 
 ## Prerequisite evidence
 
@@ -60,7 +89,7 @@ work.
 The reviewed listing runs through the library, portable CLI/editor and
 [browser playground](https://basic-playground-rho.vercel.app/) under
 `edusystem-30-mark`. Choose **GOLF** and answer N to skip directions, or Y
-to display them. The verified playthroughs cover two-hole games.
+to display them. The application acceptance replays the two two-hole games.
 
 ```sh
 python3 scripts/research/capture-edusystem30-golf.py \

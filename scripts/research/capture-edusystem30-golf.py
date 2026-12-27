@@ -1,4 +1,4 @@
-"""Capture the reviewed GOLF listing and prerequisite probes from archived EDU30.SV."""
+"""Capture both GOLF listings and prerequisite probes from archived EDU30.SV."""
 
 import argparse
 import json
@@ -11,6 +11,7 @@ from pathlib import Path
 SOURCE_SHA256 = 'b6a6f7810e7f648aaae559e150ece86360532d8d33d08478e2fbca49f4f10d50'
 RAW_SHA256 = 'e6eb8ea402a4fab51cdd62de4d42ca33ced97c74fd0efcc9fd886ffe66f15fce'
 TAPE_FLUSH = 'DT0: writing buffer to file: working.tu56\n'
+BANNER = 'EDUSYSTEM-30\r\n\r\n'
 DIRECTIONS = 'DO YOU WANT DIRECTIONS Y FOR YES N FOR NO\r\n'
 PLAYERS = 'HOW MANY PLAYERS ARE PLAYING TODAY?'
 HOLES = 'HOW MANY HOLES UP TO 18 DO YOU WANT TO PLAY?\r\n?'
@@ -39,6 +40,22 @@ RUNS = [
                     'YOU LOSE 1 STROKE', 'YOU SUNK THE SHOT'],
     },
 ]
+FULL_COURSE = {
+    'name': 'one player over all 18 holes',
+    'clockWord': 0,
+    'instructions': 'N',
+    'players': ['1'],
+    'holes': '18',
+    'clubs': (
+        '139 1159 1379 39 1188889 139 1889 159 1139 '
+        '169 1139 139 39 1389 1159 37 119 139'
+    ).replace(' ', ''),
+    'strokes': [79],
+    'par': 72,
+    'markers': ['IN TRAP', 'STILL IN TRAP', 'IN ROUGH', 'YOU SUNK THE SHOT'],
+}
+HOLE_PARS = [4, 5, 4, 3, 4, 4, 3, 4, 5, 4, 5, 4, 3, 4, 5, 3, 4, 4]
+HOLE_STROKES = [5, 5, 6, 3, 7, 5, 6, 5, 4, 4, 5, 3, 4, 5, 4, 2, 3, 3]
 PROBES = [
     ('marked character literals', [
         '10 PRINT #A;#J;#K;#N;#Q;#T;#Y;#Z',
@@ -115,6 +132,17 @@ def start(console, shared, lines):
         shared['send_line'](console, line)
 
 
+def capture_raw_rejection(console, shared, source):
+    start(console, shared, source.splitlines())
+    shared['send_line'](console, 'NOLINE')
+    console.expect_exact('READY')
+    shared['send_line'](console, 'RUN')
+    console.expect_exact(BANNER)
+    output = after_ready(console, shared)
+    assert output == 'S1 140\nS1 150\n', repr(output)
+    return output
+
+
 def capture_game(console, shared, source, run):
     send_line = shared['send_line']
     start(console, shared, map(compact, source.splitlines()))
@@ -130,8 +158,10 @@ def capture_game(console, shared, source, run):
     command('break 02755')
     console.sendline('continue')
     console.expect_exact('continue\r\n')
-    console.delaybeforesend = 0.05
+    # SIMH echoes CONTINUE before the guest console can read the next command.
+    console.delaybeforesend = 0.25
     send_line(console, 'RUN')
+    console.delaybeforesend = 0.05
     console.expect_exact('Breakpoint, PC: 02755')
     console.expect_exact('sim> ')
     command(f"deposit 7471 {run['clockWord']:o}")
@@ -145,7 +175,8 @@ def capture_game(console, shared, source, run):
     chunks = [DIRECTIONS]
     prompts = [PLAYERS] * len(run['players']) + [HOLES] + ['?'] * len(run['clubs'])
     answers = [*run['players'], run['holes'], *run['clubs']]
-    for prompt, answer in zip(prompts, answers, strict=True):
+    assert len(prompts) == len(answers)
+    for prompt, answer in zip(prompts, answers):
         console.expect_exact(prompt)
         chunks.append(console.before + prompt)
         send_line(console, answer)
@@ -160,7 +191,7 @@ def capture_game(console, shared, source, run):
     assert all(marker in output for marker in run['markers']), output
     if run['instructions'] == 'N':
         assert 'DIRECTIONS FOR GOLF' not in output, output
-    return {
+    result = {
         'name': run['name'],
         'clockWord': run['clockWord'],
         'answers': [run['instructions'], *answers],
@@ -168,12 +199,24 @@ def capture_game(console, shared, source, run):
         'par': run['par'],
         'outputSha256': shared['digest'](output.encode('ascii')),
     }
+    return result, output
+
+
+def verify_full_course(result, output):
+    hole_pars = re.findall(r'^HOLE NUMBER (\d+) IS \d+ YARDS PAR (\d+) $', output, re.M)
+    hole_strokes = re.findall(r'^ (\d+) STROKES FOR HOLE NUMBER (\d+) FOR PLAYER 1 $', output, re.M)
+    assert hole_pars == [(str(hole), str(par)) for hole, par in enumerate(HOLE_PARS, 1)], output
+    assert hole_strokes == [
+        (str(strokes), str(hole)) for hole, strokes in enumerate(HOLE_STROKES, 1)
+    ], output
+    assert result['par'] == sum(HOLE_PARS) and result['strokes'] == [sum(HOLE_STROKES)]
+    return {**result, 'holePars': HOLE_PARS, 'holeStrokes': HOLE_STROKES}
 
 
 def capture_probe(console, shared, name, lines, expected):
     start(console, shared, lines)
     shared['send_line'](console, 'RUN')
-    console.expect_exact('EDUSYSTEM-30\r\n\r\n')
+    console.expect_exact(BANNER)
     output = after_ready(console, shared)
     assert output == expected, (name, repr(output))
     return {'name': name, 'source': '\n'.join(lines), 'output': output}
@@ -212,8 +255,16 @@ def main():
         with shared['edu30'](simulator, tape) as console:
             return capture_game(console, shared, reviewed.decode('ascii'), run)
 
+    def capture_raw():
+        with shared['edu30'](simulator, tape) as console:
+            return capture_raw_rejection(console, shared, raw.decode('ascii'))
+
     with ThreadPoolExecutor(max_workers=len(RUNS)) as pool:
-        runs = list(pool.map(capture, RUNS))
+        raw_rejection = pool.submit(capture_raw)
+        course = pool.submit(capture, FULL_COURSE)
+        runs = [result for result, _ in pool.map(capture, RUNS)]
+        raw_diagnostic = raw_rejection.result()
+        full_course = verify_full_course(*course.result())
     probes, parity = [], []
     for name, source, output in PROBES:
         with shared['edu30'](simulator, tape) as console:
@@ -226,8 +277,10 @@ def main():
         'simulatorCommit': shared['SIMULATOR'],
         'tapeSha256': shared['TAPE_SHA256'],
         'rawFixtureSha256': RAW_SHA256,
+        'rawDiagnostic': raw_diagnostic,
         'fixtureSha256': SOURCE_SHA256,
         'runs': runs,
+        'fullCourse': full_course,
         'probes': probes,
         'characterInputParity': {'source': '\n'.join(PARITY_SOURCE), 'answer': 'N', 'runs': parity},
     }, indent=2) + '\n', encoding='ascii')
