@@ -45,10 +45,9 @@ Run from the repository root in Bash or Zsh. On macOS the capture was run with
 the Python command.
 
 ```sh
-python3 scripts/research/capture-edusystem30-letter.py \
-  --simulator /path/to/simh/BIN/pdp8 --tape /path/to/edu30.tu56 \
-  --output /tmp/letter-edusystem30-rounds-reference.json
-diff -u \
-  <(python3 -m json.tool docs/letter-edusystem30-rounds-reference.json) \
-  <(python3 -m json.tool /tmp/letter-edusystem30-rounds-reference.json)
+letter_replay_dir=$(mktemp -d "${TMPDIR:-/tmp}/letter-edusystem30.XXXXXX") &&
+  python3 scripts/research/capture-edusystem30-letter.py \
+    --simulator /path/to/simh/BIN/pdp8 --tape /path/to/edu30.tu56 \
+    --output "$letter_replay_dir/reference.json" &&
+  diff -u docs/letter-edusystem30-rounds-reference.json "$letter_replay_dir/reference.json"
 ```
