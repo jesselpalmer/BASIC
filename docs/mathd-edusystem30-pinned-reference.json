@@ -1,0 +1,9 @@
+{
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "tapeSha256": "281c9c5f125996d3496c7118e4601e20c7f29320e4abc7626d26de01502a081a",
+  "fixtureSha256": "0bd1003eeffa08a8d6dd35ef125de3e067611bcbee9c913c593f80e7217efe9e",
+  "clockWords": [2, 4, 2, 1, 3, 1, 3, 4],
+  "faces": [1, 6, 2, 5, 3, 4, 1, 2],
+  "answers": ["7", "0", "7", "0", "0"],
+  "outputSha256": "66694c67cff2fba2997e9ac87d5172d0d70504e8ce2c8c22aadf9f03b63aa756"
+}
