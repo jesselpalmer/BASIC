@@ -210,6 +210,10 @@ result; the unresolved rows and release blockers below remain authoritative.
 - **furs.bas:** the [source review](furs-source-review.md) verifies the printed
   credit and records differences in price calculations, replay and itemized
   output. The original interpreter and historical replay remain open.
+- **guner1.bas:** the [source review](guner1-source-review.md) verifies the
+  separate moving-target listing and its Lexington High School conversion
+  credit, records the printed output differences, and documents preparation
+  across the public profiles. The historical interpreter and replay remain open.
 - **hang.bas:** the [source review](hang-source-review.md) verifies the printed
   credits and records changes to word selection, letter extraction and drawing
   in the pin. A related DECUS edition targets RSTS. The book's interpreter
