@@ -236,6 +236,9 @@ def capture_parity(console, shared, space):
 
 
 def main():
+    if not __debug__:
+        raise SystemExit('GOLF capture requires assertions. Run Python without optimization.')
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--simulator', type=Path, required=True)
     parser.add_argument('--tape', type=Path, required=True)

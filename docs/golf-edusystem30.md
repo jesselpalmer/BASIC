@@ -9,23 +9,31 @@ description lists the program as DECUS BASIC 8-560, singles out statements
 The [pinned transcription](../scripts/package/fixtures/classic/golf.bas)
 has 3,545 bytes across 135 numbered lines and SHA-256
 `e6eb8ea402a4fab51cdd62de4d42ca33ced97c74fd0efcc9fd886ffe66f15fce`.
-The [reviewed listing](../scripts/package/fixtures/classic/golf-mar75-text.bas)
+The [reviewed transcription](../scripts/package/fixtures/classic/golf-mar75-text.bas)
 has SHA-256 `b6a6f7810e7f648aaae559e150ece86360532d8d33d08478e2fbca49f4f10d50`.
 It restores the character input and constants at 130–150, the course
 distance array `A` at 380, 410 and 490, the bound `N(10)` at 440, the
 branch to 830 at line 800, the score subscript `M(Q,J)` at 1000, and the
-club-range multiplications at 1140–1280. It also restores the printed PRINT
+club-range multiplications at 1140–1280. It restores the printed `PRINT`
 separators and wording. The right edge of the directions question on line 120
-is clipped. The printed sample supplies its ending, `N FOR NO`. The reviewed
-file separates adjacent tokens with spaces for readability. The archive
-capture removes those spaces outside quoted strings before entering each line.
+is clipped. The printed sample supplies its ending, `N FOR NO`.
+
+On page 110, line 270 has seven spaces between `YARDS` and `GOOD`, and line
+910 has two between `GREEN` and `CHOSE`. The reviewed fixture retains six
+spaces and one space at those locations, respectively. The playthrough output
+hashes reflect the reviewed fixture. For readability, the fixture also
+separates adjacent tokens with spaces outside quoted strings. The capture
+removes those spaces before loading the reviewed fixture.
 
 ## Pinned transcription on stock EDU30.SV
 
 The capture boots the archived OS/8 DECtape, runs `R EDU30`, and verifies the
-`EDUSYSTEM-30` banner. It uses SIMH PDP-8 V4.0-0 at commit
-`698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6` and verifies the tape's SHA-256
-before booting a writable copy. [Archived DECtape](https://www.pdp8online.com/ftp/images/os8/edu30.tu56)
+`EDUSYSTEM-30` banner. It uses SIMH PDP-8 V4.0-0 built from commit
+`698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6`. Before booting a writable copy,
+it verifies the tape's SHA-256 is
+`281c9c5f125996d3496c7118e4601e20c7f29320e4abc7626d26de01502a081a`.
+[SIMH source archive](https://codeload.github.com/simh/simh/tar.gz/698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6)
+[Archived DECtape](https://www.pdp8online.com/ftp/images/os8/edu30.tu56)
 
 The capture enters all 135 pinned lines exactly as written, sending a terminal
 carriage return after each line. `NOLINE` followed by `RUN` reports the following
@@ -91,8 +99,24 @@ The reviewed listing runs through the library, portable CLI/editor and
 `edusystem-30-mark`. Choose **GOLF** and answer N to skip directions, or Y
 to display them. The application acceptance replays the two two-hole games.
 
+## Reproduce the archive capture
+
+Use Python 3 with `pexpect` installed (`python3 -m pip install pexpect`) and
+assertions enabled. The capture rejects optimization enabled by `-O`, `-OO`,
+or `PYTHONOPTIMIZE`. From the repository root, substitute your paths to the
+pinned SIMH PDP-8 executable and `edu30.tu56`. Each run writes to a fresh
+temporary directory. The comparison runs only after the capture and both JSON
+normalization steps succeed.
+
 ```sh
-python3 scripts/research/capture-edusystem30-golf.py \
-  --simulator /path/to/simh/BIN/pdp8 --tape /path/to/edu30.tu56 \
-  --output /tmp/golf-edusystem30-reference.json
+(
+  capture_dir=$(mktemp -d "${TMPDIR:-/tmp}/golf-edusystem30.XXXXXXXX") || exit
+  trap 'rm -r "$capture_dir"' EXIT
+  python3 scripts/research/capture-edusystem30-golf.py \
+    --simulator /path/to/simh/BIN/pdp8 --tape /path/to/edu30.tu56 \
+    --output "$capture_dir/captured.json" &&
+  python3 -m json.tool --sort-keys docs/golf-edusystem30-reference.json "$capture_dir/expected.json" &&
+  python3 -m json.tool --sort-keys "$capture_dir/captured.json" "$capture_dir/actual.json" &&
+  diff -u "$capture_dir/expected.json" "$capture_dir/actual.json"
+)
 ```
