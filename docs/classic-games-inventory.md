@@ -180,6 +180,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   printed credit, changed calculations, reconstructed picture spacing and
   first preparation diagnostics across the public profiles. The original
   interpreter and historical replay remain open.
+- **bomber.bas:** the [source review](bomber-source-review.md) verifies David
+  Sherman's printed credit and documents changed dispatch targets, the duplicate
+  label 260 in the pin and the flak calculation. The original interpreter and
+  historical replay remain open.
 - **boxing.bas:** the [source review](boxing-source-review.md) verifies Jesse
   Lynch's printed credit and records differences in the loop variable, jab
   calculation and output. The original interpreter and historical replay

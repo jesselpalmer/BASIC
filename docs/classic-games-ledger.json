@@ -781,10 +781,12 @@
         "title": "BOMBER",
         "referencePage": 45,
         "dialectHint": "Unclear, supports ELSE",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 46
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
+      "reviewRecord": "bomber-source-review.md#bomber-source-review",
       "dialectStatus": "unverified",
       "verifiedDialect": null,
       "observedFeatureLabels": {
