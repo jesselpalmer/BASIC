@@ -20,6 +20,9 @@ GAMES = [
 
 
 def main():
+    if not __debug__:
+        raise SystemExit('NUMBER capture requires Python with assertions enabled.')
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--simulator', type=Path, required=True)
     parser.add_argument('--tape', type=Path, required=True)

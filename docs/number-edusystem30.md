@@ -30,19 +30,21 @@ the literal `.5`. The project’s library, CLI/editor and browser evidence uses
 the reviewed text. The raw result establishes the two stock interpreter paths
 on the named dialect. The exact executable revision of the book session is unknown.
 
-To reproduce from the repository root, use Python 3 with `pexpect` installed
-(`python3 -m pip install pexpect` in an active virtual environment) and `jq`.
+To reproduce from the repository root, use Python 3 with assertions enabled,
+`pexpect` installed (`python3 -m pip install pexpect` in an active virtual
+environment), and `jq`.
 Download [`edu30.tu56` from PDP-8 Online][tape]. The capture validates its
 SHA-256, recorded in both reference files. Follow the [PDP-8 build instructions](edusystem50-tss8-reference.md#replay)
 to build `BIN/pdp8` from SIMH commit `698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6`.
 
 ```sh
+number_replay_dir=$(mktemp -d) &&
 python3 scripts/research/capture-edusystem30-number.py \
   --simulator /path/to/simh/BIN/pdp8 --tape /path/to/edu30.tu56 \
-  --source pinned --output /tmp/number-edusystem30-pinned-reference.json
-jq -S . docs/number-edusystem30-pinned-reference.json > /tmp/number-expected.json
-jq -S . /tmp/number-edusystem30-pinned-reference.json > /tmp/number-captured.json
-diff -u /tmp/number-expected.json /tmp/number-captured.json
+  --source pinned --output "$number_replay_dir/replay.json" &&
+jq -S . docs/number-edusystem30-pinned-reference.json > "$number_replay_dir/expected.json" &&
+jq -S . "$number_replay_dir/replay.json" > "$number_replay_dir/captured.json" &&
+diff -u "$number_replay_dir/expected.json" "$number_replay_dir/captured.json"
 ```
 
 Use `--source reviewed` and compare with the reviewed reference to reproduce
