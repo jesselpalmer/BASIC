@@ -1,0 +1,23 @@
+{
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "tapeSha256": "281c9c5f125996d3496c7118e4601e20c7f29320e4abc7626d26de01502a081a",
+  "fixtureSha256": "a7b881e91d474194732766ee4f6bc42ba6d6af76d8e4fb122fd2a1f9a1380b23",
+  "answers": [
+    "1",
+    "23",
+    "BAD",
+    "20",
+    "30,40",
+    "0,20",
+    "23,23",
+    "0,0",
+    "0,0",
+    "0,0",
+    "0,0",
+    "0,0",
+    "0,0",
+    "37,37"
+  ],
+  "roundOutcomes": ["YOU GOT IT!!!", "SORRY. THAT'S 6 GUESSES. NUMBER WAS 27", "YOU GOT IT!!!"],
+  "outputSha256": "1a27bb23255e8aba6d4a2fe08b7ce8441f04e829458d232d3fdc4f327272cedb"
+}
