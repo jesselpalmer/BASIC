@@ -254,226 +254,102 @@ export async function checkChangeCli(executable: string, directory: string): Pro
   assert.deepEqual(JSON.parse(readFileSync(saved, 'utf8')), document);
 }
 
-export function checkCompletedEduSystem30Cli(executable: string, directory: string): void {
-  checkCompletedGame(executable, directory, 'litqz', litqzSource, litqzRounds, assertLitqzOutput);
-  checkCompletedGame(
-    executable,
-    directory,
-    'number',
-    numberSource,
-    numberGames,
-    assertNumberOutput,
-  );
-  checkCompletedGame(
-    executable,
-    directory,
-    'chemst',
-    chemstSource,
-    [chemstGame, chemstGame],
-    assertChemstOutput,
-  );
-  checkCompletedGame(executable, directory, 'diamnd', diamndSource, diamndRuns, assertDiamndOutput);
-  checkCompletedGame(executable, directory, 'even', evenSource, evenRuns, assertEvenOutput);
-  checkCompletedGame(
-    executable,
-    directory,
-    'blkjak',
-    blkjakSource,
-    blkjakRuns,
-    assertBlkjakOutput,
-    {dialect: blkjakOptions.dialect, entropy: () => blkjakEntropy},
-  );
-  checkCompletedGame(executable, directory, 'golf', golfSource, golfRuns, assertGolfOutput, {
+export const completedEduSystem30CliChecks = [
+  completedGame('litqz', litqzSource, litqzRounds, assertLitqzOutput),
+  completedGame('number', numberSource, numberGames, assertNumberOutput),
+  completedGame('chemst', chemstSource, [chemstGame, chemstGame], assertChemstOutput),
+  completedGame('diamnd', diamndSource, diamndRuns, assertDiamndOutput),
+  completedGame('even', evenSource, evenRuns, assertEvenOutput),
+  completedGame('blkjak', blkjakSource, blkjakRuns, assertBlkjakOutput, {
+    dialect: blkjakOptions.dialect,
+    entropy: () => blkjakEntropy,
+  }),
+  completedGame('golf', golfSource, golfRuns, assertGolfOutput, {
     dialect: golfOptions.dialect,
     entropy: ({clockWord}) => clockWord / 4096,
-  });
-  checkCompletedGame(executable, directory, 'chomp', chompSource, chompRuns, assertChompOutput);
-  checkCompletedGame(executable, directory, 'buzzwd', buzzwdSource, buzzwdRuns, assertBuzzwdOutput);
-  checkCompletedGame(
-    executable,
-    directory,
-    'tower',
-    towerSource,
-    towerRuns,
-    assertTowerOutput,
-    towerOptions,
-  );
-  checkCompletedGame(executable, directory, 'slots', slotsSource, slotsRuns, assertSlotsOutput, {
+  }),
+  completedGame('chomp', chompSource, chompRuns, assertChompOutput),
+  completedGame('buzzwd', buzzwdSource, buzzwdRuns, assertBuzzwdOutput),
+  completedGame('tower', towerSource, towerRuns, assertTowerOutput, towerOptions),
+  completedGame('slots', slotsSource, slotsRuns, assertSlotsOutput, {
     dialect: slotsOptions.dialect,
     entropy: () => slotsEntropy,
-  });
-  checkCompletedGame(
-    executable,
-    directory,
-    'reverse',
-    reverseSource,
-    reverseRuns,
-    assertReverseOutput,
-    {
-      dialect: reverseOptions.dialect,
-      entropy: (run) => run.clockWord / 4096,
-    },
-  );
-  checkCompletedGame(executable, directory, 'even1', even1Source, even1Runs, assertEven1Output, {
+  }),
+  completedGame('reverse', reverseSource, reverseRuns, assertReverseOutput, {
+    dialect: reverseOptions.dialect,
+    entropy: (run) => run.clockWord / 4096,
+  }),
+  completedGame('even1', even1Source, even1Runs, assertEven1Output, {
     dialect: even1Options.dialect,
     entropy: () => even1Entropy,
-  });
-  for (const run of calndrRuns) {
+  }),
+  ...calndrRuns.map((run) => {
     const round = {...run, answers: []};
-    checkCompletedGame(
-      executable,
-      directory,
+    return completedGame(
       `calndr-${run.year}`,
-      calndrProgram(run),
+      () => calndrProgram(run),
       [round, round],
       assertCalndrOutput,
     );
-  }
-  checkCompletedGame(executable, directory, 'chief', chiefSource, chiefRuns, assertChiefOutput, {
+  }),
+  completedGame('chief', chiefSource, chiefRuns, assertChiefOutput, {
     dialect: 'edusystem-30-mark',
-  });
-  checkCompletedGame(executable, directory, 'hi-lo', hiLoSource, hiLoRuns, assertHiLoOutput, {
+  }),
+  completedGame('hi-lo', hiLoSource, hiLoRuns, assertHiLoOutput, {
     dialect: 'edusystem-30-mark',
     entropy: (run) => run.clockWord / 4096,
-  });
-  checkCompletedGame(
-    executable,
-    directory,
-    'hmrabi',
-    hmrabiSource,
-    hmrabiRuns,
-    assertHmrabiOutput,
-    {
-      dialect: hmrabiOptions.dialect,
-      entropy: ({clockWord}) => clockWord / 4096,
-    },
-  );
-  checkCompletedGame(executable, directory, 'nim', nimSource, nimRuns, assertNimOutput, {
+  }),
+  completedGame('hmrabi', hmrabiSource, hmrabiRuns, assertHmrabiOutput, {
+    dialect: hmrabiOptions.dialect,
+    entropy: ({clockWord}) => clockWord / 4096,
+  }),
+  completedGame('nim', nimSource, nimRuns, assertNimOutput, {
     dialect: nimOptions.dialect,
     entropy: ({clockWord}) => clockWord / 4096,
-  });
-  checkCompletedGame(
-    executable,
-    directory,
-    'salvo1',
-    salvo1Source,
-    salvo1Runs,
-    assertSalvo1Output,
-    {
-      dialect: salvo1Options.dialect,
-      entropy: ({clockWord}) => clockWord / 4096,
-    },
-  );
-  checkCompletedGame(executable, directory, 'cube', cubeSource, cubeRuns, assertCubeOutput);
-  checkCompletedGame(executable, directory, 'craps', crapsSource, crapsRuns, assertCrapsOutput, {
+  }),
+  completedGame('salvo1', salvo1Source, salvo1Runs, assertSalvo1Output, {
+    dialect: salvo1Options.dialect,
+    entropy: ({clockWord}) => clockWord / 4096,
+  }),
+  completedGame('cube', cubeSource, cubeRuns, assertCubeOutput),
+  completedGame('craps', crapsSource, crapsRuns, assertCrapsOutput, {
     dialect: crapsOptions.dialect,
     entropy: ({clockWord}) => clockWord / 4096,
-  });
-  checkCompletedGame(executable, directory, 'train', trainSource, trainRuns, assertTrainOutput, {
+  }),
+  completedGame('train', trainSource, trainRuns, assertTrainOutput, {
     dialect: trainOptions.dialect,
     entropy: ({clockWord}) => clockWord / 4096,
-  });
-  checkCompletedGame(
-    executable,
-    directory,
-    'rockt1',
-    rockt1Source,
-    rockt1Runs,
-    assertRockt1Output,
-    {dialect: 'edusystem-30-mark'},
-  );
-  checkCompletedGame(
-    executable,
-    directory,
-    'rocksp',
-    rockspSource,
-    rockspRuns,
-    assertRockspOutput,
-    {dialect: 'edusystem-30', entropy: (run) => run.clockWord / 4096},
-  );
-  checkCompletedGame(
-    executable,
-    directory,
-    '3dplot',
-    plotSource,
-    [{answers: []}, {answers: []}],
-    assertPlotOutput,
-  );
-  checkCompletedGame(executable, directory, 'gomoko', gomokoSource, gomokoRuns, assertGomokoOutput);
-  checkCompletedGame(
-    executable,
-    directory,
-    'amazin',
-    amazinSource,
-    amazinRuns,
-    assertAmazinOutput,
-    {
-      dialect: amazinOptions.dialect,
-      entropy: ({clockWord}) => clockWord / 4096,
-    },
-  );
-}
+  }),
+  completedGame('rockt1', rockt1Source, rockt1Runs, assertRockt1Output, {
+    dialect: 'edusystem-30-mark',
+  }),
+  completedGame('rocksp', rockspSource, rockspRuns, assertRockspOutput, {
+    dialect: 'edusystem-30',
+    entropy: (run) => run.clockWord / 4096,
+  }),
+  completedGame('3dplot', plotSource, [{answers: []}, {answers: []}], assertPlotOutput),
+  completedGame('gomoko', gomokoSource, gomokoRuns, assertGomokoOutput),
+  completedGame('amazin', amazinSource, amazinRuns, assertAmazinOutput, {
+    dialect: amazinOptions.dialect,
+    entropy: ({clockWord}) => clockWord / 4096,
+  }),
+] as const;
 
-export async function checkWaitingEduSystem30Cli(
-  executable: string,
-  directory: string,
-): Promise<void> {
-  await checkWaitingGame(
-    executable,
-    directory,
-    'guess',
-    guessSource,
-    guessRuns,
-    20,
-    assertGuessOutput,
-  );
-  await checkWaitingGame(
-    executable,
-    directory,
-    'batnum',
-    batnumSource,
-    batnumRuns,
-    340,
-    assertBatnumOutput,
-  );
-  await checkWaitingGame(
-    executable,
-    directory,
-    'rocket',
-    rocketSource,
-    rocketRuns,
-    21,
-    assertRocketOutput,
-  );
-  await checkWaitingGame(
-    executable,
-    directory,
-    'kinema',
-    kinemaSource,
-    kinemaRuns,
-    500,
-    assertKinemaOutput,
-  );
-  await checkWaitingGame(
-    executable,
-    directory,
-    'bounce',
-    bounceSource,
-    bounceRuns,
-    136,
-    assertBounceOutput,
-  );
-  await checkWaitingGame(
-    executable,
-    directory,
+export const waitingEduSystem30CliChecks = [
+  waitingGame('guess', guessSource, guessRuns, 20, assertGuessOutput),
+  waitingGame('batnum', batnumSource, batnumRuns, 340, assertBatnumOutput),
+  waitingGame('rocket', rocketSource, rocketRuns, 21, assertRocketOutput),
+  waitingGame('kinema', kinemaSource, kinemaRuns, 500, assertKinemaOutput),
+  waitingGame('bounce', bounceSource, bounceRuns, 136, assertBounceOutput),
+  waitingGame(
     'mugwump',
     mugwumpSource,
     mugwumpRuns,
     300,
     assertMugwumpOutput,
     () => mugwumpEntropy,
-  );
-}
+  ),
+] as const;
 
 function capturedCliArgs<Round>(
   executable: string,
@@ -495,104 +371,111 @@ function capturedCliArgs<Round>(
   return ['--preload', preload, executable];
 }
 
-async function checkWaitingGame<Round extends {readonly answers: readonly string[]}>(
-  executable: string,
-  directory: string,
+function waitingGame<Round extends {readonly answers: readonly string[]}>(
   name: string,
   source: string,
   runs: readonly Round[],
   inputLabel: number,
   assertOutput: (output: string, run: Round) => void,
   entropy?: (round: Round) => number,
-): Promise<void> {
-  const file = join(directory, `${name}-edusystem30.basic.json`);
-  const saved = join(directory, `${name}-edusystem30-copy.basic.json`);
-  const document = {format: 'basic-program', version: 1, dialect: eduSystem30Dialect, source};
-  writeFileSync(file, JSON.stringify(document));
-  const input = (run: Round) => run.answers.join('\n') + '\n';
-  const transcripts = runs.map((run) => {
-    const result = runProcess({
-      cwd: directory,
-      args: [...capturedCliArgs(executable, directory, name, [run], entropy), file],
-      input: input(run),
-      expectedStatus: 1,
+) {
+  async function check(executable: string, directory: string): Promise<void> {
+    const file = join(directory, `${name}-edusystem30.basic.json`);
+    const saved = join(directory, `${name}-edusystem30-copy.basic.json`);
+    const document = {format: 'basic-program', version: 1, dialect: eduSystem30Dialect, source};
+    writeFileSync(file, JSON.stringify(document));
+    const input = (run: Round) => run.answers.join('\n') + '\n';
+    const transcripts = runs.map((run) => {
+      const result = runProcess({
+        cwd: directory,
+        args: [...capturedCliArgs(executable, directory, name, [run], entropy), file],
+        input: input(run),
+        expectedStatus: 1,
+      });
+      assert.match(
+        result.stderr,
+        new RegExp(`^Line ${inputLabel}, column \\d+: Input ended before a value was received\\n$`),
+      );
+      assertOutput(result.stdout, run);
+      return result.stdout;
     });
-    assert.match(
-      result.stderr,
-      new RegExp(`^Line ${inputLabel}, column \\d+: Input ended before a value was received\\n$`),
-    );
-    assertOutput(result.stdout, run);
-    return result.stdout;
-  });
-  if (process.platform === 'win32') return;
-  let phase: 'start' | 'play' | 'stopped' | 'exit' = 'start';
-  const editor = await runWithOpenInput({
-    cwd: directory,
-    args: capturedCliArgs(executable, directory, name, runs.slice(-1), entropy),
-    onOutput(stdout, child) {
-      if (phase === 'start' && stdout.endsWith('>>> ')) {
-        phase = 'play';
-        child.stdin.write(
-          `LOAD "${file}"\nSAVE "${saved}"\nLOAD "${saved}"\nRUN\n${input(runs.at(-1)!)}`,
-        );
-      } else if (phase === 'play' && stdout.endsWith(transcripts.at(-1)!)) {
-        phase = 'stopped';
-        child.kill('SIGINT');
-      } else if (phase === 'stopped' && stdout.endsWith('\n>>> ')) {
-        phase = 'exit';
-        child.stdin.write('EXIT\n');
-      }
-    },
-  });
-  assert.equal(phase, 'exit', editor.stdout);
-  assert.equal(editor.status, 0);
-  assert.equal(editor.stderr, '');
-  assert.deepEqual(JSON.parse(readFileSync(saved, 'utf8')), document);
+    if (process.platform === 'win32') return;
+    let phase: 'start' | 'play' | 'stopped' | 'exit' = 'start';
+    const editor = await runWithOpenInput({
+      cwd: directory,
+      args: capturedCliArgs(executable, directory, name, runs.slice(-1), entropy),
+      onOutput(stdout, child) {
+        if (phase === 'start' && stdout.endsWith('>>> ')) {
+          phase = 'play';
+          child.stdin.write(
+            `LOAD "${file}"\nSAVE "${saved}"\nLOAD "${saved}"\nRUN\n${input(runs.at(-1)!)}`,
+          );
+        } else if (phase === 'play' && stdout.endsWith(transcripts.at(-1)!)) {
+          phase = 'stopped';
+          child.kill('SIGINT');
+        } else if (phase === 'stopped' && stdout.endsWith('\n>>> ')) {
+          phase = 'exit';
+          child.stdin.write('EXIT\n');
+        }
+      },
+    });
+    assert.equal(phase, 'exit', editor.stdout);
+    assert.equal(editor.status, 0);
+    assert.equal(editor.stderr, '');
+    assert.deepEqual(JSON.parse(readFileSync(saved, 'utf8')), document);
+  }
+  return [`EDUSYSTEM-30 ${name.toUpperCase()} waiting for input`, check] as const;
 }
 
-function checkCompletedGame<Round extends {readonly answers: readonly string[]}>(
-  executable: string,
-  directory: string,
+function completedGame<Round extends {readonly answers: readonly string[]}>(
   name: string,
-  source: string,
+  source: string | (() => string),
   rounds: readonly Round[],
   assertOutput: (output: string, round: Round) => void,
   options: {dialect: Dialect; entropy?: (round: Round) => number} = {dialect: eduSystem30Dialect},
-): void {
-  const file = join(directory, `${name}-edusystem30.basic.json`);
-  const saved = join(directory, `${name}-edusystem30-copy.basic.json`);
-  const document = {format: 'basic-program', version: 1, dialect: options.dialect, source};
-  writeFileSync(file, JSON.stringify(document));
-  const transcripts = rounds.map((round) => {
-    const result = runProcess({
-      cwd: directory,
-      args: [...capturedCliArgs(executable, directory, name, [round], options.entropy), file],
-      input: round.answers.join('\n') + '\n',
+) {
+  function check(executable: string, directory: string): void {
+    const file = join(directory, `${name}-edusystem30.basic.json`);
+    const saved = join(directory, `${name}-edusystem30-copy.basic.json`);
+    const document = {
+      format: 'basic-program',
+      version: 1,
+      dialect: options.dialect,
+      source: typeof source === 'string' ? source : source(),
+    };
+    writeFileSync(file, JSON.stringify(document));
+    const transcripts = rounds.map((round) => {
+      const result = runProcess({
+        cwd: directory,
+        args: [...capturedCliArgs(executable, directory, name, [round], options.entropy), file],
+        input: round.answers.join('\n') + '\n',
+      });
+      assert.equal(result.stderr, '');
+      assertOutput(result.stdout, round);
+      return result.stdout;
     });
-    assert.equal(result.stderr, '');
-    assertOutput(result.stdout, round);
-    return result.stdout;
-  });
-  const editor = runProcess({
-    cwd: directory,
-    args: capturedCliArgs(executable, directory, name, rounds, options.entropy),
-    input: [
-      `LOAD "${file}"`,
-      `SAVE "${saved}"`,
-      `LOAD "${saved}"`,
-      ...rounds.flatMap(({answers}) => ['RUN', ...answers]),
-      'EXIT',
-      '',
-    ].join('\n'),
-  });
-  assert.equal(editor.stderr, '');
-  let offset = 0;
-  for (const transcript of transcripts) {
-    const position = editor.stdout.indexOf(transcript, offset);
-    assert.ok(position >= offset, editor.stdout);
-    offset = position + transcript.length;
+    const editor = runProcess({
+      cwd: directory,
+      args: capturedCliArgs(executable, directory, name, rounds, options.entropy),
+      input: [
+        `LOAD "${file}"`,
+        `SAVE "${saved}"`,
+        `LOAD "${saved}"`,
+        ...rounds.flatMap(({answers}) => ['RUN', ...answers]),
+        'EXIT',
+        '',
+      ].join('\n'),
+    });
+    assert.equal(editor.stderr, '');
+    let offset = 0;
+    for (const transcript of transcripts) {
+      const position = editor.stdout.indexOf(transcript, offset);
+      assert.ok(position >= offset, editor.stdout);
+      offset = position + transcript.length;
+    }
+    assert.deepEqual(JSON.parse(readFileSync(saved, 'utf8')), document);
   }
-  assert.deepEqual(JSON.parse(readFileSync(saved, 'utf8')), document);
+  return [`completed EDUSYSTEM-30 ${name.toUpperCase()}`, check] as const;
 }
 
 /** Run both byte-pinned sources through the real executable, outside the checkout. */
