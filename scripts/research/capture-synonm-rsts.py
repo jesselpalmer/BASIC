@@ -1,4 +1,4 @@
-"""Replay complete reviewed/adapted SYNONM games on V4A-12 MA2 and V04B-17."""
+"""Replay SYNONM on archived RSTS BASIC-PLUS."""
 import argparse
 import json
 from pathlib import Path
@@ -14,7 +14,7 @@ PINNED_SHA256 = '81e0671eda626980ff0e80f59cb81d82426c46ffac1bbcd60e7cce6a6da1747
 V4B_DISK_SHA256 = '653dca363a376ba6a99a434cbacac7cd6ef050993db70184430544062802343f'
 
 
-def capture(console, boot, shared, source):
+def capture(console, boot, shared, source, *, preserve_stop=False):
     boot(console)
     enter, ready = shared['enter'], shared['READY']
     enter(console, 'NEW SYNONM')
@@ -52,42 +52,72 @@ def capture(console, boot, shared, source):
     output = ''.join(chunks).replace('\r\n', '\n')
     assert 'TRY AGAIN.' in output and output.count('**** A SYNONYM') == 2
     assert 'SYNONYM DRILL COMPLETED.' in output
-    # Stock STOP diagnostic is a monitor outcome, outside host program text.
-    output = re.sub(r'STOP at line 420 *\n', '', output)
+    if preserve_stop:
+        assert re.search(r'^STOP at line 420 *$', output, re.M), output
+    else:
+        # The reviewed/adapted oracle excludes the monitor's STOP notice.
+        output = re.sub(r'STOP at line 420 *\n', '', output)
     return {'turns': turns, 'output': output[:-1]}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--simulator', type=Path, required=True)
-    parser.add_argument('--v4a-disk', type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--v4a-disk', type=Path)
+    mode.add_argument('--pinned-v4b', action='store_true')
     parser.add_argument('--v4b-disk', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
+    if args.pinned_v4b and not __debug__:
+        parser.error('the pinned replay requires Python assertions')
     directory = Path(__file__).resolve().parent
-    v4a = runpy.run_path(str(directory / 'capture-life2-rsts.py'))
     v4b = runpy.run_path(str(directory / 'capture-nicoma-rsts.py'))
     shared = runpy.run_path(str(directory / 'capture-fipfop-rsts.py'))
-    digest = v4a['digest']
+    digest = v4b['digest']
     assert digest(args.v4b_disk.read_bytes()) == V4B_DISK_SHA256
     raw = (FIXTURES / 'synonm.bas').read_bytes()
     reviewed = (FIXTURES / 'synonm-mar75-text.bas').read_bytes()
     portable = (FIXTURES / 'synonm-ma2.bas').read_bytes()
     assert digest(raw) == PINNED_SHA256
 
-    def replay(disk, boot, source):
-        # RANDOMIZE omitted only for a reproducible archive default stream.
-        lines = source.decode('ascii').replace('RANDOMIZE:', '').splitlines()
+    def replay(disk, boot, source, *, pinned=False):
+        text = source.decode('ascii')
+        if not pinned:
+            # The existing reviewed/adapted comparison uses the default stream.
+            text = text.replace('RANDOMIZE:', '')
+        lines = text.splitlines()
         with tempfile.TemporaryDirectory(prefix='synonm-rsts-') as temporary:
             path = Path(temporary)
-            shutil.copyfile(disk, path / 'working.dsk')
+            working_disk = path / 'working.dsk'
+            shutil.copyfile(disk, working_disk)
+            if pinned and digest(working_disk.read_bytes()) != V4B_DISK_SHA256:
+                raise ValueError('the working RSTS V04B-17 disk does not match the pinned checksum')
             (path / 'boot.ini').write_text(shared['BOOT'], encoding='ascii')
             console = pexpect.spawn(str(args.simulator.resolve()), ['boot.ini'], cwd=path, encoding='ascii', timeout=25)
             try:
-                return capture(console, boot, shared, lines)
+                return capture(console, boot, shared, lines, preserve_stop=pinned)
             finally:
                 console.close(force=True)
 
+    if args.pinned_v4b:
+        captured = replay(args.v4b_disk, v4b['boot'], raw, pinned=True)
+        prompts = re.findall(r'WHAT IS A SYNONYM OF ([A-Z]+)', captured['output'])
+        assert len(prompts) == 13 and prompts[:4] == prompts[:1] * 4, prompts
+        words = prompts[3:]
+        assert len(set(words)) == 10, words
+        assert len(captured['turns']) == 13, captured['turns']
+        args.output.write_text(json.dumps({
+            'simulatorCommit': v4b['SIMULATOR'],
+            'system': v4b['BUILD'],
+            'v4bDiskSha256': V4B_DISK_SHA256,
+            'pinnedFixtureSha256': PINNED_SHA256,
+            'completedWords': words,
+            **captured,
+        }, indent=2) + '\n', encoding='ascii')
+        return
+
+    v4a = runpy.run_path(str(directory / 'capture-life2-rsts.py'))
     captured = replay(args.v4a_disk, v4a['boot'], reviewed)
     for disk, boot, source in ((args.v4a_disk, v4a['boot'], portable),
                                (args.v4b_disk, v4b['boot'], reviewed),

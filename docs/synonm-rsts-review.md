@@ -23,7 +23,30 @@ selected profile, numbered STOP halts at the actual statement location
 with no error or host output. Fresh RUN starts from the beginning. The
 historical monitor and its CONT command remain outside the selected profile.
 
-## Complete archived drill
+## Exact pinned play on archived RSTS/E
+
+The [recorded pinned session](synonm-pinned-rsts-session.json) enters and lists
+every line of `synonm.bas` on RSTS/E V04B-17 BASIC-PLUS with `RANDOMIZE`
+intact. After one wrong answer and two HELP requests, it finishes ten
+distinct word sets and reaches the historical `STOP at line 420` and Ready.
+Two independent RUNs tested different sequences and both finished. The
+listed archive build establishes a complete run on the BASIC-PLUS dialect
+of the published RSTS/E conversion. The version used for the book
+sample remains unknown.
+
+Use Python 3 with `pexpect`, the pinned SIMH PDP-11 revision and the
+[V04B-17 disk](nicoma-source-review.md#archived-rsts-v04b-17-replay).
+The command checks the source, disk image, monitor stop and completed round.
+The recorded word order and praise can vary with the archive clock.
+
+```sh
+replay_dir=$(mktemp -d) &&
+  python3 scripts/research/capture-synonm-rsts.py --pinned-v4b \
+    --simulator /path/to/simh/BIN/pdp11 --v4b-disk /path/to/RSTS11v4B.DSK \
+    --output "$replay_dir/synonm-pinned-rsts-session.json"
+```
+
+## Complete archived drill with reviewed and adapted text
 
 The [reference](synonm-rsts-reference.json) compares the reviewed and adapted
 listings on reconstructed RSTS V4A-12 MA2 and archived V04B-17. All four runs
@@ -37,7 +60,7 @@ sets, without repeating a set. The complete output includes the selected
 praise and the final SYNONYM DRILL COMPLETED message. Fresh RUN clears the
 used-word table, DATA cursor and string arrays and repeats the archived drill.
 This establishes the behavior of the reviewed listing in the selected profile.
-Certification of the raw listing on its original interpreter remains open.
+Full 1.0 acceptance for the pinned listing remains open.
 
 ## Play SYNONM
 
