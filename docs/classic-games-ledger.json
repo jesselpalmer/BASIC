@@ -3642,10 +3642,12 @@
         "title": "SPLAT",
         "referencePage": 205,
         "dialectHint": "EduSystem ?",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 206
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
+      "reviewRecord": "splat-source-review.md#splat-source-review",
       "dialectStatus": "unverified",
       "verifiedDialect": null,
       "observedFeatureLabels": {
