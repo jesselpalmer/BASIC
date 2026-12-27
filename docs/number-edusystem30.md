@@ -9,11 +9,15 @@ restores one space in the title on line 1 and one trailing space inside the quot
 text on line 7. Its SHA-256 is
 `131e582b14e81b35861f6ef0fc69e6977bd1ac4da24640098dcca248bb576ab2`.
 
-## Archived play
+## Pinned and reviewed play on archived EDU30.SV
 
-Two fresh [EDU30.SV captures](number-edusystem30-reference.json) agree byte for
-byte. Both run the reviewed source through the printed sample and a supplemental
-game in the same archived interpreter session, with a new RUN for each game.
+The unmodified pin and the reviewed text each completed both games in the
+EDUSYSTEM-30 interpreter on the [archived OS/8 DECtape][tape]. For each source
+edition the capture starts a fresh interpreter, enters every source line and
+issues a new RUN per game. The [pinned result](number-edusystem30-pinned-reference.json)
+and [reviewed result](number-edusystem30-reference.json) record identical scores
+and winning totals with distinct source and transcript hashes. The capture
+also checks the title spacing expected for each edition.
 
 | Path              | Observed result                                                                                                                                                                                                     |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,13 +25,21 @@ game in the same archived interpreter session, with a new RUN for each game.
 | Supplemental game | A guess of 1 halves 101 to 50.5. A guess of 6 advances the random stream and repeats the prompt without printing a score. The next guess doubles 50.5 back to 101. Four jackpots take this game to a 912-point win. |
 
 Each transcript ends at the final END. The capture excludes terminal echo,
-the OS/8 banner and the terminal newline before READY. The library, installed
-CLI/editor and browser can use these transcripts to check the same branches.
-The halving branch uses the literal `.5`.
+the OS/8 banner and the terminal newline before READY. The halving branch uses
+the literal `.5`. The project’s library, CLI/editor and browser evidence uses
+the reviewed text. The raw result establishes the two stock interpreter paths
+on the named dialect. The exact executable revision of the book session is unknown.
 
 ```sh
 python3 scripts/research/capture-edusystem30-number.py \
   --simulator /path/to/simh/BIN/pdp8 --tape /path/to/edu30.tu56 \
-  --output /tmp/number-edusystem30-reference.json
-diff -u docs/number-edusystem30-reference.json /tmp/number-edusystem30-reference.json
+  --source pinned --output /tmp/number-edusystem30-pinned-reference.json
+jq -S . docs/number-edusystem30-pinned-reference.json > /tmp/number-expected.json
+jq -S . /tmp/number-edusystem30-pinned-reference.json > /tmp/number-captured.json
+diff -u /tmp/number-expected.json /tmp/number-captured.json
 ```
+
+Use `--source reviewed` and compare with the reviewed reference to reproduce
+that edition.
+
+[tape]: https://www.pdp8online.com/ftp/images/os8/edu30.tu56
