@@ -6,12 +6,13 @@
 A listing can be playable under a selected profile while its raw source or
 original interpreter still needs verification. [Release tracker #109](https://github.com/jesselpalmer/BASIC/issues/109)
 
-| Measure                                                                |   Progress |
-| ---------------------------------------------------------------------- | ---------: |
-| Runnable through the library, CLI/editor and browser                   |  60 of 108 |
-| Source reviewed against primary evidence                               | 108 of 108 |
-| Printed system identified                                              |  43 of 108 |
-| Raw listings certified through a complete game on the original dialect |   0 of 108 |
+| Measure                                                                      |   Progress |
+| ---------------------------------------------------------------------------- | ---------: |
+| Runnable through the library, CLI/editor and browser                         |  60 of 108 |
+| Source reviewed against primary evidence                                     | 108 of 108 |
+| Printed system identified                                                    |  43 of 108 |
+| Pinned listings with complete rounds on an archive of the documented dialect |   7 of 108 |
+| Pinned listings with complete 1.0 compatibility certification                |   0 of 108 |
 
 The [corpus ledger](classic-games-ledger.json) tracks source and historical
 evidence. The [EDUSYSTEM-30 profile](edusystem30-profile.md) identifies
@@ -41,6 +42,29 @@ runnable adaptations. These measures overlap.
 - The [CAN-AM source review](canam-source-review.md) identifies Dartmouth's
   Honeywell/GE 635 and records the listing differences, `MAT` and `NUM`
   semantics to verify, and terminal services required for linked play.
+
+## Complete playthroughs on archived interpreters
+
+The historical count covers complete rounds played with the exact pinned
+source on an archived interpreter of the dialect named by the March 1975
+edition. Repeating games count after a round reaches its result and play
+restarts. The captures identify the tested emulator and media. Release
+certification also requires the source and dialect dispositions and the
+distribution acceptance listed in the [1.0 gate](#eventual-10-gate).
+
+| Pinned listing                                                      | Archived interpreter      | Observed outcome                                                                                                     |
+| ------------------------------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [23MTCH](23mtch-edusystem30.md)                                     | EDUSYSTEM-30 EDU30.SV     | Printed loss and replay win, with the one-match retry. Subsequent and fresh RUN prompts confirm the random sequence. |
+| [ACEYDU](aceydu-rsts-review.md)                                     | RSTS/E V04B-17 BASIC-PLUS | Wager validation, a pass, two completed games and a normal return to Ready after NO.                                 |
+| [LETTER](letter-edusystem30.md)                                     | EDUSYSTEM-30 EDU30.SV     | Three wins with letter clues, nonletter input and automatic restarts.                                                |
+| [MATHD](mathd-edusystem30-pinned.md)                                | EDUSYSTEM-30 EDU30.SV     | Correct sum, retry and reveal on three completed arithmetic rounds.                                                  |
+| [NUMBER](number-edusystem30.md)                                     | EDUSYSTEM-30 EDU30.SV     | Wins at 716 and 912 points, with jackpot, halving and out-of-range guess coverage.                                   |
+| [SYNONM](synonm-rsts-review.md#exact-pinned-play-on-archived-rstse) | RSTS/E V04B-17 BASIC-PLUS | Ten distinct word sets, two HELP requests and normal STOP.                                                           |
+| [TRAP](trap-edusystem30-pinned.md)                                  | EDUSYSTEM-30 EDU30.SV     | Win, six-guess loss and replay win, with paired input retry and reversed bounds.                                     |
+
+The [GOLF archive result](golf-edusystem30.md) records the pinned listing's
+two compiler diagnostics. The separately reviewed listing completed all
+18 holes in 79 strokes against par 72 on the same EDU30.SV interpreter.
 
 ## Verified playthroughs
 
@@ -282,18 +306,19 @@ under [release #109](https://github.com/jesselpalmer/BASIC/issues/109) and
 
 ## What runs now
 
-| Path                         | Verified result                                                                                                                                                                                                                                                                                                                                                                                               | Boundary                                                                                                                                                             |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Public native BASIC          | Library, installed CLI/editor and browser run graphics, keyboard/Pong, arrays, calls, DATA/READ, CHANGE and supported PRINT USING forms.                                                                                                                                                                                                                                                                      | [Native language reference](language-v1.md).                                                                                                                         |
-| Public selected MA2          | Exact-source Programs use selected-stamped lines, canonical supplied-tree checks and whole-source admission. Bounded scalar and numeric-row INPUT, strings, integer USING images, arrays, DATA/READ/RESTORE, literal subroutines and output run through Basic. Direct and installed ESM/CommonJS complete reviewed 1CHECK; portable CLI runs its selected document; browser editor runs and edits it.         | Unsupported forms fail before effects, including dead lines. The profile is a selected execution slice, not complete RSTS/PDP-11 emulation.                          |
-| Public selected EDUSYSTEM-30 | Reviewed 23MTCH, LETTER, TRAP, LITQZ, MATHD, NUMBER, STARS, HURKLE, CHANGE, CHEMST, DIAMND, BATNUM, EVEN, ROCKET, BOUNCE, GOLF, BLKJAK, CHOMP, MUGWUMP, 3DPLOT and SLOTS run across the library, CLI and browser, alongside the documented adaptations, now including CALNDR, CHIEF, HI-LO, ROCKSP and ROCKT1. Archive checks cover game outcomes, drills, receipts, terminal patterns and lunar flight rows. | Bounded arrays, stored arithmetic, numeric `RND(expression)`, signed `FOR STEP`, and PRINT with TAB or comma zones. See the [profile scope](edusystem30-profile.md). |
-| Public selected Altair 8K    | The reviewed LIFE2 matches the archived win, draw, restarts and coordinate retries.                                                                                                                                                                                                                                                                                                                           | Bounded game forms and explicit array dimensions. See the [profile scope](altair-life2-profile.md).                                                                  |
-| Historical certification     | **3 executable public selected profile families; 0 certified raw original-dialect whole-game passes.**                                                                                                                                                                                                                                                                                                        | 1CHECK's original interpreter and the raw corpus require separate evidence.                                                                                          |
+| Path                         | Verified result                                                                                                                                                                                                                                                                                                                                                                                               | Boundary                                                                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public native BASIC          | Library, installed CLI/editor and browser run graphics, keyboard/Pong, arrays, calls, DATA/READ, CHANGE and supported PRINT USING forms.                                                                                                                                                                                                                                                                      | [Native language reference](language-v1.md).                                                                                                                                    |
+| Public selected MA2          | Exact-source Programs use selected-stamped lines, canonical supplied-tree checks and whole-source admission. Bounded scalar and numeric-row INPUT, strings, integer USING images, arrays, DATA/READ/RESTORE, literal subroutines and output run through Basic. Direct and installed ESM/CommonJS complete reviewed 1CHECK; portable CLI runs its selected document; browser editor runs and edits it.         | Unsupported forms fail before effects, including dead lines. The profile is a selected execution slice, not complete RSTS/PDP-11 emulation.                                     |
+| Public selected EDUSYSTEM-30 | Reviewed 23MTCH, LETTER, TRAP, LITQZ, MATHD, NUMBER, STARS, HURKLE, CHANGE, CHEMST, DIAMND, BATNUM, EVEN, ROCKET, BOUNCE, GOLF, BLKJAK, CHOMP, MUGWUMP, 3DPLOT and SLOTS run across the library, CLI and browser, alongside the documented adaptations, now including CALNDR, CHIEF, HI-LO, ROCKSP and ROCKT1. Archive checks cover game outcomes, drills, receipts, terminal patterns and lunar flight rows. | Bounded arrays, stored arithmetic, numeric `RND(expression)`, signed `FOR STEP`, and PRINT with TAB or comma zones. See the [profile scope](edusystem30-profile.md).            |
+| Public selected Altair 8K    | The reviewed LIFE2 matches the archived win, draw, restarts and coordinate retries.                                                                                                                                                                                                                                                                                                                           | Bounded game forms and explicit array dimensions. See the [profile scope](altair-life2-profile.md).                                                                             |
+| Historical playthroughs      | **7 pinned listings with complete rounds on an archived interpreter of the documented dialect.**                                                                                                                                                                                                                                                                                                              | The [historical captures](#complete-playthroughs-on-archived-interpreters) cover their recorded rounds. Original revision and distribution acceptance remain separate evidence. |
 
 The [corpus ledger](classic-games-ledger.json) records **108 reviewed
 source differences / 0 unresolved**, **43 printed-system identifications / 65
-unverified**, and **2 partial native paths / 106 not run**. These are distinct
-evidence categories. Raw execution has a separate evidence column.
+unverified**, and a native execution status of **2 partial native paths / 106
+without a native run**. The [archived-interpreter results](#complete-playthroughs-on-archived-interpreters)
+document completed rounds with the pinned listings.
 The [BINGO and BOWL source review](bingo-bowl-source-review.md) records the
 printed listing differences and the remaining interpreter evidence.
 The [BATTLE and SPACWR source review](battle-spacwr-source-review.md) records
