@@ -255,6 +255,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   separate description and reworking credit on the shared POETRY page and
   records the phrase spelling changed in the pin. The original author,
   interpreter and historical replay remain open.
+- **poetry.bas:** the [source review](poetry-source-review.md) verifies H. David
+  Crockett's printed credit and records the changed title and verse-selection
+  branches, the duplicate label, and the printed sample. The original
+  interpreter and historical replay remain open.
 - **poker.bas:** the [source review](poker-source-review.md) identifies the
   printed author and the DECUS catalog entries, documents transcription
   differences that affect card and bet output, and leaves the original
