@@ -1,0 +1,62 @@
+{
+  "simulatorCommit": "698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6",
+  "tapeSha256": "281c9c5f125996d3496c7118e4601e20c7f29320e4abc7626d26de01502a081a",
+  "corpusCommit": "45f75052be3f436f2e575f58d4aa611484268227",
+  "terminalInput": {
+    "bits": 7,
+    "parity": "space"
+  },
+  "clockWordOctal": "2304",
+  "pinned": {
+    "fixtureSha256": "cd8b98f301030f3dacde48a8315861befcd113fe8cfe9bcaf318b35db1015568",
+    "rounds": [
+      {
+        "keys": "@AZD",
+        "winningLetter": "D",
+        "guesses": 4,
+        "bells": 15
+      },
+      {
+        "keys": "AAAAAW",
+        "winningLetter": "W",
+        "guesses": 6,
+        "bells": 0
+      },
+      {
+        "keys": "[M",
+        "winningLetter": "M",
+        "guesses": 2,
+        "bells": 15
+      }
+    ],
+    "waitingAtRound": 4,
+    "outputSha256": "7975aebd11bc17713876ffb988b266ffedc51de8cb3098ed1faac6aaf430bd33",
+    "transcript": "LETTER GUESSING GAME\n\nI'LL THINK OF A LETTER OF THE ALPHABET, A TO Z.\nTRY TO GUESS MY LETTER AND I'LL GIVE YOU CLUES\nAS TO HOW CLOSE YOU'RE GETTING TO MY LETTER.\n\nOK, I HAVE A LETTER.  START GUESSING.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\nTOO HIGH. TRY A LOWER LETTER.\n\nWHAT IS YOUR GUESS?\n\nYOU GOT IT IN 4 GUESSES!!!\nGOOD JOB !!!!\n\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\nLET'S PLAY AGAIN.....\n\nOK, I HAVE A LETTER.  START GUESSING.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\n\nYOU GOT IT IN 6 GUESSES!!!\nBUT IT SHOULDN'T TAKE MORE THAN 5 GUESSES!\n\nLET'S PLAY AGAIN.....\n\nOK, I HAVE A LETTER.  START GUESSING.\n\nWHAT IS YOUR GUESS?\nTOO HIGH. TRY A LOWER LETTER.\n\nWHAT IS YOUR GUESS?\n\nYOU GOT IT IN 2 GUESSES!!!\nGOOD JOB !!!!\n\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\nLET'S PLAY AGAIN.....\n\nOK, I HAVE A LETTER.  START GUESSING.\n\nWHAT IS YOUR GUESS?"
+  },
+  "reviewed": {
+    "fixtureSha256": "c454938f15d835185d5512fbbc7dae548010da77f4ab6394ecec26672524dcb0",
+    "rounds": [
+      {
+        "keys": "@AZD",
+        "winningLetter": "D",
+        "guesses": 4,
+        "bells": 15
+      },
+      {
+        "keys": "AAAAAW",
+        "winningLetter": "W",
+        "guesses": 6,
+        "bells": 0
+      },
+      {
+        "keys": "[M",
+        "winningLetter": "M",
+        "guesses": 2,
+        "bells": 15
+      }
+    ],
+    "waitingAtRound": 4,
+    "outputSha256": "10a6daa9c0dc433f71ac64eccd1fc4d74628e1ad62d376df344f5628dd797155",
+    "transcript": "LETTER GUESSING GAME\n\nI'LL THINK OF A LETTER OF THE ALPHABET, A TO Z.\nTRY TO GUESS MY LETTER AND I'LL GIVE YOU CLUES\nAS TO HOW CLOSE YOU'RE GETTING TO MY LETTER.\n\nOK, I HAVE A LETTER.  START GUESSING.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\nTOO HIGH. TRY A LOWER LETTER.\n\nWHAT IS YOUR GUESS?\n\nYOU GOT IT IN 4 GUESSES!!\nGOOD JOB  !!!!\n\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\nLET'S PLAY AGAIN.....\n\nOK, I HAVE A LETTER.  START GUESSING.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\nTOO LOW. TRY A HIGHER LETTER.\n\nWHAT IS YOUR GUESS?\n\nYOU GOT IT IN 6 GUESSES!!\nBUT IT SHOULDN'T TAKE MORE THAN 5 GUESSES!\n\nLET'S PLAY AGAIN.....\n\nOK, I HAVE A LETTER.  START GUESSING.\n\nWHAT IS YOUR GUESS?\nTOO HIGH. TRY A LOWER LETTER.\n\nWHAT IS YOUR GUESS?\n\nYOU GOT IT IN 2 GUESSES!!\nGOOD JOB  !!!!\n\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\u0007\nLET'S PLAY AGAIN.....\n\nOK, I HAVE A LETTER.  START GUESSING.\n\nWHAT IS YOUR GUESS?"
+  }
+}

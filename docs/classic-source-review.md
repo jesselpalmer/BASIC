@@ -406,7 +406,7 @@ sets two exclamation marks at 500 and two spaces before the exclamation
 marks at 508. All other bytes match the pinned listing.
 
 The existing [EDU30.SV tape](https://www.pdp8online.com/ftp/images/os8/edu30.tu56)
-runs this listing with SIMH's 7-bit TTI and space parity. The default mark
+runs both listings with SIMH's 7-bit TTI and space parity. The default mark
 parity sets bit seven, so `INPUT $A` returns 193 for A instead of 65. With
 space parity, the same instruction consumes one keystroke, writes its ASCII
 code and emits no prompt. The listing prints the question before it reads.
@@ -417,6 +417,10 @@ repeatable game, it sets the clock word to octal 2304 at the `RANDOMIZE`
 instruction. The first round guesses A, Z and D, prints both clues, and
 rings 15 bells. The second takes six guesses, prints the slower-round
 message and starts a third round.
+
+The [three-round archive replay](letter-edusystem30.md) captures the exact
+pinned listing and the reviewed listing with the same seed and keystrokes,
+including clues for two keys outside A–Z and the first prompt of round four.
 
 An isolated sequence probe skips a loop whose start exceeds its end, runs
 a zero-to-zero loop once and executes the next backslash statement after a
