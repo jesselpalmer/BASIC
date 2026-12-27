@@ -194,6 +194,9 @@ result; the unresolved rows and release blockers below remain authoritative.
   remain open.
 - **buzzwd.bas:** see the [source review](buzzwd-edusystem30.md) for the printed
   listing comparison and the tested EduSystem 30 adaptation.
+- **civilw.bas:** the [source review](civilw-source-review.md) verifies the
+  printed student credits and records budget, description, casualty and battle
+  data differences. The original interpreter and historical replay remain open.
 - **animal.bas:** the [source review](animal-source-review.md) verifies DIGITAL
   RSTS-11 attribution, the printed opening string and source differences.
   File/channel behavior and original-interpreter acceptance remain open.
