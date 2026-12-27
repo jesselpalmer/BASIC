@@ -30,6 +30,12 @@ the literal `.5`. The project’s library, CLI/editor and browser evidence uses
 the reviewed text. The raw result establishes the two stock interpreter paths
 on the named dialect. The exact executable revision of the book session is unknown.
 
+To reproduce from the repository root, use Python 3 with `pexpect` installed
+(`python3 -m pip install pexpect` in an active virtual environment) and `jq`.
+Download [`edu30.tu56` from PDP-8 Online][tape]. The capture validates its
+SHA-256, recorded in both reference files. Follow the [PDP-8 build instructions](edusystem50-tss8-reference.md#replay)
+to build `BIN/pdp8` from SIMH commit `698dc8a1b2135ab03f1da0be9ee44b5f1beeadc6`.
+
 ```sh
 python3 scripts/research/capture-edusystem30-number.py \
   --simulator /path/to/simh/BIN/pdp8 --tape /path/to/edu30.tu56 \
