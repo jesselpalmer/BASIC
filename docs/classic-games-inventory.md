@@ -298,6 +298,10 @@ result; the unresolved rows and release blockers below remain authoritative.
   printed authors, differences that affect trade acceptance and price
   calculations, and the terminal bell and indexed input dependencies.
   The original interpreter and complete execution remain open.
+- **target.bas:** the [source review](target-source-review.md) verifies H. David
+  Crockett's printed credit, documents the changed conversion constant and
+  distance estimates, and records the unresolved above-target branch seen in
+  the listing. The original interpreter and historical replay remain open.
 - **ugly.bas:** the [source review](ugly-source-review.md) verifies the printed
   credit and documents the pin's malformed drawing branch and terminal output
   differences. A separate DECUS version targets OS/8 BASIC. The book
