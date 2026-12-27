@@ -281,6 +281,11 @@ result; the unresolved rows and release blockers below remain authoritative.
   opening string, missing spin target and duplicate label 4460 in the pin.
   The sample shows two spins and ends on a replay response. The original
   interpreter and historical replay remain open.
+- **salvo.bas:** the [source review](salvo-source-review.md) verifies Lawrence
+  Siegel's printed credit and Dave Ahl's RSTS/E checkout, records differences
+  in fleet setup and turn processing, and documents the 14-turn sample and
+  public preparation failures. Historical interpreter revision and replay
+  remain open.
 - The [SPACWR source review](spacwr-source-review.md) verifies the printed
   credit and listing pages for `spcwar.bas`, identifies the pin's transcription
   differences, and records the sample's scan and status output. The original
