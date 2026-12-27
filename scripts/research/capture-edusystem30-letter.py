@@ -11,17 +11,22 @@ CORPUS_COMMIT = '45f75052be3f436f2e575f58d4aa611484268227'
 LOW = 'TOO LOW. TRY A HIGHER LETTER.'
 HIGH = 'TOO HIGH. TRY A LOWER LETTER.'
 ROUNDS = [('@AZD', [LOW, LOW, HIGH]), ('AAAAAW', [LOW] * 5), ('[M', [HIGH])]
-TITLE = 'LETTER GUESSING GAME'
 RESTART = "LET'S PLAY AGAIN....."
 NEW_ROUND = 'OK, I HAVE A LETTER.  START GUESSING.'
 SLOW_WIN = "BUT IT SHOULDN'T TAKE MORE THAN 5 GUESSES!"
+OPENING = (
+    'LETTER GUESSING GAME\n\n'
+    "I'LL THINK OF A LETTER OF THE ALPHABET, A TO Z.\n"
+    "TRY TO GUESS MY LETTER AND I'LL GIVE YOU CLUES\n"
+    "AS TO HOW CLOSE YOU'RE GETTING TO MY LETTER.\n\n"
+    f'{NEW_ROUND}\n\n'
+)
 
 
-def verify_rounds(transcript, prompt, *, guess_suffix, quick_win):
-    intro, *responses, tail = transcript.split(prompt)
-    assert intro.startswith(f'{TITLE}\n') and intro.endswith(f'{NEW_ROUND}\n\n'), repr(intro)
+def verify_rounds(gameplay, prompt, *, guess_suffix, quick_win):
+    *responses, tail = gameplay.split(prompt)
     assert not tail, repr(tail)
-    assert len(responses) == sum(len(guesses) for guesses, _ in ROUNDS), repr(transcript)
+    assert len(responses) == sum(len(guesses) for guesses, _ in ROUNDS), repr(gameplay)
 
     rounds, offset = [], 0
     for guesses, clues in ROUNDS:
@@ -51,10 +56,13 @@ def capture(simulator, tape, fixture, sha256, shared, *, reviewed):
         console.sendcontrol('e')
         console.expect_exact('sim> ')
 
+    prompt = shared['LETTER_PROMPT']
+    opening, first_prompt, gameplay = transcript.partition(prompt)
+    assert first_prompt and opening == OPENING, f'unexpected LETTER opening: {opening!r}'
+
     guess_suffix = 'GUESSES!!' if reviewed else 'GUESSES!!!'
     quick_win = 'GOOD JOB  !!!!' if reviewed else 'GOOD JOB !!!!'
-    rounds = verify_rounds(transcript, shared['LETTER_PROMPT'], guess_suffix=guess_suffix,
-                           quick_win=quick_win)
+    rounds = verify_rounds(gameplay, prompt, guess_suffix=guess_suffix, quick_win=quick_win)
     return {
         'fixtureSha256': sha256,
         'rounds': rounds,

@@ -24,6 +24,7 @@ one `RUN` of each listing, followed by the fourth round’s first prompt.
 receive the corresponding numeric clue. After each win, the program prints
 `LET'S PLAY AGAIN.....` and jumps back to line 310 to draw the next letter.
 The recorder stops at the fourth round’s prompt using SIMH’s Ctrl-E command.
+It verifies the complete opening and all round responses before writing the capture.
 The two transcripts differ only in the win text from lines 500 and 508.
 They retain the bell characters and omit keystroke echo and emulator output.
 
