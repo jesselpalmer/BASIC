@@ -1054,10 +1054,12 @@
         "title": "BULCOW",
         "referencePage": 55,
         "dialectHint": "Dartmouth?",
-        "evidence": "upstream README; attribution not certified"
+        "evidence": "upstream README; attribution not certified",
+        "listingPageVerified": 56
       },
       "role": "listing",
-      "sourceStatus": "unresolved",
+      "sourceStatus": "reviewed-difference",
+      "reviewRecord": "bullcow-source-review.md#bulcow-source-review",
       "dialectStatus": "unverified",
       "verifiedDialect": null,
       "observedFeatureLabels": {
